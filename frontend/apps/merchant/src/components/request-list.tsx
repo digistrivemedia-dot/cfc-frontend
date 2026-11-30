@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { Clock, MapPin } from "lucide-react";
+import { MapPin } from "lucide-react";
 import {
   MATERIAL_REQUEST_STATUS_LABEL,
   type MaterialRequestDetail,
@@ -34,11 +34,8 @@ const STATUS_TONE: Record<
 > = {
   pending: "warning",
   accepted: "success",
-  partially_accepted: "warning",
-  rejected: "danger",
   ready: "success",
   collected: "neutral",
-  expired: "danger",
 };
 
 export function StatusBadge({ status }: { status: MaterialRequestStatus }) {
@@ -54,42 +51,6 @@ export function StatusBadge({ status }: { status: MaterialRequestStatus }) {
       )}
     >
       {MATERIAL_REQUEST_STATUS_LABEL[status]}
-    </span>
-  );
-}
-
-/**
- * Minutes until a broadcast request lapses.
- *
- * Rendered only once mounted: a countdown computed on the server is wrong by
- * the time it reaches the browser, and differs between the two renders.
- */
-export function ExpiryCountdown({ expiresAt }: { expiresAt: string }) {
-  const [label, setLabel] = React.useState<string | null>(null);
-
-  React.useEffect(() => {
-    const tick = () => {
-      const remaining = new Date(expiresAt).getTime() - Date.now();
-      if (remaining <= 0) {
-        setLabel("Expired");
-        return;
-      }
-      const minutes = Math.floor(remaining / 60000);
-      const seconds = Math.floor((remaining % 60000) / 1000);
-      setLabel(`${minutes}:${String(seconds).padStart(2, "0")} left`);
-    };
-
-    tick();
-    const timer = setInterval(tick, 1000);
-    return () => clearInterval(timer);
-  }, [expiresAt]);
-
-  if (!label) return null;
-
-  return (
-    <span className="inline-flex items-center gap-1 text-xs font-medium tabular-nums text-clock-ink">
-      <Clock className="size-4" aria-hidden="true" />
-      {label}
     </span>
   );
 }
@@ -119,6 +80,8 @@ export function RequestList({
 
   React.useEffect(load, [load]);
 
+  const isEmpty = rows !== null && !error && rows.length === 0;
+
   const columns: Column<MaterialRequestDetail>[] = [
     {
       id: "jobRef",
@@ -147,24 +110,23 @@ export function RequestList({
     {
       id: "status",
       header: "Status",
-      cell: (row) => (
-        <span className="flex items-center gap-2">
-          <StatusBadge status={row.status} />
-          {row.status === "pending" && row.expiresAt ? (
-            <ExpiryCountdown expiresAt={row.expiresAt} />
-          ) : null}
-        </span>
-      ),
+      cell: (row) => <StatusBadge status={row.status} />,
     },
   ];
 
   return (
     <section>
       <header className="mb-5">
-        <h1 className="text-xl font-semibold tracking-tight text-ink">
-          {title}
-        </h1>
-        <p className="mt-1 text-sm text-ink-muted">{description}</p>
+        {isEmpty ? (
+          <p className="text-sm text-ink-muted">{emptyMessage}</p>
+        ) : (
+          <>
+            <h1 className="text-xl font-semibold tracking-tight text-ink">
+              {title}
+            </h1>
+            <p className="mt-1 text-sm text-ink-muted">{description}</p>
+          </>
+        )}
       </header>
 
       <DataTable
@@ -175,9 +137,7 @@ export function RequestList({
         error={error}
         onRetry={load}
         caption={title}
-        empty={
-          <p className="text-sm text-ink-muted">{emptyMessage}</p>
-        }
+        empty={null}
         onRowClick={(row) => router.push(`/requests/${row.id}`)}
         card={{
           title: (row) => (
@@ -192,10 +152,6 @@ export function RequestList({
                 {row.area}
               </span>
             ),
-            (row) =>
-              row.status === "pending" && row.expiresAt ? (
-                <ExpiryCountdown expiresAt={row.expiresAt} />
-              ) : null,
           ],
           trailing: (row) => (
             <Badge tone="neutral">

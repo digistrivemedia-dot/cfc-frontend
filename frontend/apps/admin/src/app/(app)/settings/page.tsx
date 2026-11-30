@@ -1068,6 +1068,7 @@ const SECTION_LABEL: Record<AdminSection, string> = {
   services: "Service & pricing",
   payments: "Payments & finance",
   promotions: "Promotions",
+  merchants: "Merchants",
   reports: "Reports",
   support: "Support",
   settings: "Settings",

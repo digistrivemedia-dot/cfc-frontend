@@ -246,6 +246,7 @@ const ROLE_LABEL: Record<Role, string> = {
   pro: "Pro",
   associate_partner: "Associate partner",
   major_partner: "Major partner",
+  merchant: "Merchant",
 };
 
 /**

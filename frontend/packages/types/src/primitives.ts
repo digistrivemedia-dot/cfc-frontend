@@ -89,7 +89,8 @@ export type Role =
   | "area_admin"
   | "pro"
   | "associate_partner"
-  | "major_partner";
+  | "major_partner"
+  | "merchant";
 
 /** Paged collection. Every list endpoint returns this shape. */
 export interface Page<T> {

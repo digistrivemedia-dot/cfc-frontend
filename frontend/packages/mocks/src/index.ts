@@ -203,6 +203,8 @@ export {
   declineQuotation,
   askQuotationQuestion,
   getPendingQuotationCount,
+  approveMaterialPriceProposal,
+  declineMaterialPriceProposal,
 } from "./api/my-quotations";
 export {
   getAddresses,
@@ -310,8 +312,9 @@ export {
   cancelBooking,
   getActiveBooking,
   getRebookable,
-  type BookingTab,
   payBooking,
+  type BookingTab,
+  type PaymentTender,
 } from "./api/my-bookings";
 export {
   getProNotifications,
@@ -392,13 +395,22 @@ export {
 
 export {
   acceptMaterialRequest,
+  createMerchant,
   getMaterialRequest,
   getMaterialRequests,
   getMerchantCategories,
   getMerchantDashboard,
   getMerchantProfile,
+  getMerchants,
+  markMaterialRequestCollected,
   markMaterialRequestReady,
+  proposeMaterialRequestPrice,
   rejectMaterialRequest,
+  sendMerchantOtp,
+  setMerchantStatus,
   updateMerchantProfile,
+  verifyMerchantOtp,
+  MERCHANT_OTP_LENGTH,
+  type AcceptResult,
   type MaterialRequestQuery,
 } from "./api/merchant";

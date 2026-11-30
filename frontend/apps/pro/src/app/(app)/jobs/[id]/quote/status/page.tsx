@@ -302,6 +302,28 @@ function ApprovedCard({
           </p>
         )}
 
+        {/**
+         * A shop supplying a material line asked for a different price.
+         * View-only: only the customer decides. Disappears once they do —
+         * either the line's price changes (reflected in the total above on
+         * the next load) or the request is declined.
+         */}
+        {quote.materialPriceProposals.length > 0 && (
+          <div className="mb-3 space-y-2 rounded-control bg-clock-subtle p-3 text-caption text-clock-ink">
+            <p className="font-medium">
+              A shop proposed a different price for{" "}
+              {quote.materialPriceProposals.length === 1 ? "an item" : "some items"}
+              . The customer is deciding — nothing for you to do.
+            </p>
+            {quote.materialPriceProposals.map((p) => (
+              <p key={p.lineId} className="tabular">
+                {p.description}: {formatCurrency(p.costPaise)} →{" "}
+                {formatCurrency(p.proposedPricePaise)}
+              </p>
+            ))}
+          </div>
+        )}
+
         <dl className="divide-y divide-border-soft">
           <Split
             label="Quotation total"

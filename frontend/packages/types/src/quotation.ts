@@ -62,6 +62,22 @@ export interface QuotationMaterialLine {
   costPaise: Paise;
 }
 
+/**
+ * A shop's counter-price for one material line, awaiting the customer's
+ * decision. Only exists once the quotation is `customer_accepted` — that is
+ * when a material request first goes out to shops for them to counter-offer
+ * on (`@cfc/types` merchant module).
+ */
+export interface QuotationMaterialPriceProposal {
+  /** The material request line this is for — stable across accept/decline calls. */
+  lineId: Id;
+  description: string;
+  /** What the pro originally priced this at. */
+  costPaise: Paise;
+  /** What the shop is asking for instead. */
+  proposedPricePaise: Paise;
+}
+
 export interface QuotationListItem {
   id: Id;
   jobRef: string;
@@ -103,4 +119,11 @@ export interface QuotationDetail extends QuotationListItem {
    * rather than after.
    */
   officeMayStillEdit?: boolean | undefined;
+
+  /**
+   * Shops' pending counter-prices on the material lines, for this customer to
+   * approve or decline. Empty once the quotation itself is not yet accepted —
+   * there is nothing for a shop to counter-offer on until then.
+   */
+  materialPriceProposals?: QuotationMaterialPriceProposal[] | undefined;
 }

@@ -137,6 +137,43 @@ export async function askQuotationQuestion(
   void question;
 }
 
+/**
+ * Customer — approve a shop's counter-price on one material line.
+ *
+ * Only reachable once the quotation itself is `customer_accepted` — a
+ * material line has no shop proposals before then.
+ */
+export async function approveMaterialPriceProposal(
+  quotationId: string,
+  lineId: string,
+): Promise<QuotationDetail | void> {
+  if (isLive("approveMaterialPriceProposal")) {
+    return fetchJson<QuotationDetail>(
+      `/consumer/quotations/${quotationId}/materials/${lineId}/accept-price`,
+      { method: "POST" },
+    );
+  }
+  await latency();
+  void quotationId;
+  void lineId;
+}
+
+/** Customer — decline a shop's counter-price. The line stays open for others. */
+export async function declineMaterialPriceProposal(
+  quotationId: string,
+  lineId: string,
+): Promise<QuotationDetail | void> {
+  if (isLive("declineMaterialPriceProposal")) {
+    return fetchJson<QuotationDetail>(
+      `/consumer/quotations/${quotationId}/materials/${lineId}/decline-price`,
+      { method: "POST" },
+    );
+  }
+  await latency();
+  void quotationId;
+  void lineId;
+}
+
 /** How many quotations are waiting on the customer. Drives a nav badge. */
 export async function getPendingQuotationCount(): Promise<number> {
   if (isLive("getPendingQuotationCount")) {

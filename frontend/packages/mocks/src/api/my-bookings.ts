@@ -182,6 +182,12 @@ export async function getRebookable() {
   return applyScenario(out, []);
 }
 
+/** One leg of a split payment. See `payBooking` below. */
+export interface PaymentTender {
+  method: "cash" | "upi" | "wallet";
+  amountPaise: number;
+}
+
 /**
  * Customer 29 → 30 — settle a finished job.
  *
@@ -189,15 +195,21 @@ export async function getRebookable() {
  * fixture that marked a booking paid would be the one lie this layer must not
  * tell.
  *
- * `upi` and `card` throw a 503 `NOT_CONFIGURED` until Razorpay has keys. The
- * screen renders them disabled with that reason rather than hiding them — a
- * customer who expects to pay by card should learn why they cannot.
+ * A bare `paymentMethod` pays the whole amount due with one method; `upi` and
+ * `card` throw a 503 `NOT_CONFIGURED` there until Razorpay has keys. Passing
+ * `tenders` instead **splits** the due amount across up to two of
+ * `cash` / `upi` / `wallet`, which must add up exactly — for a pro who fronted
+ * a merchant's bill and is being paid back partly in cash, partly by UPI.
+ * Both legs there are a record the customer confirms, same as cash always
+ * was, not a gateway charge.
  */
 export async function payBooking(
   bookingId: string,
-  paymentMethod: "cash" | "wallet" | "upi" | "card",
-): Promise<{ paid: boolean; duePaise: number }> {
+  payment:
+    | { paymentMethod: "cash" | "wallet" | "upi" | "card" }
+    | { tenders: PaymentTender[] },
+): Promise<{ paid: boolean; duePaise: number; tenders?: PaymentTender[] }> {
   return fetchJson(`/consumer/bookings/${bookingId}/pay`, {
-    body: { paymentMethod },
+    body: payment,
   });
 }

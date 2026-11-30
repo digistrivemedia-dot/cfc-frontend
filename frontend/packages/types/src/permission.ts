@@ -73,6 +73,7 @@ const ROLE_SECTIONS: Record<Role, readonly AdminSection[]> = {
   pro: [],
   associate_partner: [],
   major_partner: [],
+  merchant: [],
 };
 
 /**
@@ -113,6 +114,7 @@ const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
   pro: [],
   associate_partner: [],
   major_partner: [],
+  merchant: [],
 };
 
 /** The signed-in user, as far as the UI is concerned. */

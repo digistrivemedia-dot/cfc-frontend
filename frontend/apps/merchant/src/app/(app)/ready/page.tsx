@@ -7,7 +7,7 @@ export default function ReadyPage() {
       statuses={["ready", "collected"]}
       title="Ready for Pickup"
       description="Packed and waiting for the professional to collect."
-      emptyMessage="Nothing ready for pickup."
+      emptyMessage="No requests."
     />
   );
 }

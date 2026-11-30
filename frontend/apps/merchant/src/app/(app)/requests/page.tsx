@@ -7,7 +7,7 @@ export default function RequestsPage() {
       statuses={["pending"]}
       title="New Requests"
       description="Confirm what you can supply, or decline so the job moves on."
-      emptyMessage="No new requests. They appear here as jobs are approved."
+      emptyMessage="No requests."
     />
   );
 }

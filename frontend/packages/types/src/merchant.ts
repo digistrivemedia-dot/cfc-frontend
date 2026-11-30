@@ -5,56 +5,51 @@ import type { Id, Paise, Timestamp } from "./primitives";
  *
  * A merchant is a third-party shop that supplies the materials a quotation
  * lists. They are not CFC staff and not a Pro: they see the material lines of
- * a job, confirm what they can supply, and mark it ready for the Pro to
- * collect. No money moves through the merchant app — payment is settled
- * between the customer and CFC, so a merchant never sees a customer's details
- * or a job's labour cost.
+ * a job, claim what they can supply, and mark their own claim ready for the
+ * Pro to collect. No money moves through the merchant app — payment is
+ * settled between the customer and CFC, so a merchant never sees a customer's
+ * details or a job's labour cost.
  *
- * Doc: consumer revision 13 — material bills are raised in the name of the
- * material provider, which requires the provider to exist as its own entity.
+ * **Claiming is per line, and concurrent.** A request with five material
+ * lines can be split across several shops: each line is claimed by exactly one
+ * merchant, first to claim it, and the lines nobody has taken yet stay visible
+ * to every other eligible shop until they are. A request disappears from a
+ * shop's queue once either every line has been claimed by someone (by anyone)
+ * or that shop has declined it — whichever first. There is no admin
+ * re-routing step: the remainder simply stays open to the area's other shops.
  */
 
 /* -------------------------------------------------------------------------- */
 /* Requests                                                                    */
 /* -------------------------------------------------------------------------- */
 
+/**
+ * A merchant's own standing on a request — never the request's global state,
+ * which no single shop can fully see (another shop's claims are not theirs to
+ * know the details of).
+ */
 export const MATERIAL_REQUEST_STATUSES = [
   "pending",
   "accepted",
-  "partially_accepted",
-  "rejected",
   "ready",
   "collected",
-  "expired",
 ] as const;
-export type MaterialRequestStatus =
-  (typeof MATERIAL_REQUEST_STATUSES)[number];
+export type MaterialRequestStatus = (typeof MATERIAL_REQUEST_STATUSES)[number];
 
 export const MATERIAL_REQUEST_STATUS_LABEL: Record<
   MaterialRequestStatus,
   string
 > = {
   pending: "Awaiting response",
-  accepted: "Accepted",
-  partially_accepted: "Partially accepted",
-  rejected: "Declined",
+  accepted: "Preparing",
   ready: "Ready for pickup",
   collected: "Collected",
-  expired: "Expired",
 };
 
-/**
- * How this request reached the merchant.
- *
- * Both models are carried because the decision sits with the backend, not the
- * screens: `direct` is an admin choosing the shop, `broadcast` is the request
- * going to the nearest few and the first to accept taking it, mirroring the
- * Pro auto-assign rule (doc 3.3). A screen reads `expiresAt` to decide whether
- * to show a countdown and never branches on the model itself.
- */
-export type MaterialRequestOrigin = "direct" | "broadcast";
+/** Where a line of a material request stands, from one merchant's viewpoint. */
+export type MaterialLineClaim = "open" | "you" | "other";
 
-/** One line of a material request, confirmed independently of the others. */
+/** One line of a material request, claimed independently of the others. */
 export interface MaterialRequestLine {
   id: Id;
   description: string;
@@ -63,22 +58,29 @@ export interface MaterialRequestLine {
   unit: string;
   /**
    * Cost per unit as the approved quotation priced it — CFC's estimate, not a
-   * figure the shop is bound by. Always shown, so the shop can see what it is
+   * figure a shop is bound by. Always shown, so a shop can see what it is
    * being asked to match.
    */
   costPaise: Paise;
+  claim: MaterialLineClaim;
   /**
-   * The shop's own price per unit, entered when it accepts. Null until then,
-   * and left null on a line the shop cannot supply.
+   * The claiming shop's own price per unit. Null until claimed.
    *
    * A shop prices against its own stock, so the quotation's figure is an
-   * opening estimate rather than the settled amount. Where the two differ, the
-   * difference goes back to CFC to approve before the pro collects — which is
-   * why this is a separate field and never overwrites `costPaise`.
+   * opening estimate rather than the settled amount.
    */
   merchantCostPaise: Paise | null;
-  /** False once the merchant marks the line unavailable. */
-  available: boolean;
+  /**
+   * A different price pending the customer's decision. Null when there is
+   * none. `mine` is false for a proposal raised by another shop — shown only
+   * as "pending", never whose it is, the same way another shop's own claim
+   * (`claim: "other"`) never names them either. The line stays claimable at
+   * `costPaise` by any shop in the meantime.
+   */
+  priceProposal?: { pricePaise: Paise; mine: boolean } | null | undefined;
+  /** Set once the claiming shop marks its line ready. */
+  readyAt: Timestamp | null;
+  collectedAt: Timestamp | null;
 }
 
 export interface MaterialRequestListItem {
@@ -90,36 +92,28 @@ export interface MaterialRequestListItem {
   area: string;
   proName: string;
   lineCount: number;
+  /** This merchant's own status on the request. See the module doc. */
   status: MaterialRequestStatus;
-  origin: MaterialRequestOrigin;
   receivedAt: Timestamp;
-  /**
-   * When an unanswered broadcast lapses to the next shop. Null for a direct
-   * assignment, which does not expire.
-   */
-  expiresAt: Timestamp | null;
 }
 
 export interface MaterialRequestDetail extends MaterialRequestListItem {
   lines: MaterialRequestLine[];
   /** Free-text note the Pro left with the quotation. */
   proNotes: string;
-  /** Set once the merchant declines, for the admin's record. */
-  rejectionReason?: string | undefined;
-  /** Set once the merchant marks the order ready to collect. */
-  readyAt?: Timestamp | undefined;
-  collectedAt?: Timestamp | undefined;
 }
 
 /* -------------------------------------------------------------------------- */
 /* Shop                                                                        */
 /* -------------------------------------------------------------------------- */
 
-export const MERCHANT_APPROVAL_STATUSES = [
-  "pending",
-  "approved",
-  "suspended",
-] as const;
+/**
+ * A shop's standing with CFC. There is no self-service "pending" state: a
+ * merchant account is created directly by an admin, already able to sign in
+ * and receive requests, so the only thing an admin changes afterwards is
+ * whether it is suspended.
+ */
+export const MERCHANT_APPROVAL_STATUSES = ["approved", "suspended"] as const;
 export type MerchantApprovalStatus =
   (typeof MERCHANT_APPROVAL_STATUSES)[number];
 
@@ -127,12 +121,11 @@ export const MERCHANT_APPROVAL_STATUS_LABEL: Record<
   MerchantApprovalStatus,
   string
 > = {
-  pending: "Awaiting approval",
-  approved: "Approved",
+  approved: "Active",
   suspended: "Suspended",
 };
 
-/** A material category a shop supplies; requests are matched against these. */
+/** A material category a shop supplies, from a fixed CFC-maintained list. */
 export interface MerchantCategory {
   id: Id;
   name: string;
@@ -156,7 +149,7 @@ export interface MerchantProfile {
   acceptingRequests: boolean;
 }
 
-/** Counts behind the dashboard tiles. */
+/** Counts behind the dashboard tiles — all scoped to this merchant's own claims. */
 export interface MerchantDashboardSummary {
   pending: number;
   preparing: number;
@@ -166,14 +159,11 @@ export interface MerchantDashboardSummary {
 }
 
 /* -------------------------------------------------------------------------- */
-/* Registration                                                                */
+/* Admin-side management                                                      */
 /* -------------------------------------------------------------------------- */
 
-/**
- * What a shop submits to join. Approval is an admin action, so a new account
- * lands on `pending` and can sign in but cannot receive requests.
- */
-export interface MerchantRegistration {
+/** What an admin submits to add a shop. Created already approved. */
+export interface MerchantCreateInput {
   shopName: string;
   ownerName: string;
   phone: string;
@@ -182,4 +172,17 @@ export interface MerchantRegistration {
   city: string;
   pincode: string;
   categoryIds: Id[];
+  openTime: string;
+  closeTime: string;
+}
+
+export interface MerchantListItem {
+  id: Id;
+  shopName: string;
+  ownerName: string;
+  phone: string;
+  area: string;
+  status: MerchantApprovalStatus;
+  acceptingRequests: boolean;
+  createdAt: Timestamp;
 }

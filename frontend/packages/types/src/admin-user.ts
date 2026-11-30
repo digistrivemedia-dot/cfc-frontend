@@ -15,6 +15,7 @@ export const ADMIN_SECTIONS = [
   "services",
   "payments",
   "promotions",
+  "merchants",
   "reports",
   "support",
   "settings",

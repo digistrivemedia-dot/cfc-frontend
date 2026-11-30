@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   MapPin,
   PackageCheck,
+  Truck,
   User,
 } from "lucide-react";
 import type { MaterialRequestDetail } from "@cfc/types";
@@ -29,18 +30,26 @@ import {
 import {
   acceptMaterialRequest,
   getMaterialRequest,
+  markMaterialRequestCollected,
   markMaterialRequestReady,
+  proposeMaterialRequestPrice,
   rejectMaterialRequest,
 } from "@cfc/mocks";
-import { ExpiryCountdown, StatusBadge } from "@/components/request-list";
+import { StatusBadge } from "@/components/request-list";
 
 /**
  * Request detail (screen 7) — where the work happens.
  *
- * Every line starts ticked. A shop confirms by exception: unticking the one
- * item that is out of stock is one tap, whereas ticking five items that are all
- * present is five. Leaving the remainder for the admin to place elsewhere is
- * why a partial acceptance is its own status rather than a silent edit.
+ * Every open line starts ticked. A shop confirms by exception: unticking the
+ * one item that is out of stock is one tap, whereas ticking five items that
+ * are all present is five.
+ *
+ * **Claiming is per line, and concurrent.** A line another shop already holds
+ * is shown struck through and cannot be ticked — there is nothing to decide
+ * about it. A line nobody holds yet stays open to every shop in the area until
+ * one of them claims it, including this one, even after this shop has
+ * claimed others. There is no "CFC will place it elsewhere": the remainder
+ * simply stays open.
  */
 
 export default function RequestDetailPage() {
@@ -51,119 +60,165 @@ export default function RequestDetailPage() {
     null,
   );
   const [error, setError] = React.useState<string | null>(null);
-  const [availableIds, setAvailableIds] = React.useState<Set<string>>(
+  const [selectedIds, setSelectedIds] = React.useState<Set<string>>(
     new Set(),
   );
-  /** The shop's own price per unit, in rupees as typed. */
-  const [prices, setPrices] = React.useState<Record<string, string>>({});
+  /** Lines where the shop is asking for a different price instead of claiming. */
+  const [proposingIds, setProposingIds] = React.useState<Set<string>>(
+    new Set(),
+  );
+  /** The shop's counter-price per unit, in rupees as typed, keyed by line. */
+  const [proposedPrices, setProposedPrices] = React.useState<
+    Record<string, string>
+  >({});
+  const [proposingBusyId, setProposingBusyId] = React.useState<string | null>(
+    null,
+  );
   const [isRejecting, setRejecting] = React.useState(false);
   const [rejectReason, setRejectReason] = React.useState("");
   const [isBusy, setBusy] = React.useState(false);
 
-  React.useEffect(() => {
+  const load = React.useCallback(() => {
     setError(null);
     void getMaterialRequest(id)
       .then((row) => {
         setRequest(row);
-        setAvailableIds(
-          new Set(row.lines.filter((l) => l.available).map((l) => l.id)),
+        setSelectedIds(
+          new Set(row.lines.filter((l) => l.claim === "open").map((l) => l.id)),
         );
-        setPrices(
-          Object.fromEntries(
-            row.lines.map((line) => [
-              line.id,
-              line.merchantCostPaise === null
-                ? ""
-                : String(line.merchantCostPaise / 100),
-            ]),
-          ),
-        );
+        setProposingIds(new Set());
       })
       .catch(() => setError("Could not load this request."));
   }, [id]);
 
+  React.useEffect(load, [load]);
+
   const isPending = request?.status === "pending";
-  const canMarkReady =
-    request?.status === "accepted" || request?.status === "partially_accepted";
+  const canMarkReady = request?.status === "accepted";
+  const canMarkCollected = request?.status === "ready";
 
-  const unavailableIds = React.useMemo(
-    () =>
-      (request?.lines ?? [])
-        .filter((line) => !availableIds.has(line.id))
-        .map((line) => line.id),
-    [request, availableIds],
+  const openLines = React.useMemo(
+    () => (request?.lines ?? []).filter((l) => l.claim === "open"),
+    [request],
   );
+  const hasSelection = selectedIds.size > 0;
 
-  const hasAnyAvailable = availableIds.size > 0;
-
-  /**
-   * A line's price per unit in paise, as the shop typed it. Zero until priced:
-   * the shop sets the price, so there is no figure to fall back to.
-   */
-  const unitPaise = React.useCallback(
+  /** A line's counter-price per unit in paise, as the shop typed it. */
+  const proposedUnitPaise = React.useCallback(
     (lineId: string): number => {
-      const typed = prices[lineId];
+      const typed = proposedPrices[lineId];
       if (typed === undefined || typed.trim() === "") return 0;
       const rupees = Number(typed);
       return Number.isFinite(rupees) && rupees >= 0
         ? Math.round(rupees * 100)
         : 0;
     },
-    [prices],
+    [proposedPrices],
   );
 
-  /** What the shop is charging, across the lines it is supplying. */
+  /** What the shop is charging, across the lines it is claiming or already holds. */
   const supplyingTotal = (request?.lines ?? [])
-    .filter((line) => (isPending ? availableIds.has(line.id) : line.available))
+    .filter((line) => (isPending ? selectedIds.has(line.id) : line.claim === "you"))
     .reduce(
       (sum, line) =>
         sum +
-        line.quantity *
-          (isPending ? unitPaise(line.id) : (line.merchantCostPaise ?? 0)),
+        line.quantity * (isPending ? line.costPaise : (line.merchantCostPaise ?? 0)),
       0,
     );
 
-  const suppliedCount = (request?.lines ?? []).filter((l) => l.available).length;
+  const mineCount = (request?.lines ?? []).filter((l) => l.claim === "you").length;
 
   /**
-   * Every line the shop is supplying carries a price. Accepting without one
-   * would commit the shop to supplying for nothing.
+   * Claiming at the listed price needs nothing typed — `costPaise` is always
+   * there. Only a line the shop is proposing a different price for can lack
+   * one, and those are excluded from this count rather than blocking it.
    */
-  const isFullyPriced = (request?.lines ?? [])
-    .filter((line) => availableIds.has(line.id))
-    .every((line) => unitPaise(line.id) > 0);
-
   const onAccept = async () => {
     setBusy(true);
     try {
-      const next = await acceptMaterialRequest(
+      const lineIds = [...selectedIds];
+      const result = await acceptMaterialRequest(
         id,
-        unavailableIds,
+        lineIds,
         Object.fromEntries(
-          (request?.lines ?? []).map((line) => [line.id, unitPaise(line.id)]),
+          lineIds.map((lineId) => [
+            lineId,
+            request?.lines.find((l) => l.id === lineId)?.costPaise ?? 0,
+          ]),
         ),
       );
-      setRequest(next);
-      toast.success(
-        unavailableIds.length > 0
-          ? "Accepted the items you have. CFC will place the rest."
-          : "Request accepted.",
-      );
+      setRequest(result);
+      if (result.lostLineIds.length > 0) {
+        toast.error(
+          `${result.lostLineIds.length} ${result.lostLineIds.length === 1 ? "item was" : "items were"} just taken by another shop.`,
+        );
+      }
+      if (result.claimedLineIds.length > 0) {
+        toast.success(
+          `Claimed ${result.claimedLineIds.length} of ${lineIds.length}.`,
+        );
+      }
     } catch {
-      toast.error("Could not accept this request.");
+      toast.error("Could not claim those items.");
     } finally {
       setBusy(false);
     }
   };
 
+  const startProposing = (lineId: string) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      next.delete(lineId);
+      return next;
+    });
+    setProposingIds((prev) => new Set(prev).add(lineId));
+  };
+
+  const cancelProposing = (lineId: string) => {
+    setProposingIds((prev) => {
+      const next = new Set(prev);
+      next.delete(lineId);
+      return next;
+    });
+    setProposedPrices((prev) => ({ ...prev, [lineId]: "" }));
+    setSelectedIds((prev) => new Set(prev).add(lineId));
+  };
+
+  /**
+   * Sends the counter-price. Unlike the big claim button this does not win
+   * the line — it only parks a request the customer has to approve, so a
+   * success toast says that rather than "claimed".
+   */
+  const onPropose = async (lineId: string) => {
+    const pricePaise = proposedUnitPaise(lineId);
+    if (pricePaise <= 0) {
+      toast.error("Enter a price first.");
+      return;
+    }
+    setProposingBusyId(lineId);
+    try {
+      const result = await proposeMaterialRequestPrice(id, lineId, pricePaise);
+      setRequest(result);
+      setProposingIds((prev) => {
+        const next = new Set(prev);
+        next.delete(lineId);
+        return next;
+      });
+      toast.success("Sent. Waiting on the customer's decision.");
+    } catch {
+      toast.error("Could not send that price request.");
+    } finally {
+      setProposingBusyId(null);
+    }
+  };
+
   const onReject = async () => {
-    if (!rejectReason.trim()) return;
     setBusy(true);
     try {
-      const next = await rejectMaterialRequest(id, rejectReason.trim());
-      setRequest(next);
+      await rejectMaterialRequest(id, rejectReason.trim());
       setRejecting(false);
       toast.success("Request declined.");
+      load();
     } catch {
       toast.error("Could not decline this request.");
     } finally {
@@ -177,6 +232,19 @@ export default function RequestDetailPage() {
       const next = await markMaterialRequestReady(id);
       setRequest(next);
       toast.success("Marked ready for pickup.");
+    } catch {
+      toast.error("Could not update this request.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const onMarkCollected = async () => {
+    setBusy(true);
+    try {
+      const next = await markMaterialRequestCollected(id);
+      setRequest(next);
+      toast.success("Marked collected.");
     } catch {
       toast.error("Could not update this request.");
     } finally {
@@ -215,9 +283,6 @@ export default function RequestDetailPage() {
             {request.jobRef}
           </h1>
           <StatusBadge status={request.status} />
-          {isPending && request.expiresAt ? (
-            <ExpiryCountdown expiresAt={request.expiresAt} />
-          ) : null}
         </div>
 
         <p className="mt-1 text-sm text-ink">{request.serviceName}</p>
@@ -255,26 +320,35 @@ export default function RequestDetailPage() {
 
         {isPending ? (
           <p className="mb-3 text-sm text-ink-muted">
-            Everything is ticked. Untick anything you do not have in stock.
+            Every open item is ticked to claim at the pro&apos;s listed price.
+            Untick anything you do not have in stock, or offer a different
+            price instead — that needs the customer&apos;s approval first.
+            Struck-through items have already been taken by another shop.
           </p>
         ) : null}
 
         <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border">
           {request.lines.map((line) => {
-            const isTicked = availableIds.has(line.id);
+            const isProposingThis = proposingIds.has(line.id);
+            const isSelectable =
+              isPending && line.claim === "open" && !isProposingThis;
+            const isTicked = selectedIds.has(line.id);
+            const struckThrough = isPending
+              ? line.claim !== "open"
+              : line.claim !== "you";
 
             return (
               <li key={line.id} className="bg-surface">
                 <label
-                  className={`flex cursor-pointer items-start gap-3 p-4 ${
-                    isPending ? "hover:bg-neutral-subtle" : "cursor-default"
+                  className={`flex items-start gap-3 p-4 ${
+                    isSelectable ? "cursor-pointer hover:bg-neutral-subtle" : "cursor-default"
                   }`}
                 >
-                  {isPending ? (
+                  {isSelectable ? (
                     <Checkbox
                       checked={isTicked}
                       onCheckedChange={(checked) => {
-                        setAvailableIds((prev) => {
+                        setSelectedIds((prev) => {
                           const next = new Set(prev);
                           if (checked === true) next.add(line.id);
                           else next.delete(line.id);
@@ -288,7 +362,7 @@ export default function RequestDetailPage() {
                     <span
                       aria-hidden="true"
                       className={`mt-1 size-1 shrink-0 rounded-full ${
-                        line.available ? "bg-live-ink" : "bg-ink-faint"
+                        struckThrough ? "bg-ink-faint" : "bg-live-ink"
                       }`}
                     />
                   )}
@@ -297,9 +371,7 @@ export default function RequestDetailPage() {
                     <span className="min-w-0 flex-1">
                       <span
                         className={`block text-sm font-medium ${
-                          isPending || line.available
-                            ? "text-ink"
-                            : "text-ink-faint line-through"
+                          struckThrough ? "text-ink-faint line-through" : "text-ink"
                         }`}
                       >
                         {line.description}
@@ -307,57 +379,107 @@ export default function RequestDetailPage() {
                       <span className="mt-px block text-sm text-ink-muted">
                         {line.quantity} {line.unit}
                       </span>
-                      {!isPending && !line.available ? (
-                        <span className="mt-1 block text-xs text-critical-ink">
-                          Not supplied
+                      {!isPending && line.claim === "other" ? (
+                        <span className="mt-1 block text-xs text-ink-faint">
+                          Already taken by another shop
+                        </span>
+                      ) : null}
+                      {!isPending && line.claim === "open" ? (
+                        <span className="mt-1 block text-xs text-ink-faint">
+                          Still open — no shop has claimed it yet
+                        </span>
+                      ) : null}
+                      {isPending && line.claim === "other" ? (
+                        <span className="mt-1 block text-xs text-ink-faint">
+                          Already taken by another shop
                         </span>
                       ) : null}
                     </span>
 
-                    {/* Line total, from the shop's own price. */}
+                    {/* Line total, from the pro's listed price while claiming it as-is. */}
                     <span
                       className={`shrink-0 text-sm font-semibold tabular-nums ${
-                        isTicked ? "text-ink" : "text-ink-faint line-through"
+                        struckThrough ? "text-ink-faint line-through" : "text-ink"
                       }`}
                     >
                       {isPending
-                        ? unitPaise(line.id) === 0
-                          ? "—"
-                          : formatCurrency(line.quantity * unitPaise(line.id))
-                        : formatCurrency(
-                            line.quantity * (line.merchantCostPaise ?? 0),
-                          )}
+                        ? isTicked
+                          ? formatCurrency(line.quantity * line.costPaise)
+                          : "—"
+                        : line.claim === "you"
+                          ? formatCurrency(line.quantity * (line.merchantCostPaise ?? 0))
+                          : "—"}
                     </span>
                   </span>
                 </label>
 
-                {isPending && isTicked ? (
-                  <div className="flex flex-wrap items-center gap-3 border-t border-border bg-neutral-subtle px-4 py-3">
+                {isPending && line.claim === "open" ? (
+                  <div className="flex items-center justify-between gap-3 border-t border-border bg-neutral-subtle px-4 py-2 text-xs">
+                    <span className="text-ink-muted">Pro&apos;s price</span>
+                    <span className="tabular-nums font-medium text-ink">
+                      {formatCurrency(line.costPaise)} / {line.unit}
+                    </span>
+                  </div>
+                ) : null}
+
+                {isPending && line.claim === "open" && line.priceProposal ? (
+                  <p className="border-t border-border bg-clock-subtle px-4 py-3 text-xs leading-relaxed text-clock-ink">
+                    {line.priceProposal.mine
+                      ? `You asked ${formatCurrency(line.priceProposal.pricePaise)} — waiting on the customer's decision. Claiming this at the listed price above will still win it immediately.`
+                      : "Another shop has asked for a different price on this item. It is still yours to claim at the listed price above until the customer decides."}
+                  </p>
+                ) : isPending && line.claim === "open" && isProposingThis ? (
+                  <div className="flex flex-wrap items-center gap-2 border-t border-border bg-neutral-subtle px-4 py-3">
                     <label
-                      htmlFor={`price-${line.id}`}
+                      htmlFor={`propose-${line.id}`}
                       className="text-sm text-ink-muted"
                     >
-                      Your price per {line.unit}
+                      Ask the customer for
                     </label>
-
                     <span className="flex items-center gap-2">
                       <span className="text-sm text-ink-muted">₹</span>
                       <Input
-                        id={`price-${line.id}`}
+                        id={`propose-${line.id}`}
                         inputMode="decimal"
                         placeholder="0"
-                        value={prices[line.id] ?? ""}
+                        autoFocus
+                        value={proposedPrices[line.id] ?? ""}
                         onChange={(event) => {
-                          const next = event.target.value.replace(
-                            /[^0-9.]/g,
-                            "",
-                          );
-                          setPrices((prev) => ({ ...prev, [line.id]: next }));
+                          const next = event.target.value.replace(/[^0-9.]/g, "");
+                          setProposedPrices((prev) => ({ ...prev, [line.id]: next }));
                         }}
                         className="w-line-xs"
                         aria-label={`Your price per ${line.unit} for ${line.description}`}
                       />
                     </span>
+                    {/* Only once a price is actually typed — nothing to send before then. */}
+                    {proposedUnitPaise(line.id) > 0 ? (
+                      <Button
+                        size="sm"
+                        disabled={proposingBusyId === line.id}
+                        onClick={() => void onPropose(line.id)}
+                      >
+                        Send request
+                      </Button>
+                    ) : null}
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      disabled={proposingBusyId === line.id}
+                      onClick={() => cancelProposing(line.id)}
+                    >
+                      Cancel
+                    </Button>
+                  </div>
+                ) : isPending && line.claim === "open" ? (
+                  <div className="border-t border-border px-4 py-2">
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      onClick={() => startProposing(line.id)}
+                    >
+                      Request price change
+                    </Button>
                   </div>
                 ) : null}
               </li>
@@ -368,10 +490,10 @@ export default function RequestDetailPage() {
         <dl className="mt-3 space-y-2 rounded-lg border border-border bg-neutral-subtle p-4 text-sm">
           <div className="flex items-center justify-between gap-3">
             <dt className="text-ink-muted">
-              {isPending ? "Items you are supplying" : "Items supplied"}
+              {isPending ? "Items you are claiming" : "Items you supplied"}
             </dt>
             <dd className="tabular-nums text-ink-muted">
-              {isPending ? availableIds.size : suppliedCount} of{" "}
+              {isPending ? selectedIds.size : mineCount} of{" "}
               {request.lines.length}
             </dd>
           </div>
@@ -379,9 +501,7 @@ export default function RequestDetailPage() {
           <div className="flex items-center justify-between gap-3 border-t border-border pt-2">
             <dt className="font-medium text-ink">Your total</dt>
             <dd className="text-base font-semibold tabular-nums text-ink">
-              {isPending && !isFullyPriced
-                ? "—"
-                : formatCurrency(supplyingTotal)}
+              {formatCurrency(supplyingTotal)}
             </dd>
           </div>
 
@@ -390,20 +510,11 @@ export default function RequestDetailPage() {
             collected through this app.
           </p>
         </dl>
-
-        {isPending && unavailableIds.length > 0 ? (
-          <p className="mt-3 rounded-md bg-clock-subtle p-3 text-sm text-clock-ink">
-            {unavailableIds.length}{" "}
-            {unavailableIds.length === 1 ? "item" : "items"} marked
-            unavailable. CFC will source {unavailableIds.length === 1 ? "it" : "them"}{" "}
-            elsewhere.
-          </p>
-        ) : null}
       </section>
 
       {/* Sticky on a phone so the action is reachable without scrolling back;
           inline from `lg`, where the whole screen is already visible. */}
-      {isPending || canMarkReady ? (
+      {isPending || canMarkReady || canMarkCollected ? (
         <div className="fixed inset-x-0 bottom-0 z-30 flex gap-2 border-t border-border bg-surface p-4 lg:static lg:border-0 lg:p-0">
           {isPending ? (
             <>
@@ -417,16 +528,14 @@ export default function RequestDetailPage() {
               </Button>
               <Button
                 className="flex-1"
-                disabled={isBusy || !hasAnyAvailable || !isFullyPriced}
+                disabled={isBusy || !hasSelection}
                 onClick={() => void onAccept()}
               >
                 <CheckCircle2 className="size-4" aria-hidden="true" />
-                {unavailableIds.length > 0
-                  ? `Accept ${availableIds.size} of ${request.lines.length}`
-                  : "Accept all"}
+                Claim {selectedIds.size} of {openLines.length}
               </Button>
             </>
-          ) : (
+          ) : canMarkReady ? (
             <Button
               className="w-full"
               disabled={isBusy}
@@ -434,6 +543,15 @@ export default function RequestDetailPage() {
             >
               <PackageCheck className="size-4" aria-hidden="true" />
               Mark ready for pickup
+            </Button>
+          ) : (
+            <Button
+              className="w-full"
+              disabled={isBusy}
+              onClick={() => void onMarkCollected()}
+            >
+              <Truck className="size-4" aria-hidden="true" />
+              Mark collected
             </Button>
           )}
         </div>
@@ -444,8 +562,8 @@ export default function RequestDetailPage() {
           <DialogHeader>
             <DialogTitle>Decline this request?</DialogTitle>
             <DialogDescription>
-              It goes back to CFC to place with another shop. Tell them why so
-              the job is not held up.
+              You will not see this request again. Other shops in the area can
+              still supply it.
             </DialogDescription>
           </DialogHeader>
 
@@ -453,7 +571,7 @@ export default function RequestDetailPage() {
             value={rejectReason}
             onChange={(event) => setRejectReason(event.target.value)}
             placeholder="Out of stock until Friday"
-            aria-label="Reason for declining"
+            aria-label="Reason for declining (optional)"
             rows={3}
           />
 
@@ -461,11 +579,7 @@ export default function RequestDetailPage() {
             <Button variant="secondary" onClick={() => setRejecting(false)}>
               Cancel
             </Button>
-            <Button
-              variant="critical"
-              disabled={isBusy || !rejectReason.trim()}
-              onClick={() => void onReject()}
-            >
+            <Button variant="critical" disabled={isBusy} onClick={() => void onReject()}>
               Decline request
             </Button>
           </DialogFooter>

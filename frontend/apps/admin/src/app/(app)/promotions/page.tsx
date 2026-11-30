@@ -13,11 +13,10 @@ import {
   TriangleAlert,
 } from "lucide-react";
 import {
-  AREA_OPTIONS,
-  SERVICE_NAMES,
   getBanners,
   getCategories,
   getCoupons,
+  getServiceAreas,
   getServices,
 } from "@cfc/mocks";
 import type {
@@ -136,6 +135,12 @@ function CouponsTab() {
   // "Status" below for the same reason.
   const { geo, setGeo, activeCount: geoCount, clear: clearGeo } = useGeoFilter();
   const [error, setError] = React.useState<string | null>(null);
+  // What a restriction can actually be set to. Used to be the fixtures
+  // `AREA_OPTIONS` / `SERVICE_NAMES` - a coupon could be scoped to an area or
+  // service the platform didn't serve, and there was no way to tell from this
+  // screen.
+  const [areas, setAreas] = React.useState<string[]>([]);
+  const [services, setServices] = React.useState<ServiceDetail[]>([]);
 
   const load = React.useCallback(() => {
     setError(null);
@@ -147,6 +152,10 @@ function CouponsTab() {
   }, []);
 
   React.useEffect(() => load(), [load]);
+  React.useEffect(() => {
+    void getServiceAreas().then(setAreas);
+    void getServices().then(setServices);
+  }, []);
 
   const toggle = (id: string) =>
     setRows(
@@ -232,7 +241,7 @@ function CouponsTab() {
         <p className="text-small text-ink-muted">
           Customers enter these at checkout.
         </p>
-        <CouponDialog onSaved={upsert} />
+        <CouponDialog areas={areas} services={services} onSaved={upsert} />
       </div>
 
       <div className="overflow-hidden rounded-card border border-border bg-surface shadow-sm">
@@ -285,6 +294,8 @@ function CouponsTab() {
               <CouponRow
                 key={c.id}
                 coupon={c}
+                areas={areas}
+                services={services}
                 onToggle={() => toggle(c.id)}
                 onSaved={upsert}
               />
@@ -305,10 +316,14 @@ function CouponsTab() {
  */
 function CouponRow({
   coupon,
+  areas,
+  services,
   onToggle,
   onSaved,
 }: {
   coupon: Coupon;
+  areas: string[];
+  services: ServiceDetail[];
   onToggle: () => void;
   onSaved: (c: Coupon) => void;
 }) {
@@ -403,7 +418,12 @@ function CouponRow({
             aria-label={`${coupon.code} is ${coupon.active ? "live" : "paused"}`}
           />
         </span>
-        <CouponDialog coupon={coupon} onSaved={onSaved} />
+        <CouponDialog
+          coupon={coupon}
+          areas={areas}
+          services={services}
+          onSaved={onSaved}
+        />
       </span>
     </li>
   );
@@ -454,9 +474,13 @@ function restrictionSummary(c: Coupon): string | null {
  */
 function CouponDialog({
   coupon,
+  areas: areaOptions,
+  services,
   onSaved,
 }: {
   coupon?: Coupon | undefined;
+  areas: string[];
+  services: ServiceDetail[];
   onSaved: (c: Coupon) => void;
 }) {
   const editing = coupon !== undefined;
@@ -670,7 +694,7 @@ function CouponDialog({
               label="Areas"
               values={areas}
               onChange={setAreas}
-              options={AREA_OPTIONS.map((a) => ({ value: a, label: a }))}
+              options={areaOptions.map((a) => ({ value: a, label: a }))}
               searchable
               className="w-full justify-between"
             />
@@ -679,7 +703,7 @@ function CouponDialog({
               label="Services"
               values={serviceNames}
               onChange={setServiceNames}
-              options={SERVICE_NAMES.map((n) => ({ value: n, label: n }))}
+              options={services.map((s) => ({ value: s.name, label: s.name }))}
               searchable
               className="w-full justify-between"
             />

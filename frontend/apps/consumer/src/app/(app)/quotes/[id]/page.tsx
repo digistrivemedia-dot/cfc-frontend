@@ -6,7 +6,9 @@ import { useParams, useRouter } from "next/navigation";
 import { ArrowLeft, Check, HelpCircle, Info, Wrench } from "lucide-react";
 import {
   acceptQuotation,
+  approveMaterialPriceProposal,
   askQuotationQuestion,
+  declineMaterialPriceProposal,
   declineQuotation,
   getMyQuotation,
 } from "@cfc/mocks";
@@ -63,6 +65,9 @@ function QuotationPageInner() {
   const [confirmDecline, setConfirmDecline] = React.useState(false);
   const [confirmAccept, setConfirmAccept] = React.useState(false);
   const [askOpen, setAskOpen] = React.useState(false);
+  const [proposalBusyId, setProposalBusyId] = React.useState<string | null>(
+    null,
+  );
 
   const load = React.useCallback(() => {
     setError(false);
@@ -112,6 +117,33 @@ function QuotationPageInner() {
       })
       .catch(() => toast.error("We could not decline that. Try again."))
       .finally(() => setBusy(false));
+  };
+
+  /**
+   * A shop asked for a different price than the pro listed for a material
+   * line. Approving locks that price in — the quotation total and what is
+   * payable both move by the difference.
+   */
+  const approveProposal = (lineId: string) => {
+    setProposalBusyId(lineId);
+    approveMaterialPriceProposal(id, lineId)
+      .then(() => {
+        toast.success("Price approved.");
+        load();
+      })
+      .catch(() => toast.error("We could not approve that. Try again."))
+      .finally(() => setProposalBusyId(null));
+  };
+
+  const declineProposal = (lineId: string) => {
+    setProposalBusyId(lineId);
+    declineMaterialPriceProposal(id, lineId)
+      .then(() => {
+        toast.success("Declined. The item stays open at the original price.");
+        load();
+      })
+      .catch(() => toast.error("We could not decline that. Try again."))
+      .finally(() => setProposalBusyId(null));
   };
 
   if (error) {
@@ -287,6 +319,53 @@ function QuotationPageInner() {
             Taken on site before any work.
           </p>
           <PhotoGrid urls={quote.beforePhotoUrls} label="Before" />
+        </section>
+      )}
+
+      {/**
+       * A shop supplying a material line asked for a different price than
+       * the pro listed. Only ever present once `accepted` — a shop has
+       * nothing to counter-offer on before then.
+       */}
+      {quote.materialPriceProposals && quote.materialPriceProposals.length > 0 && (
+        <section className="mt-4 overflow-hidden rounded-card border border-clock-line">
+          <h2 className="bg-clock-subtle px-4 py-3 text-small font-bold text-clock-ink">
+            A shop proposed a different price
+          </h2>
+          <ul className="divide-y divide-border-soft">
+            {quote.materialPriceProposals.map((p) => (
+              <li key={p.lineId} className="p-4">
+                <p className="text-small font-medium text-ink">{p.description}</p>
+                <p className="mt-1 text-caption text-ink-muted">
+                  Originally {formatCurrency(p.costPaise)} — the shop is
+                  asking{" "}
+                  <span className="tabular font-semibold text-ink">
+                    {formatCurrency(p.proposedPricePaise)}
+                  </span>
+                  .
+                </p>
+                <div className="mt-3 flex gap-2">
+                  <Button
+                    size="sm"
+                    className="flex-1"
+                    loading={proposalBusyId === p.lineId}
+                    onClick={() => approveProposal(p.lineId)}
+                  >
+                    Approve
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    className="flex-1"
+                    disabled={proposalBusyId === p.lineId}
+                    onClick={() => declineProposal(p.lineId)}
+                  >
+                    Decline
+                  </Button>
+                </div>
+              </li>
+            ))}
+          </ul>
         </section>
       )}
 

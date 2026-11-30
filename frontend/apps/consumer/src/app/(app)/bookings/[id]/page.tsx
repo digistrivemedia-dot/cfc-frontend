@@ -13,7 +13,12 @@ import {
   Phone,
   Star,
 } from "lucide-react";
-import { cancelBooking, getMyBooking, payBooking } from "@cfc/mocks";
+import {
+  cancelBooking,
+  getMyBooking,
+  payBooking,
+  type PaymentTender,
+} from "@cfc/mocks";
 import { ApiError, type ConsumerBooking } from "@cfc/types";
 import {
   AlertDialog,
@@ -29,6 +34,7 @@ import {
   Button,
   ErrorState,
   InlineAlert,
+  Input,
   OtpDisplay,
   PhotoGrid,
   Skeleton,
@@ -632,18 +638,31 @@ function BookingQuotation({
   );
 }
 
+/** The two legs a split payment can use, named for the picker below. */
+const SPLIT_METHODS: { value: "cash" | "upi" | "wallet"; label: string }[] = [
+  { value: "cash", label: "Cash" },
+  { value: "upi", label: "UPI" },
+  { value: "wallet", label: "CFC wallet" },
+];
+
 /**
  * Customer 30 — pay what is outstanding.
  *
- * Three methods, and the two that cannot work say why rather than being
- * hidden. A customer who expects to pay by card should learn that online
- * payment is not set up yet, not wonder where the option went.
+ * Three single-method buttons for the common case, and the two that cannot
+ * work alone say why rather than being hidden. A customer who expects to pay
+ * by card should learn that online payment is not set up yet, not wonder
+ * where the option went.
  *
- * `upi` and `card` come back as a 503 from the server, so the message the
- * customer reads is the server's own rather than one guessed at here. No stub
- * that auto-succeeds: that is how an unverified signature check reaches
- * production, and here it would also tell a professional they had been paid
- * when they had not.
+ * `upi` and `card` come back as a 503 from the server as a single method, so
+ * the message the customer reads is the server's own rather than one guessed
+ * at here. No stub that auto-succeeds: that is how an unverified signature
+ * check reaches production, and here it would also tell a professional they
+ * had been paid when they had not.
+ *
+ * **Splitting** is for a pro who fronted a merchant's bill and cannot cover
+ * all of it themselves — the customer settles part in cash at the door and
+ * the rest by UPI straight to the pro. Both legs there are a record the
+ * customer confirms, the same as cash always was, not a gateway charge.
  */
 function PayNow({
   bookingId,
@@ -655,23 +674,43 @@ function PayNow({
   onPaid: () => void;
 }) {
   const [busy, setBusy] = React.useState<string | null>(null);
+  const [splitting, setSplitting] = React.useState(false);
+  const [methodA, setMethodA] = React.useState<"cash" | "upi" | "wallet">("cash");
+  const [methodB, setMethodB] = React.useState<"cash" | "upi" | "wallet">("upi");
+  const [rupeesA, setRupeesA] = React.useState("");
+
+  const paiseA = Math.round((Number(rupeesA) || 0) * 100);
+  const paiseB = duePaise - paiseA;
+  const splitValid = paiseA > 0 && paiseB > 0 && methodA !== methodB;
+
+  const onFail = (e: unknown) =>
+    toast.error(
+      e instanceof ApiError ? e.message : "That payment did not go through.",
+    );
 
   const pay = (method: "cash" | "wallet" | "upi" | "card") => {
     setBusy(method);
-    payBooking(bookingId, method)
+    payBooking(bookingId, { paymentMethod: method })
       .then(() => {
-        toast.success(
-          method === "cash"
-            ? "Recorded. Thank you."
-            : "Paid. Thank you.",
-        );
+        toast.success(method === "cash" ? "Recorded. Thank you." : "Paid. Thank you.");
         onPaid();
       })
-      .catch((e: unknown) =>
-        toast.error(
-          e instanceof ApiError ? e.message : "That payment did not go through.",
-        ),
-      )
+      .catch(onFail)
+      .finally(() => setBusy(null));
+  };
+
+  const paySplit = () => {
+    const tenders: PaymentTender[] = [
+      { method: methodA, amountPaise: paiseA },
+      { method: methodB, amountPaise: paiseB },
+    ];
+    setBusy("split");
+    payBooking(bookingId, { tenders })
+      .then(() => {
+        toast.success("Recorded. Thank you.");
+        onPaid();
+      })
+      .catch(onFail)
       .finally(() => setBusy(null));
   };
 
@@ -685,41 +724,120 @@ function PayNow({
           The work is finished. Choose how you would like to settle it.
         </p>
 
-        <div className="mt-3 space-y-2">
-          <Button
-            variant="primary"
-            className="w-full"
-            loading={busy === "cash"}
-            disabled={busy !== null}
-            onClick={() => pay("cash")}
-          >
-            I paid {formatCurrency(duePaise)} in cash
-          </Button>
-          <Button
-            variant="secondary"
-            className="w-full"
-            loading={busy === "wallet"}
-            disabled={busy !== null}
-            onClick={() => pay("wallet")}
-          >
-            Pay from CFC wallet
-          </Button>
-          <Button
-            variant="secondary"
-            className="w-full"
-            loading={busy === "upi"}
-            disabled={busy !== null}
-            onClick={() => pay("upi")}
-          >
-            UPI or card
-          </Button>
-        </div>
+        {!splitting ? (
+          <>
+            <div className="mt-3 space-y-2">
+              <Button
+                variant="primary"
+                className="w-full"
+                loading={busy === "cash"}
+                disabled={busy !== null}
+                onClick={() => pay("cash")}
+              >
+                I paid {formatCurrency(duePaise)} in cash
+              </Button>
+              <Button
+                variant="secondary"
+                className="w-full"
+                loading={busy === "wallet"}
+                disabled={busy !== null}
+                onClick={() => pay("wallet")}
+              >
+                Pay from CFC wallet
+              </Button>
+              <Button
+                variant="secondary"
+                className="w-full"
+                loading={busy === "upi"}
+                disabled={busy !== null}
+                onClick={() => pay("upi")}
+              >
+                UPI or card
+              </Button>
+            </div>
+
+            <button
+              type="button"
+              className="mt-3 text-small font-medium text-action hover:underline"
+              onClick={() => setSplitting(true)}
+            >
+              Split this between two methods
+            </button>
+          </>
+        ) : (
+          <div className="mt-3 space-y-3">
+            <p className="text-small text-ink-muted">
+              Useful if your professional is collecting part of this in cash
+              for materials and the rest by UPI.
+            </p>
+
+            <div className="flex items-center gap-2">
+              <select
+                value={methodA}
+                onChange={(e) => setMethodA(e.target.value as typeof methodA)}
+                className="h-field shrink-0 rounded-control border border-border bg-surface px-2 text-small text-ink focus:border-action focus:outline-none"
+              >
+                {SPLIT_METHODS.map((m) => (
+                  <option key={m.value} value={m.value}>
+                    {m.label}
+                  </option>
+                ))}
+              </select>
+              <Input
+                inputMode="decimal"
+                placeholder="Amount"
+                value={rupeesA}
+                onChange={(e) => setRupeesA(e.target.value.replace(/[^0-9.]/g, ""))}
+                trailing="₹"
+                aria-label={`Amount by ${methodA}`}
+                className="flex-1"
+              />
+            </div>
+
+            <div className="flex items-center gap-2">
+              <select
+                value={methodB}
+                onChange={(e) => setMethodB(e.target.value as typeof methodB)}
+                className="h-field shrink-0 rounded-control border border-border bg-surface px-2 text-small text-ink focus:border-action focus:outline-none"
+              >
+                {SPLIT_METHODS.filter((m) => m.value !== methodA).map((m) => (
+                  <option key={m.value} value={m.value}>
+                    {m.label}
+                  </option>
+                ))}
+              </select>
+              <span className="flex-1 rounded-control border border-border bg-canvas px-3 py-2 text-small tabular text-ink-muted">
+                {formatCurrency(Math.max(0, paiseB))}
+              </span>
+            </div>
+
+            <div className="flex gap-2">
+              <Button
+                variant="secondary"
+                className="flex-1"
+                disabled={busy !== null}
+                onClick={() => setSplitting(false)}
+              >
+                Cancel
+              </Button>
+              <Button
+                variant="primary"
+                className="flex-1"
+                loading={busy === "split"}
+                disabled={busy !== null || !splitValid}
+                onClick={paySplit}
+              >
+                Confirm split payment
+              </Button>
+            </div>
+          </div>
+        )}
 
         <p className="cfc-info mt-3">
           <Info className="cfc-info-ic size-4" aria-hidden="true" />
           <span>
-            UPI and card are not switched on in this deployment yet. Cash goes
-            to your professional; wallet is taken from your balance.
+            Card is not switched on in this deployment yet. Wallet is taken
+            from your balance; cash and UPI are recorded as you confirm them.
           </span>
         </p>
       </div>

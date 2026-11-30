@@ -1,5 +1,9 @@
 import type { Id, Paise, Timestamp } from "./primitives";
-import type { QuotationMaterialLine, QuotationStatus } from "./quotation";
+import type {
+  QuotationMaterialLine,
+  QuotationMaterialPriceProposal,
+  QuotationStatus,
+} from "./quotation";
 
 /**
  * A job as the *pro* sees it.
@@ -112,6 +116,11 @@ export interface ProJobQuotation {
   proNotes: string;
   materials: QuotationMaterialLine[];
   labourPaise: Paise;
+  /**
+   * A shop's pending counter-price on a material line. View-only here — the
+   * pro can see it, never act on it. Only the customer decides.
+   */
+  materialPriceProposals: QuotationMaterialPriceProposal[];
 
   /**
    * What this professional may still do about their own quotation.

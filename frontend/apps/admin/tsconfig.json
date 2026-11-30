@@ -1,7 +1,7 @@
 {
   "extends": "@cfc/config/tsconfig-next",
   "compilerOptions": {
-    "baseUrl": ".",
+    // "baseUrl": ".",
     "paths": {
       "@/*": [
         "./src/*"

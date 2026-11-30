@@ -8,10 +8,10 @@ import type {
  * Merchant fixtures.
  *
  * One signed-in shop — an electrical and hardware supplier in Trichy — and the
- * material requests sitting in its queue. The set deliberately covers every
- * status the dashboard has to render, including a partially accepted request
- * and one that lapsed unanswered, because those are the states a screen built
- * only against the happy path gets wrong.
+ * material requests sitting in its queue, as **this shop** sees them. The set
+ * covers the shapes a screen built only against the happy path gets wrong: a
+ * request where every line is still open, one where another shop has already
+ * taken part of it, and one this shop only partly claimed.
  */
 
 const HOUR = 60 * 60 * 1000;
@@ -59,9 +59,7 @@ export const materialRequests: MaterialRequestDetail[] = [
     proName: "Imran Khan",
     lineCount: 3,
     status: "pending",
-    origin: "broadcast",
     receivedAt: at(-8 * 60 * 1000),
-    expiresAt: at(7 * 60 * 1000),
     proNotes:
       "Main board is overloaded. Need an 8-way board, two 32A MCBs and wire for re-termination. Customer is at home until 6pm.",
     lines: [
@@ -71,8 +69,10 @@ export const materialRequests: MaterialRequestDetail[] = [
         quantity: 1,
         unit: "nos",
         costPaise: 240000,
+        claim: "open",
         merchantCostPaise: null,
-        available: true,
+        readyAt: null,
+        collectedAt: null,
       },
       {
         id: "mrl-2",
@@ -80,8 +80,10 @@ export const materialRequests: MaterialRequestDetail[] = [
         quantity: 2,
         unit: "nos",
         costPaise: 96000,
+        claim: "open",
         merchantCostPaise: null,
-        available: true,
+        readyAt: null,
+        collectedAt: null,
       },
       {
         id: "mrl-3",
@@ -89,8 +91,10 @@ export const materialRequests: MaterialRequestDetail[] = [
         quantity: 12,
         unit: "m",
         costPaise: 54000,
+        claim: "open",
         merchantCostPaise: null,
-        available: true,
+        readyAt: null,
+        collectedAt: null,
       },
     ],
   },
@@ -102,9 +106,7 @@ export const materialRequests: MaterialRequestDetail[] = [
     proName: "Vignesh R",
     lineCount: 2,
     status: "pending",
-    origin: "direct",
     receivedAt: at(-22 * 60 * 1000),
-    expiresAt: null,
     proNotes: "Both taps are seized. Customer prefers chrome finish.",
     lines: [
       {
@@ -113,8 +115,12 @@ export const materialRequests: MaterialRequestDetail[] = [
         quantity: 2,
         unit: "nos",
         costPaise: 130000,
+        // Another shop in the area already claimed this line — it stays
+        // visible, struck through, so a shop knows not to bother pricing it.
+        claim: "other",
         merchantCostPaise: null,
-        available: true,
+        readyAt: null,
+        collectedAt: null,
       },
       {
         id: "mrl-5",
@@ -122,8 +128,10 @@ export const materialRequests: MaterialRequestDetail[] = [
         quantity: 2,
         unit: "nos",
         costPaise: 4000,
+        claim: "open",
         merchantCostPaise: null,
-        available: true,
+        readyAt: null,
+        collectedAt: null,
       },
     ],
   },
@@ -135,9 +143,7 @@ export const materialRequests: MaterialRequestDetail[] = [
     proName: "Imran Khan",
     lineCount: 2,
     status: "accepted",
-    origin: "direct",
     receivedAt: at(-3 * HOUR),
-    expiresAt: null,
     proNotes: "Two fans, customer has already bought the regulators.",
     lines: [
       {
@@ -146,8 +152,10 @@ export const materialRequests: MaterialRequestDetail[] = [
         quantity: 2,
         unit: "nos",
         costPaise: 36000,
+        claim: "you",
         merchantCostPaise: 36000,
-        available: true,
+        readyAt: null,
+        collectedAt: null,
       },
       {
         id: "mrl-7",
@@ -155,8 +163,10 @@ export const materialRequests: MaterialRequestDetail[] = [
         quantity: 2,
         unit: "nos",
         costPaise: 18000,
+        claim: "you",
         merchantCostPaise: 18000,
-        available: true,
+        readyAt: null,
+        collectedAt: null,
       },
     ],
   },
@@ -167,10 +177,8 @@ export const materialRequests: MaterialRequestDetail[] = [
     area: "K K Nagar",
     proName: "Suresh M",
     lineCount: 3,
-    status: "partially_accepted",
-    origin: "broadcast",
+    status: "accepted",
     receivedAt: at(-5 * HOUR),
-    expiresAt: null,
     proNotes: "Short in the kitchen circuit. Needs rewiring from the junction.",
     lines: [
       {
@@ -179,8 +187,10 @@ export const materialRequests: MaterialRequestDetail[] = [
         quantity: 20,
         unit: "m",
         costPaise: 70000,
+        claim: "you",
         merchantCostPaise: 74000,
-        available: true,
+        readyAt: null,
+        collectedAt: null,
       },
       {
         id: "mrl-9",
@@ -188,8 +198,10 @@ export const materialRequests: MaterialRequestDetail[] = [
         quantity: 1,
         unit: "nos",
         costPaise: 22000,
+        claim: "you",
         merchantCostPaise: 22000,
-        available: true,
+        readyAt: null,
+        collectedAt: null,
       },
       {
         id: "mrl-10",
@@ -197,8 +209,11 @@ export const materialRequests: MaterialRequestDetail[] = [
         quantity: 5,
         unit: "nos",
         costPaise: 9000,
+        // This shop did not claim it, and nobody else has either yet.
+        claim: "open",
         merchantCostPaise: null,
-        available: false,
+        readyAt: null,
+        collectedAt: null,
       },
     ],
   },
@@ -210,10 +225,7 @@ export const materialRequests: MaterialRequestDetail[] = [
     proName: "Vignesh R",
     lineCount: 2,
     status: "ready",
-    origin: "direct",
     receivedAt: at(-7 * HOUR),
-    expiresAt: null,
-    readyAt: at(-40 * 60 * 1000),
     proNotes: "Leak at the riser joint on the first floor.",
     lines: [
       {
@@ -222,8 +234,10 @@ export const materialRequests: MaterialRequestDetail[] = [
         quantity: 3,
         unit: "m",
         costPaise: 45000,
+        claim: "you",
         merchantCostPaise: 45000,
-        available: true,
+        readyAt: at(-40 * 60 * 1000),
+        collectedAt: null,
       },
       {
         id: "mrl-12",
@@ -231,8 +245,10 @@ export const materialRequests: MaterialRequestDetail[] = [
         quantity: 4,
         unit: "nos",
         costPaise: 12000,
+        claim: "you",
         merchantCostPaise: 12000,
-        available: true,
+        readyAt: at(-40 * 60 * 1000),
+        collectedAt: null,
       },
     ],
   },
@@ -244,11 +260,7 @@ export const materialRequests: MaterialRequestDetail[] = [
     proName: "Suresh M",
     lineCount: 2,
     status: "collected",
-    origin: "direct",
     receivedAt: at(-26 * HOUR),
-    expiresAt: null,
-    readyAt: at(-23 * HOUR),
-    collectedAt: at(-4 * HOUR),
     proNotes: "Replaced modular plates and two sockets.",
     lines: [
       {
@@ -257,8 +269,10 @@ export const materialRequests: MaterialRequestDetail[] = [
         quantity: 2,
         unit: "nos",
         costPaise: 64000,
+        claim: "you",
         merchantCostPaise: 64000,
-        available: true,
+        readyAt: at(-23 * HOUR),
+        collectedAt: at(-4 * HOUR),
       },
       {
         id: "mrl-14",
@@ -266,41 +280,10 @@ export const materialRequests: MaterialRequestDetail[] = [
         quantity: 4,
         unit: "nos",
         costPaise: 32000,
+        claim: "you",
         merchantCostPaise: 30000,
-        available: true,
-      },
-    ],
-  },
-  {
-    id: "mr-7",
-    jobRef: "CFC10244",
-    serviceName: "Paint — Interior touch-up",
-    area: "Cantonment",
-    proName: "Karthik S",
-    lineCount: 2,
-    status: "expired",
-    origin: "broadcast",
-    receivedAt: at(-9 * HOUR),
-    expiresAt: at(-8.75 * HOUR),
-    proNotes: "Two walls, customer picked an off-white shade.",
-    lines: [
-      {
-        id: "mrl-15",
-        description: "Interior emulsion, 4L",
-        quantity: 2,
-        unit: "nos",
-        costPaise: 180000,
-        merchantCostPaise: null,
-        available: true,
-      },
-      {
-        id: "mrl-16",
-        description: "Roller sleeve, 9 inch",
-        quantity: 2,
-        unit: "nos",
-        costPaise: 16000,
-        merchantCostPaise: null,
-        available: true,
+        readyAt: at(-23 * HOUR),
+        collectedAt: at(-4 * HOUR),
       },
     ],
   },

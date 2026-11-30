@@ -16,7 +16,7 @@ import type {
 } from "@cfc/types";
 import { cn, Skeleton } from "@cfc/ui";
 import { getMaterialRequests, getMerchantDashboard } from "@cfc/mocks";
-import { ExpiryCountdown, StatusBadge } from "@/components/request-list";
+import { StatusBadge } from "@/components/request-list";
 
 /**
  * Dashboard (screen 3).
@@ -166,12 +166,7 @@ export default function DashboardPage() {
                     <span className="font-medium text-ink">
                       {request.jobRef}
                     </span>
-                    <span className="flex items-center gap-2">
-                      {request.expiresAt ? (
-                        <ExpiryCountdown expiresAt={request.expiresAt} />
-                      ) : null}
-                      <StatusBadge status={request.status} />
-                    </span>
+                    <StatusBadge status={request.status} />
                   </span>
 
                   <span className="mt-1 block text-sm text-ink">

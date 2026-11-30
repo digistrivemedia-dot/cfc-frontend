@@ -2,9 +2,10 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import { Lock, Package, ShieldCheck, Store, Truck } from "lucide-react";
-import { Button, Input } from "@cfc/ui";
+import { ApiError } from "@cfc/types";
+import { Button, Input, toast } from "@cfc/ui";
+import { MERCHANT_OTP_LENGTH, sendMerchantOtp, verifyMerchantOtp } from "@cfc/mocks";
 
 /**
  * Merchant sign-in (screen 2).
@@ -14,7 +15,9 @@ import { Button, Input } from "@cfc/ui";
  * rather than on a second route, so a mistyped number is corrected without
  * losing the screen.
  *
- * No backend yet — any six digits advance.
+ * **Sign-in only.** A shop that is not yet a CFC merchant is told so by the
+ * server — "Send code" refuses before anything is texted — rather than being
+ * walked through a registration form nothing on this server accepts.
  */
 
 const TRUST_MARKS = [
@@ -23,7 +26,7 @@ const TRUST_MARKS = [
   { icon: ShieldCheck, label: "Verified shops" },
 ] as const;
 
-const OTP_LENGTH = 6;
+const OTP_LENGTH = MERCHANT_OTP_LENGTH;
 const PHONE_LENGTH = 10;
 
 export default function LoginPage() {
@@ -32,6 +35,7 @@ export default function LoginPage() {
   const [otp, setOtp] = React.useState("");
   const [stage, setStage] = React.useState<"phone" | "otp">("phone");
   const [error, setError] = React.useState<string | null>(null);
+  const [busy, setBusy] = React.useState(false);
 
   const onSendOtp = (event: React.FormEvent) => {
     event.preventDefault();
@@ -40,7 +44,17 @@ export default function LoginPage() {
       return;
     }
     setError(null);
-    setStage("otp");
+    setBusy(true);
+    sendMerchantOtp(phone)
+      .then(() => setStage("otp"))
+      .catch((e: unknown) =>
+        setError(
+          e instanceof ApiError
+            ? e.message
+            : "Could not send the code. Try again.",
+        ),
+      )
+      .finally(() => setBusy(false));
   };
 
   const onVerify = (event: React.FormEvent) => {
@@ -49,7 +63,19 @@ export default function LoginPage() {
       setError(`Enter the ${OTP_LENGTH}-digit code.`);
       return;
     }
-    router.push("/");
+    setError(null);
+    setBusy(true);
+    verifyMerchantOtp(phone, otp)
+      .then(() => {
+        toast.success("Signed in.");
+        router.push("/");
+      })
+      .catch((e: unknown) =>
+        setError(
+          e instanceof ApiError ? e.message : "That code did not work.",
+        ),
+      )
+      .finally(() => setBusy(false));
   };
 
   return (
@@ -147,7 +173,7 @@ export default function LoginPage() {
                 </p>
               ) : null}
 
-              <Button type="submit" className="w-full">
+              <Button type="submit" className="w-full" loading={busy} disabled={busy}>
                 Send code
               </Button>
             </form>
@@ -182,12 +208,13 @@ export default function LoginPage() {
                 </p>
               ) : null}
 
-              <Button type="submit" className="w-full">
+              <Button type="submit" className="w-full" loading={busy} disabled={busy}>
                 Verify and sign in
               </Button>
 
               <button
                 type="button"
+                disabled={busy}
                 onClick={() => {
                   setStage("phone");
                   setOtp("");
@@ -202,10 +229,8 @@ export default function LoginPage() {
 
           <p className="mt-8 flex items-start gap-2 text-xs leading-relaxed text-ink-muted">
             <Lock className="mt-px size-4 shrink-0" aria-hidden="true" />
-            Shops are verified by CFC before they receive requests.{" "}
-            <Link href="/register" className="text-action hover:underline">
-              Register a shop
-            </Link>
+            Shops are added by CFC — contact your CFC coordinator to be
+            registered.
           </p>
         </div>
       </main>

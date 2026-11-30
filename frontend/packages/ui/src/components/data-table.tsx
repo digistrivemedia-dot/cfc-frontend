@@ -242,7 +242,9 @@ export function DataTable<T>({
       );
     }
 
-    if (rows.length === 0) {
+    // `empty === null` means the caller wants the bare table (headers, no
+    // rows, no message) instead of an empty-state block — fall through.
+    if (rows.length === 0 && empty !== null) {
       return (
         empty ?? (
           <EmptyState

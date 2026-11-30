@@ -4,10 +4,10 @@ import { RequestList } from "@/components/request-list";
 export default function PreparingPage() {
   return (
     <RequestList
-      statuses={["accepted", "partially_accepted"]}
+      statuses={["accepted"]}
       title="Preparing"
       description="Accepted requests. Mark each one ready once it is packed."
-      emptyMessage="Nothing being prepared."
+      emptyMessage="No requests."
     />
   );
 }

@@ -97,10 +97,25 @@ export interface BookingDetail extends BookingListItem {
   notes: string | null;
   /** Oldest first. */
   timeline: BookingEvent[];
-  /** Money, split the way Admin 32 settles it. */
+  /**
+   * The customer's own invoice fields — frozen on the booking at the time it
+   * was placed. Always zero on a booking placed after the platform fee
+   * stopped being added to the customer's bill; a booking placed before that
+   * keeps whatever was actually charged on it, the same way a settled job
+   * keeps the rate it was settled at.
+   */
   platformFeePaise: Paise;
-  /** CGST + SGST, charged on the platform fee only. */
+  /** CGST + SGST on `platformFeePaise` above. Same zero-after-the-change rule. */
   gstPaise: Paise;
+  /**
+   * What was actually deducted from the **pro's own settlement** — a
+   * different pocket from the two fields above. This is where CFC's
+   * commission comes from now: fixed GST (`PRO_GST_BPS`) plus the
+   * admin-configured platform fee, both taken off the pro's gross. See the
+   * Settlements tab in Pro management for the same split, per pro.
+   */
+  proGstPaise: Paise;
+  proPlatformFeePaise: Paise;
   proPayoutPaise: Paise;
   paymentMethod: "upi" | "card" | "cash" | "wallet";
   paid: boolean;

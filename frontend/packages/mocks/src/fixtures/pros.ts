@@ -5,6 +5,7 @@ import type {
   ProListItem,
   WalletEntry,
 } from "@cfc/types";
+import { PRO_GST_BPS } from "@cfc/types";
 import { AREAS, PRO_NAMES, seeded, pickFrom } from "./seed";
 
 const SERVICE_SKILLS = [
@@ -190,7 +191,9 @@ export const proListItems: ProListItem[] = pros.map(
  * from the pro's earning.
  */
 
-const COMMISSION_RATE = 0.15;
+// Matches `Settings.platformFeeBps`'s default (1000 bps = 10%).
+const COMMISSION_RATE = 0.1;
+const GST_RATE = PRO_GST_BPS / 10_000;
 
 const PENALTY_LABELS = [
   "Penalty — no-show on an accepted job",
@@ -216,8 +219,9 @@ function walletFor(pro: ProDetail, rand: () => number): WalletEntry[] {
   const jobCount = 3 + Math.floor(rand() * 4);
   for (let i = 0; i < jobCount; i++) {
     const gross = 30_000 + Math.floor(rand() * 250_000);
+    const gst = Math.round(gross * GST_RATE);
     const fee = Math.round(gross * COMMISSION_RATE);
-    const net = gross - fee;
+    const net = gross - gst - fee;
     running += net;
     entries.push({
       id: `wl_${pro.id}_c${i}`,
@@ -227,6 +231,7 @@ function walletFor(pro: ProDetail, rand: () => number): WalletEntry[] {
       amountPaise: net,
       at: new Date(now - (jobCount - i) * 26 * 3_600_000).toISOString(),
       grossPaise: gross,
+      gstPaise: gst,
       feePaise: fee,
     });
   }
@@ -262,7 +267,8 @@ function walletFor(pro: ProDetail, rand: () => number): WalletEntry[] {
   // Close the gap so the ledger sums to the balance the list already shows.
   const gap = pro.pendingPayoutPaise - running;
   if (gap !== 0) {
-    const gross = Math.round(Math.abs(gap) / (1 - COMMISSION_RATE));
+    const gross = Math.round(Math.abs(gap) / (1 - GST_RATE - COMMISSION_RATE));
+    const gst = Math.round(gross * GST_RATE);
     entries.push({
       id: `wl_${pro.id}_final`,
       proId: pro.id,
@@ -274,7 +280,7 @@ function walletFor(pro: ProDetail, rand: () => number): WalletEntry[] {
       amountPaise: gap,
       at: new Date(now - 3 * 3_600_000).toISOString(),
       ...(gap > 0
-        ? { grossPaise: gross, feePaise: gross - gap }
+        ? { grossPaise: gross, gstPaise: gst, feePaise: gross - gst - gap }
         : {}),
     });
   }

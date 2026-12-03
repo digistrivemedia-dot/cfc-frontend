@@ -3,11 +3,8 @@
 import * as React from "react";
 import Link from "next/link";
 import { ArrowLeft, CheckCircle2, Clock, TriangleAlert } from "lucide-react";
-import {
-  PAYOUT_WINDOW_HOURS,
-  getPendingSettlements,
-  type PendingSettlement,
-} from "@cfc/mocks";
+import { getPendingSettlements, type PendingSettlement } from "@cfc/mocks";
+import { SETTLEMENT_DAYS } from "@cfc/types";
 import {
   Badge,
   Button,
@@ -29,17 +26,22 @@ import { currentProId } from "@/lib/pro-session";
  * and been paid for two needs to know whether that is the system working
  * normally or something going wrong.
  *
- * So every row carries a clock rather than a status word. "Pending" tells a pro
- * nothing; "clears in 9 hours" tells them to wait, and "overdue by 3 hours"
- * tells them to call. The 48-hour window from the agreement is what makes the
- * difference computable at all.
+ * ## This is not a timer
+ *
+ * Settlement used to auto-credit the wallet on a 48-hour clock, so "clears in
+ * 9 hours" was a countdown something was actually doing. It is now CFC
+ * releasing money by hand: a job is due within `SETTLEMENT_DAYS`, but nothing
+ * credits it when that date arrives. So every row says "due by" rather than
+ * counting down to it — a countdown implies an automatic process that does
+ * not exist, and a pro who believed one would be wrong to.
  *
  * ## Overdue is treated as a real state
  *
- * A settlement past 48 hours is not a rounding error — it is the platform
- * failing its own stated commitment, and the pro is owed money. It is coloured
- * `critical`, sorted to the top, and given the support route directly. Burying
- * it in a list ordered by date would hide exactly the row that needs acting on.
+ * A settlement past the quoted window is not a rounding error — it is CFC
+ * failing its own stated commitment, and the pro is owed money. It is
+ * coloured `critical`, sorted to the top, and given the support route
+ * directly. Burying it in a list ordered by date would hide exactly the row
+ * that needs acting on.
  */
 
 export default function ProPendingPage() {
@@ -65,18 +67,21 @@ export default function ProPendingPage() {
 
   React.useEffect(() => load(), [load]);
 
-  // Overdue first, then whatever clears soonest. A pro scanning this list is
+  // Overdue first, then whatever is due soonest. A pro scanning this list is
   // looking for a problem, so the problems go at the top.
   const sorted = React.useMemo(
     () =>
       rows === null
         ? null
-        : [...rows].sort((a, b) => a.hoursRemaining - b.hoursRemaining),
+        : [...rows].sort((a, b) => {
+            if (a.overdue !== b.overdue) return a.overdue ? -1 : 1;
+            return Date.parse(a.dueAt) - Date.parse(b.dueAt);
+          }),
     [rows],
   );
 
   const total = (sorted ?? []).reduce((t, r) => t + r.earning.netPaise, 0);
-  const overdue = (sorted ?? []).filter((r) => r.hoursRemaining < 0);
+  const overdue = (sorted ?? []).filter((r) => r.overdue);
 
   return (
     <div className="mx-auto max-w-detail px-4 py-4 md:px-6 md:py-6">
@@ -92,8 +97,9 @@ export default function ProPendingPage() {
         Pending payments
       </h1>
       <p className="mt-1 text-small text-ink-muted">
-        Money from a completed job reaches your account within{" "}
-        {PAYOUT_WINDOW_HOURS} hours. Anything still inside that window is here.
+        CFC settles earnings from a completed job within {SETTLEMENT_DAYS}{" "}
+        days — it is released to your wallet by the office, so the exact
+        moment varies. Anything not yet released is here.
       </p>
 
       {failed ? (
@@ -114,7 +120,7 @@ export default function ProPendingPage() {
           <EmptyState
             icon={<CheckCircle2 />}
             title="Nothing pending"
-            description="Every job you have completed has been settled. Anything you finish today appears here until it clears."
+            description="Every job you have completed has been settled. Anything you finish today appears here until CFC releases it."
           />
         </div>
       ) : (
@@ -122,7 +128,7 @@ export default function ProPendingPage() {
           {/* The total, so a pro knows what is owed without adding up rows. */}
           <section className="mt-4 rounded-card bg-structure p-5">
             <p className="text-small text-on-structure-muted">
-              On its way to you
+              Owed to you, not yet released
             </p>
             <p className="mt-1 tabular text-display font-semibold text-on-structure">
               {formatCurrency(total)}
@@ -133,8 +139,8 @@ export default function ProPendingPage() {
             </p>
           </section>
 
-          {/* Overdue is the platform's failure, not the pro's, and it gets the
-              support route rather than a warning to be scrolled past. */}
+          {/* Overdue is CFC's failure, not the pro's, and it gets the support
+              route rather than a warning to be scrolled past. */}
           {overdue.length > 0 && (
             <section className="mt-4 rounded-card border border-critical-line bg-critical-subtle p-4">
               <p className="flex items-start gap-2 text-small font-semibold text-critical-ink">
@@ -143,11 +149,11 @@ export default function ProPendingPage() {
                   aria-hidden="true"
                 />
                 {overdue.length === 1
-                  ? "1 payment is past the 48-hour window"
-                  : `${overdue.length} payments are past the 48-hour window`}
+                  ? `1 payment is past the ${SETTLEMENT_DAYS}-day window`
+                  : `${overdue.length} payments are past the ${SETTLEMENT_DAYS}-day window`}
               </p>
               <p className="mt-1 text-caption text-critical-ink">
-                This should have reached you by now. Contact support with the
+                This should have been settled by now. Contact support with the
                 job date and amount and they can trace it.
               </p>
               <Button variant="secondary" className="mt-3" asChild>
@@ -170,13 +176,11 @@ export default function ProPendingPage() {
 }
 
 function PendingRow({ row }: { row: PendingSettlement }) {
-  const late = row.hoursRemaining < 0;
-
   return (
     <article
       className={cn(
         "rounded-card border bg-surface p-4",
-        late ? "border-critical-line" : "border-border",
+        row.overdue ? "border-critical-line" : "border-border",
       )}
     >
       <div className="flex items-start justify-between gap-3">
@@ -202,16 +206,15 @@ function PendingRow({ row }: { row: PendingSettlement }) {
         </p>
       </div>
 
-      {/* A clock, not a status word. "Pending" says nothing a pro can act on. */}
+      {/* "Due by", never a countdown — nothing credits this automatically
+          when the date arrives. See the file header. */}
       <div className="mt-3 flex items-center gap-2 border-t border-border pt-3">
-        {late ? (
-          <Badge tone="critical">
-            Overdue by {formatHours(-row.hoursRemaining)}
-          </Badge>
+        {row.overdue ? (
+          <Badge tone="critical">Overdue — was due {formatDate(row.dueAt)}</Badge>
         ) : (
           <Badge tone="clock">
             <Clock className="size-3" aria-hidden="true" />
-            Clears in {formatHours(row.hoursRemaining)}
+            Due by {formatDate(row.dueAt)}
           </Badge>
         )}
       </div>
@@ -219,16 +222,9 @@ function PendingRow({ row }: { row: PendingSettlement }) {
   );
 }
 
-/** Hours under a day, then days. "in 32 hours" is harder to read than "1 day". */
-function formatHours(hours: number): string {
-  if (hours < 1) {
-    const mins = Math.max(1, Math.round(hours * 60));
-    return `${mins} min`;
-  }
-  if (hours < 24) {
-    const h = Math.round(hours);
-    return `${h} hour${h === 1 ? "" : "s"}`;
-  }
-  const days = Math.round(hours / 24);
-  return `${days} day${days === 1 ? "" : "s"}`;
+function formatDate(iso: string): string {
+  return new Date(iso).toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "short",
+  });
 }

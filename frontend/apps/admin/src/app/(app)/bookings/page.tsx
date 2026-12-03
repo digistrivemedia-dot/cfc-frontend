@@ -865,8 +865,12 @@ function BookingDetailPanel({ id }: { id: string }) {
           )}
         </DetailCard>
 
-        {/* The settlement, split as Admin 32 settles it. GST rides on the
-            platform fee only — never on the pro's professional fee. */}
+        {/* The customer's own invoice, then the pro's own deduction — two
+            different pockets, not one subtracted from the other. The
+            platform fee stopped being added to the customer's bill; CFC's
+            commission now comes off the pro's settlement instead. A booking
+            placed before that change still shows what was actually charged
+            on it, and the two fee rows read zero for everything after. */}
         <DetailCard title="Payment">
           <DetailList>
             <DetailRow
@@ -874,14 +878,28 @@ function BookingDetailPanel({ id }: { id: string }) {
               value={formatCurrency(booking.totalPaise)}
               tabular
             />
+            {(booking.platformFeePaise > 0 || booking.gstPaise > 0) && (
+              <>
+                <DetailRow
+                  label="CFC platform fee (customer's invoice)"
+                  value={`− ${formatCurrency(booking.platformFeePaise)}`}
+                  tabular
+                />
+                <DetailRow
+                  label="GST on that fee"
+                  value={formatCurrency(booking.gstPaise)}
+                  tabular
+                />
+              </>
+            )}
             <DetailRow
-              label="CFC platform fee"
-              value={`− ${formatCurrency(booking.platformFeePaise)}`}
+              label="GST on the pro's settlement"
+              value={`− ${formatCurrency(booking.proGstPaise)}`}
               tabular
             />
             <DetailRow
-              label="GST on the fee"
-              value={formatCurrency(booking.gstPaise)}
+              label="CFC platform fee (pro's settlement)"
+              value={`− ${formatCurrency(booking.proPlatformFeePaise)}`}
               tabular
             />
             <DetailRow

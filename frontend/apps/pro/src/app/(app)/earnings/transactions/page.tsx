@@ -4,9 +4,8 @@ import * as React from "react";
 import Link from "next/link";
 import { ArrowLeft, ReceiptText } from "lucide-react";
 import { getProEarnings } from "@cfc/mocks";
-import { CFC_COMMISSION_BPS, type ProEarning } from "@cfc/types";
+import type { ProEarning } from "@cfc/types";
 import {
-  Badge,
   DataTable,
   EmptyState,
   formatCurrency,
@@ -17,22 +16,10 @@ import { currentProId } from "@/lib/pro-session";
 /**
  * Pro 23 — transaction history.
  *
- * "Per-job payout records with full settlement breakdown", which in practice
- * means one question: *for this job, what did the customer pay, what did CFC
- * take, and what did I get?* Three columns, and a pro should be able to check
- * any row against their bank statement without doing arithmetic.
- *
- * ## Why every row shows the fee, including the zero ones
- *
- * A commission-free job could render with a blank fee column. It does not — it
- * shows ₹0 with the reason attached. A blank cell is indistinguishable from
- * missing data, and the one thing a pro must never wonder about their own
- * settlement is whether the screen simply failed to load part of it.
- *
- * ## The table is the desktop view and the cards are not a lesser version
- *
- * Same three figures either way. A settlement screen that drops the fee column
- * on a phone would be hiding exactly the number a pro is checking.
+ * Per-job breakdown: job value, GST, platform fee, and what the pro kept.
+ * The client reversed the earlier call to hide the breakdown — a pro seeing
+ * only the net figure had no way to check it against what the admin app
+ * shows, which read as CFC hiding something rather than as simplicity.
  */
 
 export default function ProTransactionsPage() {
@@ -74,10 +61,39 @@ export default function ProTransactionsPage() {
           </span>
         ),
       },
-      /* "Job value" and "CFC fee" columns were here. The client asked for
-         neither the job value nor the platform fee to appear anywhere in the
-         Pro app - a pro sees what they earn, and the full breakdown lives in
-         the admin app. The data is still on the row; it is simply not shown. */
+      {
+        id: "gross",
+        header: "Job value",
+        align: "right",
+        tabular: true,
+        cell: (row) => (
+          <span className="text-ink-muted">
+            {formatCurrency(row.grossPaise)}
+          </span>
+        ),
+      },
+      {
+        id: "gst",
+        header: "GST",
+        align: "right",
+        tabular: true,
+        cell: (row) => (
+          <span className="text-ink-muted">
+            −{formatCurrency(row.gstPaise)}
+          </span>
+        ),
+      },
+      {
+        id: "fee",
+        header: "Platform fee",
+        align: "right",
+        tabular: true,
+        cell: (row) => (
+          <span className="text-ink-muted">
+            −{formatCurrency(row.cfcFeePaise)}
+          </span>
+        ),
+      },
       {
         id: "net",
         header: "You earned",
@@ -107,8 +123,8 @@ export default function ProTransactionsPage() {
         Transaction history
       </h1>
       <p className="mt-1 text-small text-ink-muted">
-        Every completed job, with what CFC took and what reached you. The CFC
-        fee is {CFC_COMMISSION_BPS / 100}% of the job value.
+        Every completed job, and what reached you after GST and the platform
+        fee.
       </p>
 
       <DataTable
@@ -133,26 +149,15 @@ export default function ProTransactionsPage() {
               {formatDay(row.completedAt)}
             </span>
           ),
-          badge: (row) =>
-            row.commissionFree ? (
-              <Badge tone="live">No fee</Badge>
-            ) : undefined,
-          /* The "Job value" and "CFC fee − ₹X" lines were here and are gone
-             for the same reason as the columns above: no job value and no
-             platform fee anywhere in the Pro app.
-
-             The commission-free line stays, without a figure. It is a benefit
-             to the pro rather than a deduction from them, and "one of your
-             first 20 jobs" names no amount. */
           lines: [
-            (row) =>
-              row.commissionFree ? (
-                <span className="text-live-ink">
-                  No CFC fee — one of your first 20 jobs
-                </span>
-              ) : (
-                <span className="text-ink-muted">{row.bookingId}</span>
-              ),
+            (row) => <span className="text-ink-muted">{row.bookingId}</span>,
+            (row) => (
+              <span className="text-ink-muted">
+                Job value {formatCurrency(row.grossPaise)} · GST −
+                {formatCurrency(row.gstPaise)} · Platform fee −
+                {formatCurrency(row.cfcFeePaise)}
+              </span>
+            ),
           ],
           trailing: (row) => (
             <span className="block text-right">
@@ -168,11 +173,12 @@ export default function ProTransactionsPage() {
       />
 
       {/* Stated once, at the foot, where a pro reconciling against their bank
-          will look for it. GST is not a deduction from them. */}
+          will look for it. */}
       {rows !== null && rows.length > 0 && (
         <p className="mt-4 text-caption text-ink-muted">
-          GST (CGST 9% + SGST 9%) is charged to the customer on the CFC platform
-          fee. It is not deducted from your earnings.
+          GST and the CFC platform fee are both deducted before a job is
+          credited. If a settlement looks wrong, contact support with the job
+          reference — CFC can see the exact rate applied on that job.
         </p>
       )}
     </div>

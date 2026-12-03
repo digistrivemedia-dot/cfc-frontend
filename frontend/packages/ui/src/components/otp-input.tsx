@@ -85,6 +85,17 @@ export function OtpInput({
   };
 
   const handleChange = (i: number, raw: string) => {
+    // Backspace/delete on a filled box reaches here as an empty value (the
+    // `Backspace` branch in `handleKeyDown` only fires when the box was
+    // *already* empty) — it must clear the digit, not be mistaken for a
+    // rejected non-digit keystroke below.
+    if (raw === "") {
+      const next = digits.slice();
+      next[i] = "";
+      set(next.join(""));
+      return;
+    }
+
     const typed = raw.replace(/\D/g, "");
     if (typed === "") return;
 
@@ -161,7 +172,7 @@ export function OtpInput({
           // rather than being ignored for exceeding maxLength.
           onFocus={(e) => e.target.select()}
           className={cn(
-            "size-tile-lg min-w-0 flex-1 rounded-control border text-center",
+            "size-tile shrink-0 rounded-control border text-center",
             "tabular text-title font-semibold text-ink",
             "transition-colors duration-fast",
             invalid

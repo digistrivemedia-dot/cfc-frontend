@@ -2,15 +2,8 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { Banknote, ChevronRight, Clock, ReceiptText } from "lucide-react";
 import {
-  Banknote,
-  ChevronRight,
-  Clock,
-  Gift,
-  ReceiptText,
-} from "lucide-react";
-import {
-  getCommissionFreeRemaining,
   getEarningsSeries,
   getEarningsSummary,
   getPayoutBalance,
@@ -18,9 +11,9 @@ import {
   type PayoutBalance,
 } from "@cfc/mocks";
 import {
-  COMMISSION_FREE_JOBS,
   EARNINGS_PERIODS,
   EARNINGS_PERIOD_LABEL,
+  SETTLEMENT_DAYS,
   type EarningsPeriod,
   type EarningsSummary,
 } from "@cfc/types";
@@ -29,6 +22,7 @@ import {
   ChartFrame,
   ErrorState,
   LineChart,
+  MoneyBreakdown,
   Skeleton,
   Tabs,
   TabsList,
@@ -38,7 +32,6 @@ import {
   formatCurrencyAxis,
 } from "@cfc/ui";
 import { currentProId } from "@/lib/pro-session";
-import { YouEarn } from "@/components/you-earn";
 
 /**
  * Pro 22 — earnings.
@@ -75,7 +68,6 @@ export default function ProEarningsPage() {
   const [summary, setSummary] = React.useState<EarningsSummary | null>(null);
   const [series, setSeries] = React.useState<EarningsPoint[] | null>(null);
   const [balance, setBalance] = React.useState<PayoutBalance | null>(null);
-  const [freeLeft, setFreeLeft] = React.useState(0);
   const [failed, setFailed] = React.useState(false);
 
   const load = React.useCallback(() => {
@@ -88,14 +80,12 @@ export default function ProEarningsPage() {
       getEarningsSummary(proId, period),
       getEarningsSeries(proId, period),
       getPayoutBalance(proId),
-      getCommissionFreeRemaining(proId),
     ])
-      .then(([s, ser, bal, free]) => {
+      .then(([s, ser, bal]) => {
         if (cancelled) return;
         setSummary(s);
         setSeries(ser);
         setBalance(bal);
-        setFreeLeft(free);
       })
       .catch(() => {
         if (!cancelled) setFailed(true);
@@ -144,17 +134,26 @@ export default function ProEarningsPage() {
         <div className="min-w-0 space-y-4">
           <Headline summary={summary} period={period} />
 
-          {freeLeft > 0 && <FreeJobsBanner remaining={freeLeft} />}
-
           <Trend series={series} period={period} />
 
-          {/* The settlement, from the one component that renders it. */}
+          {/* The settlement, broken down — so the headline net figure above
+              is backed by the arithmetic that produced it, not taken on
+              faith. The rate is derived from this period's own totals rather
+              than a constant, since `platformFeeBps` is admin-editable and a
+              hardcoded percentage would drift from what was actually charged. */}
           {summary === null ? (
             <Skeleton className="h-block-sm w-full rounded-card" />
           ) : summary.jobCount === 0 ? null : (
-            <YouEarn
+            <MoneyBreakdown
+              grossPaise={summary.grossPaise}
+              gstPaise={summary.gstPaise}
+              cfcFeePaise={summary.cfcFeePaise}
+              cfcFeeBps={
+                summary.grossPaise > 0
+                  ? Math.round((summary.cfcFeePaise / summary.grossPaise) * 10_000)
+                  : 0
+              }
               netPaise={summary.netPaise}
-              commissionFree={summary.cfcFeePaise === 0}
             />
           )}
         </div>
@@ -201,27 +200,6 @@ function Headline({
             ? "No jobs completed yet"
             : `${summary.jobCount} job${summary.jobCount === 1 ? "" : "s"} completed`}
       </p>
-    </section>
-  );
-}
-
-function FreeJobsBanner({ remaining }: { remaining: number }) {
-  return (
-    <section className="flex items-start gap-3 rounded-card border border-clock-line bg-clock-subtle p-4">
-      <span className="flex size-tile shrink-0 items-center justify-center rounded-control bg-clock text-on-action">
-        <Gift className="size-5" aria-hidden="true" />
-      </span>
-      <div className="min-w-0">
-        <p className="text-small font-semibold text-clock-ink">
-          {remaining === 1
-            ? "1 commission-free job left"
-            : `${remaining} commission-free jobs left`}
-        </p>
-        <p className="mt-px text-caption text-clock-ink">
-          No CFC fee on your first {COMMISSION_FREE_JOBS} jobs — you keep the
-          full amount on each.
-        </p>
-      </div>
     </section>
   );
 }
@@ -285,9 +263,9 @@ function Trend({
  * What can actually be withdrawn.
  *
  * Two figures, kept apart on purpose. Everything earned is not everything
- * available: money inside the 48-hour settlement window has not cleared. A
- * single merged "balance" would show a pro an amount they cannot take, which is
- * worse than a smaller honest number.
+ * available: money CFC has not released into the wallet yet is not something
+ * a pro can take. A single merged "balance" would show them an amount they
+ * cannot actually withdraw, which is worse than a smaller honest number.
  */
 function PayoutCard({ balance }: { balance: PayoutBalance | null }) {
   return (
@@ -313,13 +291,13 @@ function PayoutCard({ balance }: { balance: PayoutBalance | null }) {
             <div className="px-4 py-3">
               <dt className="flex items-center gap-2 text-small text-ink-muted">
                 <Clock className="size-4 shrink-0" aria-hidden="true" />
-                Still clearing
+                Awaiting settlement
               </dt>
               <dd className="mt-px tabular text-body font-medium text-ink">
                 {formatCurrency(balance.pendingPaise)}
               </dd>
               <dd className="mt-px text-caption text-ink-muted">
-                Completed jobs settle within 48 hours.
+                CFC settles completed jobs within {SETTLEMENT_DAYS} days.
               </dd>
             </div>
           </dl>
@@ -344,8 +322,8 @@ function PayoutCard({ balance }: { balance: PayoutBalance | null }) {
             </Button>
             {!balance.canWithdraw && (
               <p className="mt-2 text-caption text-ink-muted">
-                Nothing has cleared yet. Money from a completed job is available
-                within 48 hours.
+                Nothing is in your wallet yet. CFC settles a completed job
+                within {SETTLEMENT_DAYS} days.
               </p>
             )}
           </div>

@@ -38,7 +38,7 @@ const PRO_FAQS: ServiceFaq[] = [
     serviceId: null,
     question: "When do I get paid?",
     answer:
-      "Money from a completed job clears within 48 hours, and you can request a payout of your cleared balance any day to your bank account or UPI. Anything still inside that window shows on the Pending payments screen with a clock.",
+      "CFC settles earnings from a completed job within 5 days — it is released to your wallet by the office, so the exact moment varies. Once it is in your wallet you can request a payout to your bank account or UPI any day. Anything not yet released shows on the Pending payments screen.",
   },
   {
     id: "pfaq_04",

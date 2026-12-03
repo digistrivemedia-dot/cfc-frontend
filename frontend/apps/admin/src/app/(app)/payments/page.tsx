@@ -811,6 +811,26 @@ function SettlementTab() {
                           value={formatCurrency(s.proSharePaise)}
                           tabular
                         />
+                        {/*
+                         * The deduction out of the PRO's own settlement — a
+                         * different GST and a different fee from the four
+                         * rows above, which are the customer's invoice. This
+                         * is what a "too much was deducted from me" dispute
+                         * from a pro is checked against: the exact figures
+                         * and rate this specific job was settled at, frozen
+                         * at completion regardless of what the platform fee
+                         * setting is today.
+                         */}
+                        <DetailRow
+                          label="GST on the pro's share"
+                          value={`− ${formatCurrency(s.proGstPaise)}`}
+                          tabular
+                        />
+                        <DetailRow
+                          label={`Platform fee on the pro's share (${(s.proPlatformFeeBps / 100).toFixed(0)}%)`}
+                          value={`− ${formatCurrency(s.proPlatformFeePaise)}`}
+                          tabular
+                        />
                       </DetailList>
                       <div className="mt-2 flex items-baseline justify-between border-t border-border pt-2">
                         <span className="text-small font-semibold text-ink">
@@ -821,8 +841,11 @@ function SettlementTab() {
                         </span>
                       </div>
                       <p className="mt-2 text-caption text-ink-muted">
-                        GST applies to the platform fee only, never to the
-                        pro&apos;s professional fee.
+                        Two unrelated GST figures above: the customer&apos;s
+                        CGST/SGST is on CFC&apos;s platform fee charged to
+                        them. &quot;GST on the pro&apos;s share&quot; is a
+                        separate deduction taken out of what {s.proName}{" "}
+                        actually gets paid.
                       </p>
                     </div>
                   )}

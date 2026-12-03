@@ -87,8 +87,9 @@ function build(proId: string): ProNotification[] {
     );
   }
 
-  // Money. The 48-hour rule is the reason a settlement is worth a notification
-  // at all — it tells the pro the wait was normal and is over.
+  // Money. A settlement is worth a notification because CFC releases it by
+  // hand — the pro cannot predict the moment, so being told is the only way
+  // they know the wait is over.
   if (pro.pendingPayoutPaise > 0) {
     add(
       "payout",

@@ -30,6 +30,12 @@ export interface PlatformSettings {
    * is official and comes back identically from every provider.
    */
   servicePincodes: string[];
+  /**
+   * The platform fee CFC takes off a pro's settlement, in basis points —
+   * 1000 for 10%. Admin-editable; see `PRO_GST_BPS` in `@cfc/types` for the
+   * other deduction, GST, which is fixed and not configurable here.
+   */
+  platformFeeBps: number;
 }
 
 export async function getPlatformSettings(): Promise<PlatformSettings> {
@@ -49,5 +55,15 @@ export async function savePlatformCoverage(patch: {
   return fetchJson<PlatformSettings>("/admin/settings", {
     method: "PATCH",
     body: patch,
+  });
+}
+
+/** The rate applied to every pro's settlement from job 1 — no free-jobs offer. */
+export async function savePlatformFeeBps(
+  platformFeeBps: number,
+): Promise<PlatformSettings> {
+  return fetchJson<PlatformSettings>("/admin/settings", {
+    method: "PATCH",
+    body: { platformFeeBps },
   });
 }

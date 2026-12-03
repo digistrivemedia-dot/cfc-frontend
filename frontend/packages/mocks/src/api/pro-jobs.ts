@@ -236,11 +236,10 @@ function build(proId: string): Built {
     const svc = pool[Math.floor(rand() * pool.length)] ?? pool[0]!;
     const [, , serviceName, minPaise, maxPaise] = svc;
     // The customer paid somewhere in the service's band; the pro's gross is
-    // that, and the net follows the commission rule.
+    // that, and the net follows GST plus the platform fee.
     const grossEarningPaise =
       minPaise + Math.floor(rand() * Math.max(1, maxPaise - minPaise));
-    // The pro is past their free jobs if their career count says so.
-    const { cfcFeePaise } = commissionFor(grossEarningPaise, pro.jobsCompleted);
+    const { gstPaise, cfcFeePaise, cfcFeeBps } = commissionFor(grossEarningPaise);
 
     // Jobs come from the pro's own area and the ones next to it, so distances
     // stay believable rather than spanning the district.
@@ -278,8 +277,11 @@ function build(proId: string): Built {
       // Scattered around Tiruchirappalli's centre. Released with the address,
       // and for the same reason.
       location: accepted ? scatterAround(rand) : null,
-      netEarningPaise: grossEarningPaise - cfcFeePaise,
+      netEarningPaise: grossEarningPaise - gstPaise - cfcFeePaise,
       grossEarningPaise,
+      gstPaise,
+      cfcFeePaise,
+      cfcFeeBps,
       // Only released once the pro is on site, and only the customer can read
       // it out. Pro 18.
       completionOtp: opts.onSite === true ? otpFor(rand) : null,
@@ -375,11 +377,11 @@ function build(proId: string): Built {
     completedTotal: pro.jobsCompleted,
     rating: pro.rating,
     // Net, because it is what reached them. The fixture's `totalEarnedPaise`
-    // is gross, so the commission comes off — and a pro still inside the free
-    // jobs offer has had nothing taken.
-    totalEarnedNetPaise:
-      pro.totalEarnedPaise -
-      commissionFor(pro.totalEarnedPaise, pro.jobsCompleted).cfcFeePaise,
+    // is gross, so GST and the platform fee both come off.
+    totalEarnedNetPaise: (() => {
+      const { gstPaise, cfcFeePaise } = commissionFor(pro.totalEarnedPaise);
+      return pro.totalEarnedPaise - gstPaise - cfcFeePaise;
+    })(),
   };
 
   return { jobs, stats };

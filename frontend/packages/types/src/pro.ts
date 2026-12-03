@@ -110,8 +110,10 @@ export interface WalletEntry {
   /** Positive for a credit, negative for anything that reduces the balance. */
   amountPaise: Paise;
   at: Timestamp;
-  /** Gross job value before the CFC fee. Credits only. */
+  /** Gross job value before GST and the CFC fee. Credits only. */
   grossPaise?: Paise | undefined;
+  /** GST taken from the gross, fixed at `PRO_GST_BPS`. Credits only. */
+  gstPaise?: Paise | undefined;
   /** CFC commission taken from the gross. Credits only. */
   feePaise?: Paise | undefined;
 }

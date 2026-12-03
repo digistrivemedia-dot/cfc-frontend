@@ -24,6 +24,7 @@ import {
 import { getProJob } from "@cfc/mocks";
 import {
   PRO_JOB_STATUS_LABEL,
+  SETTLEMENT_DAYS,
   type ProJob,
 } from "@cfc/types";
 import { startJob, startQuotedWork } from "@cfc/mocks";
@@ -32,6 +33,7 @@ import {
   Button,
   ErrorState,
   PinMap,
+  MoneyBreakdown,
   OtpInput,
   PhotoGrid,
   QuotationStatusBadge,
@@ -43,7 +45,6 @@ import {
 } from "@cfc/ui";
 import { ApiError } from "@cfc/types";
 import { ProAction, ProActionLayout } from "@/components/pro-action-bar";
-import { YouEarn } from "@/components/you-earn";
 import { currentProId } from "@/lib/pro-session";
 import {
   GPS_PROOF_RADIUS_M,
@@ -462,32 +463,22 @@ function JobView({
           </section>
         )}
 
-        {/* What they earn.
-            A finished job gets the full settlement — gross, fee, net — because
-            that is the record a pro checks against their bank. An unfinished
-            one gets the net figure alone: quoting a fee that has not been
-            charged yet reads as money already gone. */}
-        {job.status === "completed" ? (
-          <YouEarn
-            className="mt-4"
-            netPaise={job.netEarningPaise}
-            commissionFree={job.grossEarningPaise === job.netEarningPaise}
-            payoutNote="Credited to your bank or UPI within 48 hours of completing."
-          />
-        ) : (
-          <section className="mt-4 rounded-card border border-border bg-surface p-4">
-            <div className="flex items-baseline justify-between gap-3">
-              <span className="text-small text-ink-muted">You earn</span>
-              <span className="tabular text-title font-semibold text-ink">
-                {formatCurrency(job.netEarningPaise)}
-              </span>
-            </div>
-            <p className="mt-1 text-caption text-ink-muted">
-              After the CFC platform fee. Credited within 48 hours of completing
-              the job.
-            </p>
-          </section>
-        )}
+        {/* What they earn, broken down — job value, GST, CFC's platform fee,
+            and what's left — so a pro can check the arithmetic rather than
+            take the net figure on faith. */}
+        <MoneyBreakdown
+          className="mt-4"
+          grossPaise={job.grossEarningPaise}
+          gstPaise={job.gstPaise}
+          cfcFeePaise={job.cfcFeePaise}
+          cfcFeeBps={job.cfcFeeBps}
+          netPaise={job.netEarningPaise}
+          payoutNote={
+            job.status === "completed"
+              ? `Settled by CFC within ${SETTLEMENT_DAYS} days of completing.`
+              : `After GST and the CFC platform fee. Settled by CFC within ${SETTLEMENT_DAYS} days of completing the job.`
+          }
+        />
       </div>
     </ProActionLayout>
   );

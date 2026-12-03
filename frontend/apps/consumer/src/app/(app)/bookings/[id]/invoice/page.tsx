@@ -244,9 +244,17 @@ function CustomerInvoice({ booking }: { booking: ConsumerBooking }) {
 /**
  * Customer 32 — the tax invoice.
  *
- * "Platform fee, CGST 9%, SGST 9%, total payable." The breakdown is
- * read from the breakdown frozen onto the booking, so a customer comparing
- * this against what they agreed to finds exactly the same numbers.
+ * Read from the breakdown **frozen onto the booking**, so a customer
+ * comparing this against what they agreed to finds exactly the same numbers
+ * — never a recomputation that could drift if a price changes after booking.
+ *
+ * The platform fee / CGST / SGST rows are conditional on being non-zero.
+ * CFC's fee stopped being added to the customer's bill (it now comes out of
+ * the pro's own settlement instead), so a booking made after that change
+ * freezes all three at zero and the professional fee is the whole total.
+ * A booking made before it keeps whatever was actually charged, and this
+ * still has to show it correctly — hiding real historical tax lines would be
+ * the wrong kind of simplification on a tax document.
  */
 function TaxInvoice({ booking }: { booking: ConsumerBooking }) {
   /**
@@ -277,17 +285,23 @@ function TaxInvoice({ booking }: { booking: ConsumerBooking }) {
         <caption className="sr-only">Charges and tax</caption>
         <tbody className="divide-y divide-border-soft">
           <TaxRow label="Professional fee" value={proFeePaise} />
-          <TaxRow label="CFC platform fee" value={breakdown.platformFeePaise} />
-          <TaxRow
-            label="CGST"
-            hint="9% of platform fee"
-            value={breakdown.cgstPaise}
-          />
-          <TaxRow
-            label="SGST"
-            hint="9% of platform fee"
-            value={breakdown.sgstPaise}
-          />
+          {breakdown.platformFeePaise > 0 && (
+            <TaxRow label="CFC platform fee" value={breakdown.platformFeePaise} />
+          )}
+          {breakdown.cgstPaise > 0 && (
+            <TaxRow
+              label="CGST"
+              hint="9% of platform fee"
+              value={breakdown.cgstPaise}
+            />
+          )}
+          {breakdown.sgstPaise > 0 && (
+            <TaxRow
+              label="SGST"
+              hint="9% of platform fee"
+              value={breakdown.sgstPaise}
+            />
+          )}
         </tbody>
         <tfoot>
           <tr className="border-t border-border">

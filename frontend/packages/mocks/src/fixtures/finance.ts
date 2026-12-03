@@ -6,7 +6,11 @@ import type {
   TransactionMethod,
   TransactionStatus,
 } from "@cfc/types";
+import { PRO_GST_BPS } from "@cfc/types";
 import { AREAS, CUSTOMER_NAMES, PRO_NAMES, seeded, pickFrom } from "./seed";
+
+/** Mirrors the backend's `Settings.platformFeeBps` default (10%). */
+const PRO_PLATFORM_FEE_BPS = 1000;
 
 const rand = seeded(20260909);
 const pick = <T,>(xs: readonly T[]): T => pickFrom(rand, xs);
@@ -42,7 +46,14 @@ export const settlements: Settlement[] = Array.from({ length: 40 }, (_, i) => {
   const cgstBps = 900;
   const sgstBps = 900;
   const gstPaise = Math.round((platformFeePaise * (cgstBps + sgstBps)) / 10000);
+  // The pro's own gross — a different figure from `customerPaidPaise`, which
+  // also includes CFC's platform fee and that fee's GST. The pro is paid on
+  // the work itself.
   const proSharePaise = customerPaidPaise - platformFeePaise - gstPaise;
+  const proGstPaise = Math.round((proSharePaise * PRO_GST_BPS) / 10_000);
+  const proPlatformFeePaise = Math.round(
+    (proSharePaise * PRO_PLATFORM_FEE_BPS) / 10_000,
+  );
 
   return {
     id: `stl_${(i + 1).toString().padStart(4, "0")}`,
@@ -56,7 +67,10 @@ export const settlements: Settlement[] = Array.from({ length: 40 }, (_, i) => {
     cgstBps,
     sgstBps,
     gstPaise,
-    netToProPaise: proSharePaise,
+    proGstPaise,
+    proPlatformFeeBps: PRO_PLATFORM_FEE_BPS,
+    proPlatformFeePaise,
+    netToProPaise: proSharePaise - proGstPaise - proPlatformFeePaise,
     settledAt: new Date(
       Date.now() - Math.floor(rand() * 30) * 86_400_000,
     ).toISOString(),

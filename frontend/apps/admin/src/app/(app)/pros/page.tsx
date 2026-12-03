@@ -35,6 +35,12 @@ import {
   approveProKyc,
   rejectProKyc,
   issueWarning,
+  getSettlementQueue,
+  getUnsettledJobs,
+  transferSettlement,
+  sendPayoutTransfer,
+  type SettlementQueue,
+  type UnsettledJobRow,
 } from "@cfc/mocks";
 import { ApiError } from "@cfc/types";
 import {
@@ -47,6 +53,7 @@ import {
   type ProDetail,
   type ProDocument,
   type ProListItem,
+  type ProSettlementQueueRow,
   type ProWarning,
   type WalletEntry,
 } from "@cfc/types";
@@ -140,7 +147,14 @@ import { matchesGeo } from "@/lib/geography";
 
 const PAGE_SIZE = 20;
 const TAB_PARAM = "tab";
-type ProsTab = "all" | "approvals" | "documents" | "wallet" | "payouts" | "warnings";
+type ProsTab =
+  | "all"
+  | "approvals"
+  | "documents"
+  | "settlements"
+  | "wallet"
+  | "payouts"
+  | "warnings";
 
 function ProManagementInner() {
   const router = useRouter();
@@ -190,6 +204,7 @@ function ProManagementInner() {
           <TabsTrigger value="all">All pros</TabsTrigger>
           <TabsTrigger value="approvals">Approvals</TabsTrigger>
           <TabsTrigger value="documents">Documents</TabsTrigger>
+          <TabsTrigger value="settlements">Settlements</TabsTrigger>
           <TabsTrigger value="wallet">Wallet</TabsTrigger>
           <TabsTrigger value="payouts">Payouts</TabsTrigger>
           <TabsTrigger value="warnings">Warnings</TabsTrigger>
@@ -203,6 +218,9 @@ function ProManagementInner() {
         </TabsContent>
         <TabsContent value="documents">
           <DocumentsTab />
+        </TabsContent>
+        <TabsContent value="settlements">
+          <SettlementsTab onOpenWallet={openWallet} />
         </TabsContent>
         <TabsContent value="wallet">
           <WalletTab onOpenWallet={openWallet} />
@@ -1394,6 +1412,336 @@ function DocumentsTab() {
 }
 
 /**
+ * Settlements — **releasing earnings into pros' wallets.**
+ *
+ * The screen the manual settlement model exists for. A completed job records
+ * what it is worth and pays nothing; CFC decides when the money moves, and
+ * this is where that decision is made.
+ *
+ * ## Why this is not the Wallet tab
+ *
+ * Wallet shows money pros **already hold** and can withdraw. This shows money
+ * CFC **owes and has not released**. They are different liabilities at
+ * different stages and must never be added together on one figure — a
+ * combined "owed" total would be double-counted the moment a settlement was
+ * released.
+ *
+ * ## Matured vs. pending
+ *
+ * `SETTLEMENT_DAYS` is the window quoted to the pro, not a lock: an operator
+ * may release early, which is the point of doing it by hand. So the queue
+ * separates what is already late from what is simply owed, and sorts by who
+ * has waited longest — that pro is the one with a grievance.
+ */
+function SettlementsTab({ onOpenWallet }: { onOpenWallet: (id: string) => void }) {
+  const [queue, setQueue] = React.useState<SettlementQueue | null>(null);
+  const [search, setSearch] = React.useState("");
+  const [error, setError] = React.useState<string | null>(null);
+
+  const load = React.useCallback(() => {
+    setError(null);
+    getSettlementQueue()
+      .then(setQueue)
+      .catch((e: unknown) =>
+        setError(e instanceof Error ? e.message : "Could not load."),
+      );
+  }, []);
+
+  React.useEffect(() => load(), [load]);
+
+  const visible = React.useMemo(() => {
+    const rows = queue?.rows ?? [];
+    const q = search.trim().toLowerCase();
+    return q ? rows.filter((r) => r.proName.toLowerCase().includes(q)) : rows;
+  }, [queue, search]);
+
+  return (
+    <div className="space-y-4">
+      <div className="grid gap-3 sm:grid-cols-3">
+        <StatCard
+          label="Owed to pros"
+          value={formatCurrency(queue?.totalPendingPaise ?? 0)}
+          loading={queue === null}
+          hint="earned, not yet released"
+        />
+        <StatCard
+          label="Past the 5-day window"
+          value={formatCurrency(queue?.totalMaturedPaise ?? 0)}
+          loading={queue === null}
+          hint="release this first"
+        />
+        <StatCard
+          label="Pros awaiting settlement"
+          value={queue?.proCount ?? 0}
+          loading={queue === null}
+          hint="with something outstanding"
+        />
+      </div>
+
+      {/* Said plainly, because an operator could otherwise release a
+          settlement and then wonder why the pro's withdrawal will not send.
+          The two steps are independent and only the second needs the keys. */}
+      {queue !== null && !queue.transferable && (
+        <InlineAlert tone="clock" title="Withdrawals cannot be sent yet">
+          RazorpayX is not configured, so an approved payout cannot actually
+          reach a pro&apos;s bank. Releasing a settlement still works — it moves
+          money into their CFC wallet — but they will not be able to withdraw
+          it until the keys are in place.
+        </InlineAlert>
+      )}
+
+      <div className="overflow-hidden rounded-card border border-border bg-surface shadow-sm">
+        <FilterBar
+          search={search}
+          onSearchChange={setSearch}
+          searchPlaceholder="Search by pro name"
+          searchLabel="Search settlements"
+          resultLabel={
+            queue ? `${visible.length} of ${queue.rows.length}` : undefined
+          }
+        />
+
+        {error ? (
+          <ErrorState
+            icon={<TriangleAlert />}
+            title="The settlement queue could not load"
+            action={{ label: "Try again", onClick: load }}
+          />
+        ) : queue === null ? (
+          <ProListSkeleton />
+        ) : visible.length === 0 ? (
+          search ? (
+            <NoResultsState onClearFilters={() => setSearch("")} />
+          ) : (
+            <EmptyState
+              icon={<CircleDollarSign />}
+              title="Nothing to settle"
+              description="Every completed job has been released. New ones appear here as pros finish work."
+            />
+          )
+        ) : (
+          <ul className="divide-y divide-border-soft">
+            {visible.map((r) => (
+              <li
+                key={r.proId}
+                className="flex flex-wrap items-center gap-3 p-4 transition-colors duration-fast hover:bg-canvas"
+              >
+                <button
+                  type="button"
+                  onClick={() => onOpenWallet(r.proId)}
+                  className="flex min-w-0 flex-1 items-center gap-3 rounded-control text-left"
+                >
+                  <Avatar className="size-avatar shrink-0">
+                    <AvatarFallback>{initials(r.proName)}</AvatarFallback>
+                  </Avatar>
+                  <span className="min-w-0">
+                    <span className="flex flex-wrap items-center gap-2">
+                      <span className="text-small font-medium text-ink">
+                        {r.proName}
+                      </span>
+                      {r.maturedPaise > 0 && (
+                        <Badge tone="critical" dot>
+                          {formatCurrency(r.maturedPaise)} overdue
+                        </Badge>
+                      )}
+                    </span>
+                    <span className="tabular block text-caption text-ink-muted">
+                      {r.jobCount} {r.jobCount === 1 ? "job" : "jobs"} · oldest{" "}
+                      {formatDate(r.oldestCompletedAt)}
+                      {r.walletAvailablePaise > 0 && (
+                        <> · {formatCurrency(r.walletAvailablePaise)} in wallet</>
+                      )}
+                    </span>
+                  </span>
+                </button>
+
+                <span className="w-amount text-right">
+                  <span className="tabular block text-body font-semibold text-ink">
+                    {formatCurrency(r.pendingPaise)}
+                  </span>
+                  <span className="block text-caption text-ink-faint">
+                    to release
+                  </span>
+                </span>
+
+                <TransferDialog row={r} onDone={load} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Releasing one pro's earnings, with the amount editable.
+ *
+ * It opens pre-filled with everything owed, because that is the ordinary
+ * action and an operator should not have to retype a figure the system
+ * already knows. Editing it **down** is allowed and defers the remainder —
+ * the jobs keep what is still owed and come back in the next batch. Editing
+ * it up is refused by the server, and blocked here too so the operator finds
+ * out before they commit rather than after.
+ *
+ * The per-job breakdown is loaded on open rather than up front: the queue
+ * list would otherwise pay one request per pro to show figures nobody has
+ * asked to see yet.
+ */
+function TransferDialog({
+  row,
+  onDone,
+}: {
+  row: ProSettlementQueueRow;
+  onDone: () => void;
+}) {
+  const [open, setOpen] = React.useState(false);
+  const [rupees, setRupees] = React.useState("");
+  const [jobs, setJobs] = React.useState<UnsettledJobRow[] | null>(null);
+  const [busy, setBusy] = React.useState(false);
+
+  React.useEffect(() => {
+    if (!open) return;
+    // Rupees, not paise: an operator types ₹3,600 and not 360000.
+    setRupees(String(row.pendingPaise / 100));
+    setJobs(null);
+    void getUnsettledJobs(row.proId)
+      .then(setJobs)
+      .catch(() => setJobs([]));
+  }, [open, row.proId, row.pendingPaise]);
+
+  const typed = Number(rupees);
+  const paise = Number.isFinite(typed) ? Math.round(typed * 100) : 0;
+  const tooMuch = paise > row.pendingPaise;
+  const valid = rupees.trim() !== "" && paise > 0 && !tooMuch;
+  const remainder = row.pendingPaise - paise;
+
+  const submit = () => {
+    if (!valid) return;
+    setBusy(true);
+    transferSettlement(row.proId, paise)
+      .then((result) => {
+        toast.success(
+          result.remainingPaise > 0
+            ? `${formatCurrency(result.creditedPaise)} released. ${formatCurrency(result.remainingPaise)} still owed.`
+            : `${formatCurrency(result.creditedPaise)} released to ${row.proName}.`,
+        );
+        setOpen(false);
+        onDone();
+      })
+      .catch((e: unknown) =>
+        toast.error(
+          e instanceof ApiError ? e.message : "Could not release that.",
+        ),
+      )
+      .finally(() => setBusy(false));
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button variant="primary" size="sm">
+          <Wallet className="size-4" aria-hidden="true" />
+          Transfer
+        </Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Release earnings to {row.proName}</DialogTitle>
+          <DialogDescription>
+            This credits their CFC wallet, which they can then withdraw to
+            their bank. It does not send money to their bank by itself.
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="space-y-3">
+          <FormField
+            label="Amount to release (₹)"
+            required
+            help={`${formatCurrency(row.pendingPaise)} outstanding across ${row.jobCount} ${row.jobCount === 1 ? "job" : "jobs"}.`}
+            {...(tooMuch
+              ? {
+                  error: `That is more than the ${formatCurrency(row.pendingPaise)} outstanding.`,
+                }
+              : {})}
+          >
+            <Input
+              type="number"
+              min={0}
+              step="0.01"
+              value={rupees}
+              onChange={(e) => setRupees(e.target.value)}
+              trailing="₹"
+              className="tabular"
+              aria-label="Amount to release in rupees"
+            />
+          </FormField>
+
+          {/* The consequence of editing it down, stated before they commit. */}
+          {valid && remainder > 0 && (
+            <InlineAlert tone="info" title="The rest stays owed">
+              {formatCurrency(remainder)} will remain outstanding and appear in
+              the next batch. Nothing is written off.
+            </InlineAlert>
+          )}
+
+          <div className="rounded-card border border-border">
+            <p className="border-b border-border px-3 py-2 text-caption font-medium text-ink">
+              Jobs this covers, oldest first
+            </p>
+            {jobs === null ? (
+              <div className="space-y-2 p-3">
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-line-lg" />
+              </div>
+            ) : jobs.length === 0 ? (
+              <p className="px-3 py-2 text-caption text-ink-muted">
+                Nothing outstanding.
+              </p>
+            ) : (
+              <ul className="divide-y divide-border-soft">
+                {jobs.map((j) => (
+                  <li
+                    key={j.bookingId}
+                    className="flex items-baseline justify-between gap-3 px-3 py-2"
+                  >
+                    <span className="min-w-0">
+                      <span className="tabular block truncate text-caption text-ink">
+                        {j.bookingReference}
+                      </span>
+                      <span className="block text-caption text-ink-muted">
+                        {formatDate(j.completedAt)}
+                        {j.matured ? " · overdue" : ""}
+                        {j.creditedPaise > 0
+                          ? ` · ${formatCurrency(j.creditedPaise)} already released`
+                          : ""}
+                      </span>
+                    </span>
+                    <span className="tabular shrink-0 text-caption font-medium text-ink">
+                      {formatCurrency(j.owedPaise)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
+
+        <DialogFooter>
+          <Button
+            variant="primary"
+            onClick={submit}
+            disabled={!valid || busy}
+          >
+            {busy ? "Releasing…" : `Release ${formatCurrency(paise)}`}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/**
  * Admin 16 — Pro wallet.
  *
  * Inventory: "Balance, job-wise credits, pending payouts, manual adjustment."
@@ -1596,15 +1944,26 @@ function WalletDetailPanel({ proId }: { proId: string }) {
   const [pro, setPro] = React.useState<ProDetail | null>(null);
   const [entries, setEntries] = React.useState<WalletEntry[] | null>(null);
   const [payouts, setPayouts] = React.useState<Payout[]>([]);
+  const [unsettled, setUnsettled] = React.useState<UnsettledJobRow[] | null>(null);
+  // The bookingId being released, "all" for the batch action, or null — only
+  // one release can be in flight at a time, so every button in the list can
+  // share this instead of each tracking its own busy flag.
+  const [releasing, setReleasing] = React.useState<string | null>(null);
   const [error, setError] = React.useState<string | null>(null);
 
   const load = React.useCallback(() => {
     setError(null);
-    Promise.all([getPro(proId), getWalletEntries(proId), getPayouts()])
-      .then(([p, e, allPayouts]) => {
+    Promise.all([
+      getPro(proId),
+      getWalletEntries(proId),
+      getPayouts(),
+      getUnsettledJobs(proId),
+    ])
+      .then(([p, e, allPayouts, jobs]) => {
         setPro(p);
         setEntries(e);
         setPayouts(allPayouts.filter((x) => x.proId === proId));
+        setUnsettled(jobs);
       })
       .catch((err: unknown) =>
         setError(err instanceof Error ? err.message : "Could not load."),
@@ -1612,6 +1971,39 @@ function WalletDetailPanel({ proId }: { proId: string }) {
   }, [proId]);
 
   React.useEffect(() => load(), [load]);
+
+  /**
+   * Release through one job, or the whole queue.
+   *
+   * `settlePro` only ever takes an amount and allocates it oldest job first
+   * (`services/earnings.ts`) — there is no "release exactly this booking"
+   * endpoint, and deliberately so: it is what keeps a pro who has waited
+   * longest from being skipped for one who completed a job five minutes ago.
+   * So a job's own button releases **everything owed up to and including
+   * it** — which, worked top-to-bottom, is indistinguishable from releasing
+   * jobs one at a time, and never lets a newer job jump the queue.
+   */
+  const release = (throughBookingId: string | null) => {
+    if (unsettled === null || unsettled.length === 0 || pro === null) return;
+    const amountPaise =
+      throughBookingId === null
+        ? unsettled.reduce((t, j) => t + j.owedPaise, 0)
+        : unsettled
+            .slice(0, unsettled.findIndex((j) => j.bookingId === throughBookingId) + 1)
+            .reduce((t, j) => t + j.owedPaise, 0);
+    if (amountPaise <= 0) return;
+
+    setReleasing(throughBookingId ?? "all");
+    transferSettlement(proId, amountPaise)
+      .then((result) => {
+        toast.success(`${formatCurrency(result.creditedPaise)} released to ${pro.name}.`);
+        load();
+      })
+      .catch((e: unknown) =>
+        toast.error(e instanceof ApiError ? e.message : "Could not release that."),
+      )
+      .finally(() => setReleasing(null));
+  };
 
   if (error) {
     return (
@@ -1637,7 +2029,12 @@ function WalletDetailPanel({ proId }: { proId: string }) {
 
   const credits = entries.filter((e) => e.kind === "credit");
   const feeTotal = credits.reduce((s, e) => s + (e.feePaise ?? 0), 0);
+  const gstTotal = credits.reduce((s, e) => s + (e.gstPaise ?? 0), 0);
   const grossTotal = credits.reduce((s, e) => s + (e.grossPaise ?? 0), 0);
+  // The rate actually applied to this pro's jobs, not a hardcoded guess —
+  // `platformFeeBps` is admin-editable, so a literal percentage here drifts
+  // from reality the moment it's changed.
+  const feePercent = grossTotal > 0 ? Math.round((feeTotal / grossTotal) * 1000) / 10 : 0;
   const deductions = entries
     .filter((e) => e.amountPaise < 0)
     .reduce((s, e) => s + e.amountPaise, 0);
@@ -1669,7 +2066,12 @@ function WalletDetailPanel({ proId }: { proId: string }) {
                 tabular
               />
               <DetailRow
-                label="CFC fee (15%)"
+                label="GST (18%)"
+                value={`− ${formatCurrency(gstTotal)}`}
+                tabular
+              />
+              <DetailRow
+                label={`CFC fee (${feePercent}%)`}
                 value={`− ${formatCurrency(feeTotal)}`}
                 tabular
               />
@@ -1684,13 +2086,69 @@ function WalletDetailPanel({ proId }: { proId: string }) {
           </div>
         </DetailCard>
 
+        {/* Completed jobs CFC has not yet released into the wallet above —
+            the other liability, never summed with the balance. A button per
+            job plus one for the whole queue, so an operator does not have to
+            leave this panel and reopen the Settlements tab's Transfer dialog
+            just to release what they are already looking at. */}
+        {unsettled !== null && unsettled.length > 0 && (
+          <DetailCard title="Pending settlement" padded={false}>
+            <div className="flex items-center justify-between gap-3 border-b border-border-soft px-4 py-3">
+              <p className="text-small text-ink-muted">
+                {formatCurrency(unsettled.reduce((t, j) => t + j.owedPaise, 0))}{" "}
+                owed across {unsettled.length}{" "}
+                {unsettled.length === 1 ? "job" : "jobs"}
+              </p>
+              <Button
+                variant="secondary"
+                size="sm"
+                disabled={releasing !== null}
+                loading={releasing === "all"}
+                onClick={() => release(null)}
+              >
+                Release all
+              </Button>
+            </div>
+            <ul className="divide-y divide-border-soft">
+              {unsettled.map((j) => (
+                <li
+                  key={j.bookingId}
+                  className="flex items-center gap-3 px-4 py-3"
+                >
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    disabled={releasing !== null}
+                    loading={releasing === j.bookingId}
+                    onClick={() => release(j.bookingId)}
+                  >
+                    Release
+                  </Button>
+                  <span className="min-w-0 flex-1">
+                    <span className="tabular block truncate text-small text-ink">
+                      {j.bookingReference}
+                    </span>
+                    <span className="block text-caption text-ink-muted">
+                      {formatDate(j.completedAt)}
+                      {j.matured ? " · overdue" : ""}
+                    </span>
+                  </span>
+                  <span className="tabular shrink-0 text-small font-medium text-ink">
+                    {formatCurrency(j.owedPaise)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </DetailCard>
+        )}
+
         {/* Admin 16 — "pending payouts". Money already requested against this
             balance, so an operator does not settle it twice. */}
         <DetailCard title="Payout requests" padded={false}>
           {requested.length === 0 ? (
             <p className="px-4 pb-4 text-small text-ink-muted">
-              No payout requested. The pro triggers one from the Pro app;
-              transfers land within 48 hours of approval.
+              No payout requested. The pro triggers one from the Pro app
+              once CFC has released earnings into their wallet.
             </p>
           ) : (
             <ul className="divide-y divide-border-soft">
@@ -1755,7 +2213,8 @@ function WalletDetailPanel({ proId }: { proId: string }) {
                       reading the same arithmetic. */}
                   {e.kind === "credit" && e.grossPaise !== undefined && (
                     <p className="tabular mt-1 text-caption text-ink-muted">
-                      {formatCurrency(e.grossPaise)} job value − {" "}
+                      {formatCurrency(e.grossPaise)} job value −{" "}
+                      {formatCurrency(e.gstPaise ?? 0)} GST −{" "}
                       {formatCurrency(e.feePaise ?? 0)} CFC fee
                     </p>
                   )}
@@ -1920,6 +2379,7 @@ function AdjustDialog({
 function PayoutsTab({ onOpenDetail }: { onOpenDetail: (id: string) => void }) {
   const [rows, setRows] = React.useState<Payout[] | null>(null);
   const [selected, setSelected] = React.useState<string[]>([]);
+  const [sendingId, setSendingId] = React.useState<string | null>(null);
   const [error, setError] = React.useState<string | null>(null);
 
   const load = React.useCallback(() => {
@@ -1991,6 +2451,33 @@ function PayoutsTab({ onOpenDetail }: { onOpenDetail: (id: string) => void }) {
             : "Could not approve those payouts.",
         );
       });
+  };
+
+  /**
+   * Admin 18 — actually send an approved payout. **Money leaves CFC here.**
+   *
+   * Separate from approval because approving is reviewable and a transfer is
+   * not. It answers 503 while RazorpayX is unkeyed, and that refusal is
+   * surfaced as the server worded it rather than softened: an operator needs
+   * to know the money did **not** go, because the alternative is telling a
+   * pro it did.
+   */
+  const send = (id: string) => {
+    setSendingId(id);
+    void sendPayoutTransfer(id)
+      .then(() => {
+        toast.success("Transfer sent.");
+        load();
+      })
+      .catch((err: unknown) => {
+        toast.error(
+          err instanceof ApiError ? err.message : "Could not send that transfer.",
+        );
+        // Reloaded either way: a failure records its reason on the row, and
+        // the operator should see it.
+        load();
+      })
+      .finally(() => setSendingId(null));
   };
 
   const selectedTotal = (rows ?? [])
@@ -2070,6 +2557,20 @@ function PayoutsTab({ onOpenDetail }: { onOpenDetail: (id: string) => void }) {
           >
             <Check />
             Approve
+          </Button>
+        ) : p.status === "approved" ? (
+          // The irreversible step, so it is its own button rather than a
+          // consequence of approving.
+          <Button
+            variant="primary"
+            size="sm"
+            disabled={sendingId === p.id}
+            onClick={(e) => {
+              e.stopPropagation();
+              send(p.id);
+            }}
+          >
+            {sendingId === p.id ? "Sending…" : "Send transfer"}
           </Button>
         ) : null,
     },
@@ -2159,7 +2660,7 @@ function PayoutsTab({ onOpenDetail }: { onOpenDetail: (id: string) => void }) {
             <EmptyState
               icon={<CircleDollarSign />}
               title="No payouts requested"
-              description="Pros trigger a payout from the Pro app once a job is settled. Transfers land within 48 hours of approval."
+              description="Pros trigger a payout from the Pro app once CFC has released earnings into their wallet. Approve it, then send the transfer."
             />
           }
         />
@@ -2726,8 +3227,8 @@ function ProDetailPanel({ id }: { id: string }) {
                 />
               </DetailList>
               <p className="mt-3 border-t border-border-soft pt-3 text-caption text-ink-muted">
-                Payouts transfer to this account within 48 hours of a job being
-                completed.
+                Payouts reach this account once the pro withdraws from their
+                CFC wallet and the transfer is sent.
               </p>
             </DetailCard>
           </TabsContent>

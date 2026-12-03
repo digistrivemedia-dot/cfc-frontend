@@ -146,6 +146,7 @@ export { getDashboardKpis, getJobFeed } from "./api/dashboard";
 export {
   getPlatformSettings,
   savePlatformCoverage,
+  savePlatformFeeBps,
   type PlatformSettings,
 } from "./api/admin-settings";
 
@@ -235,7 +236,6 @@ export {
 export {
   getProEarnings,
   getEarningsSummary,
-  getCommissionFreeRemaining,
   commissionFor,
   settleJob,
   getEarningsSeries,
@@ -243,7 +243,6 @@ export {
   getPayoutBalance,
   getPayoutDestinations,
   requestPayout,
-  PAYOUT_WINDOW_HOURS,
   type EarningsPoint,
   type PendingSettlement,
   type PayoutBalance,
@@ -337,8 +336,14 @@ export {
   getPayoutQueue,
   approvePayouts,
   rejectPayout,
+  sendPayoutTransfer,
+  getSettlementQueue,
+  getUnsettledJobs,
+  transferSettlement,
   getProWallet,
   adjustProWallet,
+  type SettlementQueue,
+  type UnsettledJobRow,
   type AdminPayoutRow,
   type ProWallet,
 } from "./api/admin-payouts";

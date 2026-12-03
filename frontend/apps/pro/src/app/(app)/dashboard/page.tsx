@@ -8,7 +8,6 @@ import {
   CalendarClock,
   CheckCircle2,
   ChevronRight,
-  Gift,
   LifeBuoy,
   MapPin,
   Navigation,
@@ -17,14 +16,10 @@ import {
   Star,
   Wallet,
 } from "lucide-react";
+import { getProActiveJobs, getProDayStats } from "@cfc/mocks";
 import {
-  getCommissionFreeRemaining,
-  getProActiveJobs,
-  getProDayStats,
-} from "@cfc/mocks";
-import {
-  COMMISSION_FREE_JOBS,
   PRO_JOB_STATUS_LABEL,
+  SETTLEMENT_DAYS,
   type ProDayStats,
   type ProJob,
 } from "@cfc/types";
@@ -67,7 +62,6 @@ export default function ProDashboardPage() {
 
   const [stats, setStats] = React.useState<ProDayStats | null>(null);
   const [jobs, setJobs] = React.useState<ProJob[] | null>(null);
-  const [freeLeft, setFreeLeft] = React.useState<number | null>(null);
   const [failed, setFailed] = React.useState(false);
 
   const load = React.useCallback(() => {
@@ -76,16 +70,11 @@ export default function ProDashboardPage() {
     setJobs(null);
 
     let cancelled = false;
-    void Promise.all([
-      getProDayStats(proId),
-      getProActiveJobs(proId),
-      getCommissionFreeRemaining(proId),
-    ])
-      .then(([s, j, f]) => {
+    void Promise.all([getProDayStats(proId), getProActiveJobs(proId)])
+      .then(([s, j]) => {
         if (cancelled) return;
         setStats(s);
         setJobs(j);
-        setFreeLeft(f);
       })
       .catch(() => {
         if (!cancelled) setFailed(true);
@@ -118,9 +107,6 @@ export default function ProDashboardPage() {
         <div className="min-w-0 space-y-4">
           <EarningsCard stats={stats} />
           <OnlineCard />
-          {freeLeft !== null && freeLeft > 0 && (
-            <CommissionFreeBanner remaining={freeLeft} />
-          )}
           <ActiveJobs jobs={jobs} />
         </div>
 
@@ -174,10 +160,13 @@ function EarningsCard({ stats }: { stats: ProDayStats | null }) {
         </span>
       </div>
 
-      {/* The 48-hour rule, stated where the money is. A pro who does not know
-          it will raise a ticket on day one asking where their payout went. */}
+      {/* The settlement window, stated where the money is. A pro who does not
+          know it will raise a ticket on day one asking where their payout
+          went — and "settled" rather than "paid": CFC releases it into the
+          wallet by hand, a step before any transfer to a bank. */}
       <p className="mt-4 border-t border-structure-line pt-3 text-caption text-on-structure-muted">
-        Paid to your bank or UPI within 48 hours of completing a job.
+        Settled to your wallet within {SETTLEMENT_DAYS} days of completing a
+        job.
       </p>
 
       <Button variant="secondary" className="mt-3 w-full" asChild>
@@ -253,34 +242,6 @@ function OnlineCard() {
       <Button variant="ghost" size="sm" onClick={() => setOnline(false)}>
         Go offline
       </Button>
-    </section>
-  );
-}
-
-/**
- * The onboarding offer, while it lasts.
- *
- * A real term from the agreement: the first 20 jobs carry no CFC commission.
- * It disappears at zero rather than reading "0 jobs left", which would turn a
- * benefit into a reminder of a benefit ending.
- */
-function CommissionFreeBanner({ remaining }: { remaining: number }) {
-  return (
-    <section className="flex items-start gap-3 rounded-card border border-clock-line bg-clock-subtle p-4">
-      <span className="flex size-tile shrink-0 items-center justify-center rounded-control bg-clock text-on-action">
-        <Gift className="size-5" aria-hidden="true" />
-      </span>
-      <div className="min-w-0">
-        <p className="text-small font-semibold text-clock-ink">
-          {remaining === 1
-            ? "1 commission-free job left"
-            : `${remaining} commission-free jobs left`}
-        </p>
-        <p className="mt-px text-caption text-clock-ink">
-          Your first {COMMISSION_FREE_JOBS} jobs on CFC carry no platform
-          commission — you keep the full amount.
-        </p>
-      </div>
     </section>
   );
 }

@@ -1088,17 +1088,15 @@ function CatalogueSkeleton() {
  * Inventory: "Base price, platform fee (editable), visit charge, night
  * surcharge, city-wise override."
  *
- * Every figure here ends up on a customer's checkout screen, so the row shows
- * what the customer will actually pay rather than only the parts. An operator
- * changing a platform fee should see the total move, because the total is the
- * number that gets disputed.
- *
- * GST is shown but not editable: the agreement fixes it at CGST 9% + SGST 9% on
- * the platform fee alone, never on the pro's professional fee.
+ * **The platform fee no longer reaches the customer's bill.** It used to: the
+ * fee plus CGST 9% + SGST 9% on it were added to the base price, and the row
+ * showed that total. The client's instruction is that the quoted price is the
+ * whole bill — CFC's commission now comes off the pro's own settlement after
+ * the job instead (`services/pricing.ts` on the backend). So `customerTotal`
+ * below is base price plus visit charge only, and the Platform fee field
+ * stays editable here but has no effect on it — a catalog figure an operator
+ * can still set and see, not a lever on what anyone is charged.
  */
-
-/** SRS 3.4 — CGST 9% + SGST 9%, applied to the platform fee only. */
-const GST_RATE = 0.18;
 
 function PricingSection() {
   const [rows, setRows] = React.useState<PricingRule[] | null>(null);
@@ -1178,7 +1176,7 @@ function PricingSection() {
               : "—"
           }
           loading={rows === null}
-          hint="CFC revenue per booking"
+          hint="not charged to the customer"
         />
       </div>
 
@@ -1223,10 +1221,18 @@ function PricingSection() {
   );
 }
 
-/** What a customer pays for one booking of this service, before any coupon. */
+/**
+ * What a customer pays for one booking of this service, before any coupon.
+ *
+ * **No platform fee and no GST.** Both used to be added here; the client's
+ * instruction is that the quoted price is the whole bill — CFC's commission
+ * now comes out of the pro's own settlement after the job instead (see
+ * `services/pricing.ts` on the backend). `platformFeePaise` stays on the
+ * catalog record below only as a figure this screen still lets an admin set
+ * and see; it has no effect on this total any more.
+ */
 function customerTotal(r: PricingRule): number {
-  const gst = Math.round(r.platformFeePaise * GST_RATE);
-  return r.basePricePaise + r.platformFeePaise + gst + r.visitChargePaise;
+  return r.basePricePaise + r.visitChargePaise;
 }
 
 function PricingRow({
@@ -1314,7 +1320,6 @@ function PricingDialog({
       : { cityOverride: undefined }),
   };
 
-  const gst = Math.round(fee * GST_RATE);
   const total = customerTotal(draft);
   const wasTotal = customerTotal(rule);
   const delta = total - wasTotal;
@@ -1336,7 +1341,9 @@ function PricingDialog({
         <DialogHeader>
           <DialogTitle>{rule.serviceName}</DialogTitle>
           <DialogDescription>
-            These figures appear on the customer&apos;s checkout screen.
+            Base price and visit charge appear on the customer&apos;s checkout
+            screen. The platform fee does not — CFC&apos;s commission now
+            comes off the pro&apos;s own settlement after the job instead.
           </DialogDescription>
         </DialogHeader>
 
@@ -1347,7 +1354,7 @@ function PricingDialog({
               label="Platform fee"
               value={fee}
               onChange={setFee}
-              help="CFC revenue. GST rides on this alone."
+              help="Not charged to the customer."
             />
             <RupeeField
               label="Visit charge"
@@ -1397,24 +1404,15 @@ function PricingDialog({
             )}
           </div>
 
-          {/* The arithmetic, spelled out. A fee change that moves the total by
-              ₹40 should show that before it is saved, not after a customer
-              complains. */}
+          {/* The arithmetic, spelled out. A base-price change that moves the
+              total by ₹40 should show that before it is saved, not after a
+              customer complains. The platform fee has no row here — it is
+              not part of what the customer pays. */}
           <div className="rounded-card bg-canvas p-3">
             <DetailList>
               <DetailRow
                 label="Base price"
                 value={formatCurrency(base)}
-                tabular
-              />
-              <DetailRow
-                label="Platform fee"
-                value={formatCurrency(fee)}
-                tabular
-              />
-              <DetailRow
-                label="GST on the fee (CGST 9% + SGST 9%)"
-                value={formatCurrency(gst)}
                 tabular
               />
               <DetailRow

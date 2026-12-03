@@ -1,5 +1,4 @@
 import type { Coupon, PriceBreakdown } from "@cfc/types";
-import { CGST_BPS, SGST_BPS } from "@cfc/types";
 import { coupons } from "../fixtures/promotions";
 import { pricingRules } from "../fixtures/catalog";
 import { applyScenario, latency } from "../control";
@@ -32,12 +31,14 @@ export interface CouponResult {
 /**
  * Prices one booking.
  *
- * **GST is on the platform fee only**, per the agreement — never on the
- * professional's fee. It is 9% CGST + 9% SGST *of the platform fee*, not of
- * the subtotal, and computing it the other way overcharges every customer.
+ * **The platform fee and its GST are not charged to the customer.** CFC's
+ * commission comes off the pro's settlement instead, after the job is done —
+ * see `PRO_GST_BPS` and `Settings.platformFeeBps` in `@cfc/types` / the
+ * backend's `services/pricing.ts`, which documents the same change for the
+ * live path. `platformFeePaise`, `cgstPaise` and `sgstPaise` stay on the
+ * shape at zero so nothing reading them needs its own change.
  *
- * The discount comes off the service before fees. A coupon discounts the work,
- * not CFC's fee, so the platform fee and its GST are unchanged by it.
+ * The discount still comes off the service, before the visit charge.
  */
 export function priceBooking({
   serviceId,
@@ -72,7 +73,6 @@ export function priceBooking({
   const rule = pricingRules.find((r) => r.serviceId === serviceId);
   const base = rule?.basePricePaise ?? 0;
   const visitChargePaise = rule?.visitChargePaise ?? 0;
-  const platformFeePaise = rule?.platformFeePaise ?? 0;
 
   const units = Math.max(1, Math.floor(quantity));
   const servicePaise = (base + variantDeltaPaise) * units;
@@ -86,25 +86,16 @@ export function priceBooking({
     servicePaise + extrasPaise,
   );
 
-  const cgstPaise = Math.round((platformFeePaise * CGST_BPS) / 10_000);
-  const sgstPaise = Math.round((platformFeePaise * SGST_BPS) / 10_000);
-
   return {
     servicePaise,
     addOnsPaise: extrasPaise,
     visitChargePaise,
-    platformFeePaise,
+    // Not charged to the customer — see the file header.
+    platformFeePaise: 0,
     discountPaise: capped,
-    cgstPaise,
-    sgstPaise,
-    totalPaise:
-      servicePaise +
-      extrasPaise -
-      capped +
-      visitChargePaise +
-      platformFeePaise +
-      cgstPaise +
-      sgstPaise,
+    cgstPaise: 0,
+    sgstPaise: 0,
+    totalPaise: servicePaise + extrasPaise - capped + visitChargePaise,
   };
 }
 

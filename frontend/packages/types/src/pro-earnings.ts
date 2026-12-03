@@ -8,54 +8,93 @@ import type { Id, Paise, Timestamp } from "./primitives";
  * about a number. This is the pro's income; three screens assembling it
  * separately is three screens that will eventually assemble it differently.
  *
- * ## The two rules that matter
+ * ## The rule that matters
  *
- * **1. CFC commission is 15% of the pro's gross — and 0% for their first 20
- * jobs.** The onboarding offer is a real term from the agreement, so a new
- * pro's first twenty settlements show a zero fee. If that renders as a blank or
- * a missing row rather than an explicit "₹0 — first 20 jobs free", the pro
- * cannot tell the offer from a bug.
+ * Two deductions come off the pro's gross, both independently computed on it
+ * (never compounded on each other):
  *
- * **2. GST is NOT deducted from the pro.** CGST 9% + SGST 9% apply to the
- * *platform fee charged to the customer*, which is a different number from the
- * commission taken from the pro. On a pro screen GST is therefore a **note**,
- * never a deduction line. Showing it as a deduction would understate the pro's
- * income and is exactly the class of error that, computed the wrong way round
- * on the customer side, would have overcharged ₹279 a booking.
+ * - **GST**, fixed at `PRO_GST_BPS` (18%).
+ * - **The platform fee**, at whatever rate the admin has set
+ *   (`Settings.platformFeeBps`) at the moment the job settles.
  *
- * So: `net = gross - cfcFee`. Nothing else comes out.
+ * `net = gross - gstPaise - cfcFeePaise`. There used to be a first-20-jobs
+ * commission-free offer; it is gone — every job is charged from job 1.
  */
 export interface ProEarning {
   /** The job this settles. */
   bookingId: Id;
-  /** What the customer paid for the pro's work, before CFC's cut. */
+  /** What the customer paid for the pro's work, before deductions. */
   grossPaise: Paise;
-  /** CFC's commission. Zero while the free-jobs offer applies. */
+  /** GST, fixed at `PRO_GST_BPS` of the gross. */
+  gstPaise: Paise;
+  /** CFC's platform fee, at the admin-configured rate. */
   cfcFeePaise: Paise;
   /**
-   * The rate actually applied, in basis points — 1500 for 15%, 0 while free.
-   * Carried rather than recomputed so a screen can state the rate it charged
-   * without having to know the offer's rules.
+   * The platform-fee rate actually applied, in basis points.
+   *
+   * Carried rather than recomputed, so a historical settlement keeps the rate
+   * it was actually charged at even after the admin changes the setting.
    */
   cfcFeeBps: number;
-  /** True while this job fell inside the first-20-jobs offer. */
-  commissionFree: boolean;
-  /** What reaches the pro's wallet. `gross - cfcFee`. */
+  /** What the job is worth to the pro. `gross - gst - cfcFee`. */
   netPaise: Paise;
-  /** When the job completed. Payout follows within 48 hours. */
+  /** When the job completed. Settlement follows — see `SETTLEMENT_DAYS`. */
   completedAt: Timestamp;
 }
 
-/** CFC's commission on a pro's earning: 15%. */
-export const CFC_COMMISSION_BPS = 1500;
+/** GST on a pro's settlement: 18%, fixed — not admin-configurable. */
+export const PRO_GST_BPS = 1800;
 
 /**
- * The onboarding offer: a pro's first 20 completed jobs carry no commission.
+ * How long after completing a job before its money is due to be settled.
  *
- * The boundary is "the pro had completed fewer than this many jobs *before*
- * this one", so job 20 is free and job 21 is charged.
+ * **Five calendar days, and nothing happens on its own when they elapse.**
+ * This is the figure quoted to the pro, not a timer: a completed job's money
+ * reaches their wallet when an admin releases it (`settlementQueue` /
+ * `settlePro` on the server), which they may do earlier or later. So every
+ * screen that shows this must read as an expectation — "within 5 days" — and
+ * never as "credited automatically after 5 days", which is the one thing it
+ * is not.
+ *
+ * The previous model credited the wallet at completion with a 48-hour hold and
+ * no human in the loop at all.
  */
-export const COMMISSION_FREE_JOBS = 20;
+export const SETTLEMENT_DAYS = 5;
+
+/**
+ * One pro's outstanding settlement, as the admin queue shows it.
+ *
+ * `pendingPaise` is what CFC owes across every completed job this pro has not
+ * been paid for in full — the sum of each job's `netPaise` less whatever has
+ * already been released. `maturedPaise` is the part of that which is already
+ * past `SETTLEMENT_DAYS`; the rest is owed but not yet due, and is shown
+ * apart so an operator working the queue can tell "late" from "early".
+ */
+export interface ProSettlementQueueRow {
+  proId: Id;
+  proName: string;
+  /** Everything owed and not yet released. What Transfer defaults to. */
+  pendingPaise: Paise;
+  /** The portion already past `SETTLEMENT_DAYS`. Never more than `pendingPaise`. */
+  maturedPaise: Paise;
+  /** How many completed jobs make up `pendingPaise`. */
+  jobCount: number;
+  /** The oldest unsettled job's completion, so a queue can sort by who waited longest. */
+  oldestCompletedAt: Timestamp;
+  /** Already in the wallet and withdrawable. Context, not part of this transfer. */
+  walletAvailablePaise: Paise;
+}
+
+/** The result of releasing money to a pro's wallet. */
+export interface SettlementTransferResult {
+  proId: Id;
+  /** What actually reached the wallet. */
+  creditedPaise: Paise;
+  /** Jobs fully or partly covered by this transfer. */
+  jobsCovered: number;
+  /** Still owed after this transfer — non-zero when the amount was edited down. */
+  remainingPaise: Paise;
+}
 
 /**
  * A period's earnings, for Pro 22.
@@ -65,11 +104,10 @@ export const COMMISSION_FREE_JOBS = 20;
  */
 export interface EarningsSummary {
   grossPaise: Paise;
+  gstPaise: Paise;
   cfcFeePaise: Paise;
   netPaise: Paise;
   jobCount: number;
-  /** Jobs in this period that carried no commission. */
-  commissionFreeJobs: number;
 }
 
 /** The three ranges Pro 22 offers. */

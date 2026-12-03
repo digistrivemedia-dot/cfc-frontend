@@ -17,6 +17,7 @@ import {
   type PayoutBalance,
   type PayoutDestination,
 } from "@cfc/mocks";
+import { SETTLEMENT_DAYS } from "@cfc/types";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -42,15 +43,15 @@ import { currentProId } from "@/lib/pro-session";
 /**
  * Pro 24 — withdraw.
  *
- * The agreement offers a **daily payout** with auto-transfer to bank or UPI
- * **within 48 hours** of completion. So this screen requests a transfer against
- * a settled balance; it does not move money instantly, and it does not claim to.
+ * This screen requests a transfer against a balance **CFC has already
+ * released into the wallet**. It does not move money instantly, and it does
+ * not claim to: an admin still approves the request, then sends the transfer.
  *
  * ## Available is not the same as earned
  *
- * Money from a job completed an hour ago has not settled. Showing one merged
- * "balance" would offer a pro an amount they cannot take — so the two figures
- * are separate and the pending one says when it clears.
+ * A job completed an hour ago has not been settled — CFC releases earnings by
+ * hand, within `SETTLEMENT_DAYS`. Showing one merged "balance" would offer a
+ * pro an amount they cannot take, so the two figures are separate.
  *
  * ## The Pro security balance
  *
@@ -120,7 +121,7 @@ export default function ProPayoutPage() {
       if (!result.ok) {
         toast.error(
           result.reason === "nothing-available"
-            ? "Nothing has cleared yet. Money from a completed job is available within 48 hours."
+            ? `Nothing is in your wallet yet. CFC settles a completed job within ${SETTLEMENT_DAYS} days.`
             : "Your settled balance is still within the Pro security balance.",
         );
         return;
@@ -224,7 +225,7 @@ export default function ProPayoutPage() {
           {!balance.canWithdraw && (
             <p className="mt-2 text-caption text-clock-ink">
               {balance.pendingPaise > 0
-                ? `${formatCurrency(balance.pendingPaise)} is still clearing. It will be available within 48 hours of each job.`
+                ? `${formatCurrency(balance.pendingPaise)} is awaiting settlement. CFC releases it within ${SETTLEMENT_DAYS} days.`
                 : `You have nothing available to withdraw yet. The first ${formatCurrency(balance.securityBalancePaise)} is held as your Pro security balance.`}
             </p>
           )}
@@ -242,8 +243,8 @@ export default function ProPayoutPage() {
 
         <h1 className="mt-3 text-title font-semibold text-ink">Withdraw</h1>
         <p className="mt-1 text-small text-ink-muted">
-          Money from a completed job clears within 48 hours. You can request a
-          payout of the cleared balance any day.
+          CFC settles a completed job within {SETTLEMENT_DAYS} days. Once it
+          is in your wallet, you can request a payout any day.
         </p>
 
         {/* The two figures, kept apart. */}
@@ -268,7 +269,7 @@ export default function ProPayoutPage() {
             <div className="px-4 py-3">
               <dt className="flex items-center gap-2 text-small text-ink-muted">
                 <Clock className="size-4 shrink-0" aria-hidden="true" />
-                Still clearing
+                Awaiting settlement
               </dt>
               <dd className="mt-px tabular text-body font-medium text-ink">
                 {formatCurrency(balance.pendingPaise)}

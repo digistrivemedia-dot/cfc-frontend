@@ -40,7 +40,7 @@ export interface ProLedgerRow {
   /** Present on credits. A ₹0 fee is ₹0, never blank. */
   feePaise?: number;
   availableAt: string;
-  /** False while inside the 48-hour window. */
+  /** False only for rows still dated forward. Legacy rows. */
   available: boolean;
 }
 

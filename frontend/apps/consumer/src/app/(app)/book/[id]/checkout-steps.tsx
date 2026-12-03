@@ -586,8 +586,6 @@ export function PriceBreakdownCard({
 }: {
   breakdown: PriceBreakdown;
 }) {
-  const gstPaise = breakdown.cgstPaise + breakdown.sgstPaise;
-
   return (
     /* A blue head, as the cart's Estimate panel has.
 
@@ -611,14 +609,9 @@ export function PriceBreakdownCard({
         {breakdown.visitChargePaise > 0 && (
           <Line label="Visit charge" value={breakdown.visitChargePaise} />
         )}
-        <Line label="Platform fee" value={breakdown.platformFeePaise} />
-        {gstPaise > 0 && (
-          <Line
-            label="GST on platform fee"
-            hint="CGST 9% + SGST 9%"
-            value={gstPaise}
-          />
-        )}
+        {/* No platform fee or GST line: the quoted price is what the
+            customer pays. CFC's fee comes out of the pro's settlement after
+            the job, not out of this bill — see `services/pricing.ts`. */}
 
         <div className="flex items-baseline justify-between gap-3 border-t border-border pt-3">
           <dt className="text-body font-bold text-ink">Total payable</dt>

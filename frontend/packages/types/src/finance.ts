@@ -49,8 +49,16 @@ export interface TransactionListItem {
 
 /**
  * Per-booking internal settlement: what the customer paid, the pro's share,
- * the platform fee, and the GST breakdown. GST is admin-editable and is never
- * a literal in a component — it arrives as basis points on the record.
+ * the platform fee, and the GST breakdown.
+ *
+ * **Two unrelated GST figures live on this row, and they must not be
+ * confused.** `gstPaise`/`cgstBps`/`sgstBps` are the customer's own invoice —
+ * CGST+SGST on CFC's platform fee, charged to the customer. `proGstPaise` and
+ * `proPlatformFeePaise`/`proPlatformFeeBps` are the deduction taken out of the
+ * *pro's* settlement before it reaches their wallet — a different rate, a
+ * different base, a different pocket. This is the admin's dispute-resolution
+ * view: when a pro says "too much was taken off my job", this is where the
+ * exact figures and rate used on that specific job are.
  */
 export interface Settlement {
   id: Id;
@@ -63,6 +71,12 @@ export interface Settlement {
   cgstBps: BasisPoints;
   sgstBps: BasisPoints;
   gstPaise: Paise;
+  /** GST taken from the pro's settlement. Fixed rate — see `PRO_GST_BPS`. */
+  proGstPaise: Paise;
+  /** The platform-fee rate actually charged on this job, at settlement time. */
+  proPlatformFeeBps: BasisPoints;
+  /** The platform fee taken from the pro's settlement at that rate. */
+  proPlatformFeePaise: Paise;
   netToProPaise: Paise;
   settledAt: Timestamp;
   /**

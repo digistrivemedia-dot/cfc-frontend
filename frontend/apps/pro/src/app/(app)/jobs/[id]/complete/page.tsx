@@ -11,13 +11,8 @@ import {
   Satellite,
   TriangleAlert,
 } from "lucide-react";
-import { ApiError } from "@cfc/types";
-import {
-  completeJob,
-  getMyProProfile,
-  getProJob,
-  uploadJobMedia,
-} from "@cfc/mocks";
+import { ApiError, SETTLEMENT_DAYS } from "@cfc/types";
+import { completeJob, getProJob, uploadJobMedia } from "@cfc/mocks";
 import type { ProEarning, ProJob } from "@cfc/types";
 import {
   AlertDialog,
@@ -30,6 +25,7 @@ import {
   AlertDialogTitle,
   Button,
   InlineAlert,
+  MoneyBreakdown,
   OtpInput,
   PhotoCapture,
   Skeleton,
@@ -39,7 +35,6 @@ import {
   type CapturedPhoto,
 } from "@cfc/ui";
 import { ProAction, ProActionLayout } from "@/components/pro-action-bar";
-import { YouEarn } from "@/components/you-earn";
 import { currentProId, useOnlineState } from "@/lib/pro-session";
 import {
   GPS_PROOF_RADIUS_M,
@@ -81,19 +76,13 @@ export default function ProCompletePage() {
   const [job, setJob] = React.useState<ProJob | null>(null);
   const [loading, setLoading] = React.useState(true);
   const [earning, setEarning] = React.useState<ProEarning | null>(null);
-  // The pro's career job count, which decides whether the first-20-jobs offer
-  // still waives their commission. It has to come from the pro record — a
-  // placeholder here would silently charge 15% to someone still inside the
-  // offer, on the very screen that tells them what they earned.
-  const [jobsBefore, setJobsBefore] = React.useState<number | null>(null);
 
   React.useEffect(() => {
     let cancelled = false;
-    void Promise.all([getProJob(proId, params.id), getMyProProfile()])
-      .then(([j, pro]) => {
+    void getProJob(proId, params.id)
+      .then((j) => {
         if (!cancelled) {
           setJob(j);
-          setJobsBefore(pro.jobsCompleted);
           setLoading(false);
         }
       })
@@ -134,25 +123,16 @@ export default function ProCompletePage() {
   }
 
   // Pro 18 — closing it.
-  return (
-    <CompleteForm
-      job={job}
-      jobsBefore={jobsBefore ?? 0}
-      onDone={setEarning}
-    />
-  );
+  return <CompleteForm job={job} onDone={setEarning} />;
 }
 
 // -- Pro 18 ------------------------------------------------------------------
 
 function CompleteForm({
   job,
-  jobsBefore,
   onDone,
 }: {
   job: ProJob;
-  /** The pro's completed-job count, for the first-20-jobs offer. */
-  jobsBefore: number;
   onDone: (earning: ProEarning) => void;
 }) {
   const router = useRouter();
@@ -196,9 +176,6 @@ function CompleteForm({
         // server compares it. The fixture carries it so the flow is testable.
         expectedOtp: job.completionOtp ?? "0000",
         grossPaise: job.grossEarningPaise,
-        // From the pro's own record. Decides whether the first-20-jobs offer
-        // waives the commission on this settlement.
-        jobsCompletedBefore: jobsBefore,
         afterPhotoCount: afterPhotos.length,
         distanceM: distance.metres,
         gpsLimitM: GPS_PROOF_RADIUS_M,
@@ -252,12 +229,13 @@ function CompleteForm({
       action={
         <ProAction>
           <div className="border-b border-border pb-3">
-            <div className="flex items-baseline justify-between gap-3">
-              <span className="text-small text-ink-muted">You earn</span>
-              <span className="tabular text-title font-semibold text-ink">
-                {formatCurrency(job.netEarningPaise)}
-              </span>
-            </div>
+            <MoneyBreakdown
+              grossPaise={job.grossEarningPaise}
+              gstPaise={job.gstPaise}
+              cfcFeePaise={job.cfcFeePaise}
+              cfcFeeBps={job.cfcFeeBps}
+              netPaise={job.netEarningPaise}
+            />
           </div>
 
           {/* GPS state, restated here because this is where it bites. */}
@@ -394,8 +372,9 @@ function CompleteForm({
             <AlertDialogTitle>Complete this job?</AlertDialogTitle>
             <AlertDialogDescription>
               This tells CFC and {job.customerName} that the work is finished.
-              You will earn {formatCurrency(job.netEarningPaise)}, credited
-              within 48 hours. It cannot be undone from the app.
+              You will earn {formatCurrency(job.netEarningPaise)}, settled by
+              CFC within {SETTLEMENT_DAYS} days. It cannot be undone from the
+              app.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -456,12 +435,15 @@ function CompletedView({
         </p>
       </div>
 
-      {/* gross → fee → net, from the one function that computes it. */}
-      <YouEarn
+      {/* gross → GST → fee → net, from the one function that computes it. */}
+      <MoneyBreakdown
         className="mt-6"
+        grossPaise={earning.grossPaise}
+        gstPaise={earning.gstPaise}
+        cfcFeePaise={earning.cfcFeePaise}
+        cfcFeeBps={earning.cfcFeeBps}
         netPaise={earning.netPaise}
-        commissionFree={earning.commissionFree}
-        payoutNote="Credited to your bank or UPI within 48 hours."
+        payoutNote={`Settled to your wallet within ${SETTLEMENT_DAYS} days.`}
         emphasis
       />
 

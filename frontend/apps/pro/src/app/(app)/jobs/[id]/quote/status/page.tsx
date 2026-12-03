@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { QUOTATION_WINDOW_MINUTES, getProJob } from "@cfc/mocks";
 import type { ProJobQuotation } from "@cfc/types";
+import { SETTLEMENT_DAYS } from "@cfc/types";
 import { Button, ErrorState, Skeleton, cn, formatCurrency } from "@cfc/ui";
 import { currentProId } from "@/lib/pro-session";
 
@@ -337,9 +338,9 @@ function ApprovedCard({
         </dl>
 
         <p className="mt-3 border-t border-border pt-3 text-caption text-ink-muted">
-          There is no advance to collect. Your earning is calculated on the full
-          quotation, less the CFC platform fee, and credited within 48 hours of
-          completing the job.
+          There is no advance to collect. Your earning is calculated on the
+          full quotation, less GST and the CFC platform fee, and settled by
+          CFC within {SETTLEMENT_DAYS} days of completing the job.
         </p>
 
         <Button size="pro" className="mt-3 w-full" asChild>

@@ -86,7 +86,7 @@ export interface ProOwnProfile {
     ifsc: string | null;
     upiId: string | null;
     availablePaise: number;
-    /** Completed-job money still inside the 48-hour clearing window. */
+    /** Earned on completed jobs and not yet released by CFC. */
     pendingPaise: number;
     minimumPaise: number;
     canWithdraw: boolean;
@@ -95,10 +95,10 @@ export interface ProOwnProfile {
 
   performance: {
     grossPaise: number;
+    gstPaise: number;
     cfcFeePaise: number;
     netPaise: number;
     jobCount: number;
-    commissionFreeRemaining: number;
     warningCount: number;
   };
 
@@ -164,10 +164,10 @@ export async function getMyProProfile(): Promise<ProOwnProfile> {
     },
     performance: {
       grossPaise: 0,
+      gstPaise: 0,
       cfcFeePaise: 0,
       netPaise: 0,
       jobCount: pro.jobsCompleted,
-      commissionFreeRemaining: 0,
       warningCount: 0,
     },
     documents: docTypes.map((type) => ({
@@ -202,13 +202,13 @@ export async function getProServices(proId: string): Promise<ProService[]> {
     .map((s) => {
       const rule = pricingRules.find((r) => r.serviceId === s.id);
       const ratePaise = rule?.basePricePaise ?? s.basePricePaise;
-      const { cfcFeePaise } = commissionFor(ratePaise, pro.jobsCompleted);
+      const { gstPaise, cfcFeePaise } = commissionFor(ratePaise);
       return {
         serviceId: s.id,
         serviceName: s.name,
         categoryName: s.categoryName,
         ratePaise,
-        netPaise: ratePaise - cfcFeePaise,
+        netPaise: ratePaise - gstPaise - cfcFeePaise,
         // Every approved service starts on. The pro switches off what they are
         // not currently taking, which is the less surprising default: a pro who
         // was approved for a skill expects to receive that work.

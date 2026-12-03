@@ -7,11 +7,10 @@ import {
   Banknote,
   CalendarDays,
   FileCheck2,
-  Gift,
   IdCard,
   Smartphone,
 } from "lucide-react";
-import { COMMISSION_FREE_JOBS } from "@cfc/types";
+import { SETTLEMENT_DAYS } from "@cfc/types";
 import { Button } from "@cfc/ui";
 import { Logo } from "@/components/logo";
 
@@ -25,11 +24,11 @@ import { Logo } from "@/components/logo";
  *
  * So this screen does two things and nothing else:
  *
- *   **Says what is in it for them**, using only documented facts. The
- *   commission-free first jobs and the 48-hour payout are real terms from the
- *   agreement. There is no "earn ₹40,000 a month" here, because nothing in the
- *   agreement supports a figure like that and a platform that opens with an
- *   invented number has set the tone for everything after it.
+ *   **Says what is in it for them**, using only documented facts. CFC
+ *   settling earnings within `SETTLEMENT_DAYS` is a real term. There is no
+ *   "earn ₹40,000 a month" here, because nothing supports a figure like that
+ *   and a platform that opens with an invented number has set the tone for
+ *   everything after it.
  *
  *   **Says what will be asked of them, before it is asked.** Four documents and
  *   roughly ten minutes. Someone who knows a selfie is coming can take it in
@@ -38,14 +37,9 @@ import { Logo } from "@/components/logo";
 
 const BENEFITS = [
   {
-    icon: Gift,
-    title: `No commission on your first ${COMMISSION_FREE_JOBS} jobs`,
-    body: "You keep the full amount on each one. After that, CFC takes 15% of the job value.",
-  },
-  {
     icon: Banknote,
-    title: "Paid within 48 hours",
-    body: "Money from a completed job clears within two days, straight to your bank account or UPI. Request a payout any day.",
+    title: `Settled within ${SETTLEMENT_DAYS} days`,
+    body: "CFC releases a completed job's earnings into your wallet, then you request a payout to your bank account or UPI any day.",
   },
   {
     icon: CalendarDays,

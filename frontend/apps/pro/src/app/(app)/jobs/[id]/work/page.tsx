@@ -22,6 +22,7 @@ import {
   Button,
   ErrorState,
   Input,
+  MoneyBreakdown,
   PhotoCapture,
   QuotationStatusBadge,
   Skeleton,
@@ -615,16 +616,17 @@ function CompleteAction({
         )}
       </div>
 
-      {/* What they will earn, including anything added on site. */}
+      {/* What they will earn, broken down, including anything added on site. */}
       <div className="mt-3 border-t border-border pt-3">
-        <div className="flex items-baseline justify-between gap-3">
-          <span className="text-small text-ink-muted">You earn</span>
-          <span className="tabular text-title font-semibold text-ink">
-            {formatCurrency(job.netEarningPaise)}
-          </span>
-        </div>
+        <MoneyBreakdown
+          grossPaise={job.grossEarningPaise}
+          gstPaise={job.gstPaise}
+          cfcFeePaise={job.cfcFeePaise}
+          cfcFeeBps={job.cfcFeeBps}
+          netPaise={job.netEarningPaise}
+        />
         {extrasTotal > 0 && (
-          <p className="mt-px text-caption text-ink-muted">
+          <p className="mt-2 text-caption text-ink-muted">
             Plus {formatCurrency(extrasTotal)} in extra charges, once approved.
           </p>
         )}

@@ -4,6 +4,7 @@ import type {
   BookingListItem,
   BookingStatus,
 } from "@cfc/types";
+import { PRO_GST_BPS } from "@cfc/types";
 
 /**
  * Bookings fixture.
@@ -114,16 +115,15 @@ export const AREA_OPTIONS = AREAS;
  * Admin 6 and the amount on Admin 7 can never disagree — which is exactly the
  * class of bug a client finds by adding up a column.
  *
- * The money split follows the agreement: CFC takes 15% commission, and GST is
- * CGST 9% + SGST 9% on the platform fee ONLY, never on the pro's professional
- * fee.
+ * The money split: the platform fee is no longer added to the customer's
+ * bill (so `platformFeePaise`/`gstPaise` on the fixture are 0, matching a
+ * booking priced for real). CFC's commission instead comes off the pro's own
+ * settlement — fixed GST (`PRO_GST_BPS`) plus the admin-configured platform
+ * fee — mirroring `settle()` on the backend.
  */
 
-/** SRS 3.4 — CFC commission on a completed job. */
-const COMMISSION_RATE = 0.15;
-
-/** SRS 3.4 — CGST 9% + SGST 9%, applied to the platform fee alone. */
-const GST_RATE = 0.18;
+/** Mirrors the backend's `Settings.platformFeeBps` default (10%). */
+const PLATFORM_FEE_BPS = 1000;
 
 const STREETS = [
   "Bharathi Salai",
@@ -227,12 +227,17 @@ function buildTimeline(
 }
 
 function buildDetail(b: BookingListItem, rand: () => number): BookingDetail {
-  // Platform fee is CFC's commission; GST rides on that fee alone, and the pro
-  // is paid the remainder. This is the Admin 32 settlement, computed once here
-  // so every screen that shows a split shows the same one.
-  const platformFeePaise = Math.round(b.totalPaise * COMMISSION_RATE);
-  const gstPaise = Math.round(platformFeePaise * GST_RATE);
-  const proPayoutPaise = b.totalPaise - platformFeePaise;
+  // The customer's own invoice fields: always 0, matching a real booking —
+  // the platform fee is no longer added to what the customer pays.
+  const platformFeePaise = 0;
+  const gstPaise = 0;
+
+  // The pro's settlement: GST (18%, fixed) and the platform fee (10%, the
+  // admin-configured default) both taken off `totalPaise` independently —
+  // mirroring `settle()` in the backend's `job-lifecycle.ts`.
+  const proGstPaise = Math.round((b.totalPaise * PRO_GST_BPS) / 10_000);
+  const proPlatformFeePaise = Math.round((b.totalPaise * PLATFORM_FEE_BPS) / 10_000);
+  const proPayoutPaise = b.totalPaise - proGstPaise - proPlatformFeePaise;
 
   const method = pickFrom(rand, ["upi", "upi", "card", "cash", "wallet"] as const);
 
@@ -250,6 +255,8 @@ function buildDetail(b: BookingListItem, rand: () => number): BookingDetail {
     timeline: buildTimeline(b, rand),
     platformFeePaise,
     gstPaise,
+    proGstPaise,
+    proPlatformFeePaise,
     proPayoutPaise,
     paymentMethod: method,
     // Cash is collected on completion; everything else is paid up front.

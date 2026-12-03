@@ -10,6 +10,7 @@ import {
   declineOffer,
 } from "@cfc/mocks";
 import type { ProJob } from "@cfc/types";
+import { SETTLEMENT_DAYS } from "@cfc/types";
 import {
   Button,
   CountdownRing,
@@ -205,8 +206,8 @@ export function JobOfferDialog({
                   {formatCurrency(offer.netEarningPaise)}
                 </p>
                 <p className="mt-1 text-caption text-live-ink">
-                  After the CFC platform fee. Paid within 48 hours of
-                  completing.
+                  After GST and the CFC platform fee. Settled by CFC within{" "}
+                  {SETTLEMENT_DAYS} days of completing.
                 </p>
               </div>
 

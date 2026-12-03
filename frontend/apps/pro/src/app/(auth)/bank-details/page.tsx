@@ -9,7 +9,7 @@ import {
   isValidUpi,
   saveBankDetails,
 } from "@cfc/mocks";
-import { ApiError } from "@cfc/types";
+import { ApiError, SETTLEMENT_DAYS } from "@cfc/types";
 import { Button, FormField, Input, InlineAlert, toast } from "@cfc/ui";
 import {
   OnboardingCard,
@@ -89,7 +89,7 @@ export default function ProBankDetailsPage() {
   return (
     <OnboardingShell
       heading="Where should we pay you?"
-      subheading="Money from a completed job clears within 48 hours, straight to this account."
+      subheading={`CFC settles a completed job to your wallet within ${SETTLEMENT_DAYS} days, and you withdraw from there to this account.`}
       step="bank"
       backHref="/documents"
     >

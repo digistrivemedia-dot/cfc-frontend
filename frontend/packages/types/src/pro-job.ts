@@ -195,6 +195,12 @@ export interface ProJob {
   netEarningPaise: Paise;
   /** Before commission. Shown on the settlement, not at the decision. */
   grossEarningPaise: Paise;
+  /** GST taken from the gross, fixed at `PRO_GST_BPS`. */
+  gstPaise: Paise;
+  /** CFC's platform fee, at the rate applied to this job. */
+  cfcFeePaise: Paise;
+  /** The platform-fee rate applied, in basis points — 1000 = 10%. */
+  cfcFeeBps: number;
 
   /** The customer's completion code. Null until they are on site (Pro 18). */
   completionOtp: string | null;

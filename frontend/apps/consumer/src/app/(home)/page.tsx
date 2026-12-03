@@ -13,6 +13,7 @@ import {
   useLiveTracker,
   useRevealAll,
 } from './use-landing';
+import { SETTLEMENT_DAYS } from '@cfc/types';
 import { HeroSearch } from './hero-search';
 import { useCatalogue } from './use-catalogue';
 import { useSession } from '@/lib/session';
@@ -683,14 +684,14 @@ function MarketingHomePage() {
               <span className="eyebrow eyebrow-on-teal"><svg className="ic" aria-hidden="true"><use href="#i-badge"></use></svg>Join as a pro</span>
               <h2>Your skill. Your hours. Our customers.</h2>
               {/* Rewritten against PLATFORM-FACTS.md. The prototype said "over
-                  6,400 pros" (nobody has signed up yet), "no commission for
-                  your first 30 days" (the documented offer is the first 20
-                  JOBS, not a time window - a pro reading the old line would
-                  have been cut off mid-offer) and "payouts every Monday" (the
-                  documented terms are within 48 hours of completion, which is
-                  a better promise anyway). The free tool kit had no source at
-                  all and is gone. */}
-              <p>Electricians, cleaners, plumbers and beauticians run their week on CFC. Your first 20 jobs carry no commission, 15% after that, and your money reaches your bank or UPI within 48 hours of finishing a job.</p>
+                  6,400 pros" (nobody has signed up yet) and "payouts every
+                  Monday" (the documented terms are CFC settling within
+                  SETTLEMENT_DAYS, which is a better promise anyway). The
+                  free tool kit had no source at all and is gone. The
+                  "first 20 jobs free" commission offer named here previously
+                  is also gone from the platform — the admin-set platform fee
+                  now applies from a pro's first job. */}
+              <p>Electricians, cleaners, plumbers and beauticians run their week on CFC. CFC settles your earnings within {SETTLEMENT_DAYS} days of finishing a job, straight to your wallet — then withdraw to your bank or UPI any day.</p>
               <div className="pro-cta">
                 {/* Both open the Pro app on :3001, the same target as the
                     "Join as Pro" nav item. Plain <a> with an absolute URL, not

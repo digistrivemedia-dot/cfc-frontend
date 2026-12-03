@@ -4,7 +4,6 @@ import type {
   ProEarning,
   QuotationMaterialLine,
 } from "@cfc/types";
-import { CFC_COMMISSION_BPS } from "@cfc/types";
 import { settleJob } from "./pro-earnings";
 import { latency } from "../control";
 import { fetchJson, isLive } from "../http";
@@ -170,7 +169,6 @@ export async function completeJob(input: {
   otp: string;
   expectedOtp: string;
   grossPaise: Paise;
-  jobsCompletedBefore: number;
   afterPhotoCount: number;
   distanceM: number | null;
   gpsLimitM: number;
@@ -182,19 +180,20 @@ export async function completeJob(input: {
      * The server re-runs every gate and owns all of them.
      *
      * Most of this input is now advisory: `expectedOtp`, `grossPaise`,
-     * `jobsCompletedBefore`, `afterPhotoCount` and `distanceM` were computed
-     * client-side when there was nothing else to compute them, and a client
-     * that could set its own `expectedOtp` could close any job. The signature
-     * is kept so the screens do not change; only the point is sent, because
-     * only the device can know it.
+     * `afterPhotoCount` and `distanceM` were computed client-side when there
+     * was nothing else to compute them, and a client that could set its own
+     * `expectedOtp` could close any job. The signature is kept so the screens
+     * do not change; only the point is sent, because only the device can
+     * know it.
      */
     const result = await fetchJson<{
       ok: boolean;
       earning?: {
         grossPaise: number;
+        gstPaise: number;
         cfcFeePaise: number;
+        cfcFeeBps: number;
         netPaise: number;
-        commissionFree: boolean;
       };
       error?: CompletionRejection;
     }>(`/pro/jobs/${input.jobId}/complete`, {
@@ -218,12 +217,10 @@ export async function completeJob(input: {
       earning: {
         bookingId: input.jobId,
         grossPaise: result.earning.grossPaise,
+        gstPaise: result.earning.gstPaise,
         cfcFeePaise: result.earning.cfcFeePaise,
-        // Carried rather than recomputed, so a screen can state the rate it
-        // charged without knowing the offer's rules.
-        cfcFeeBps: result.earning.commissionFree ? 0 : CFC_COMMISSION_BPS,
+        cfcFeeBps: result.earning.cfcFeeBps,
         netPaise: result.earning.netPaise,
-        commissionFree: result.earning.commissionFree,
         completedAt: new Date().toISOString(),
       },
     };
@@ -254,12 +251,7 @@ export async function completeJob(input: {
 
   return {
     ok: true,
-    earning: settleJob(
-      input.jobId,
-      input.grossPaise,
-      input.jobsCompletedBefore,
-      new Date().toISOString(),
-    ),
+    earning: settleJob(input.jobId, input.grossPaise, new Date().toISOString()),
   };
 }
 

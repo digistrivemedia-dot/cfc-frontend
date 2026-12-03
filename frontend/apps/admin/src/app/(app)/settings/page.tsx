@@ -10,6 +10,7 @@ import {
   getServiceAreas,
   getSubAdmins,
   savePlatformCoverage,
+  savePlatformFeeBps,
 } from "@cfc/mocks";
 import { ADMIN_SECTIONS, can, type AdminSection, type SubAdmin } from "@cfc/types";
 import {
@@ -221,17 +222,54 @@ function PlatformTab() {
   const [coverageDirty, setCoverageDirty] = React.useState(false);
   const [coverageBusy, setCoverageBusy] = React.useState(false);
 
+  /**
+   * The commission every pro's settlement is charged, as a whole percentage.
+   *
+   * Wired the same way as coverage, for the same reason: this decides real
+   * money on every job from the moment it is saved, so it cannot sit as local
+   * state with a hardcoded default like the rest of this page.
+   */
+  const [platformFeePct, setPlatformFeePct] = React.useState("10");
+  const [feeDirty, setFeeDirty] = React.useState(false);
+  const [feeBusy, setFeeBusy] = React.useState(false);
+
   const loadCoverage = React.useCallback(() => {
     void getPlatformSettings()
       .then((settings) => {
         setServiceAreas(settings.serviceAreas ?? []);
         setServicePincodes(settings.servicePincodes ?? []);
         setCoverageDirty(false);
+        setPlatformFeePct(String((settings.platformFeeBps ?? 1000) / 100));
+        setFeeDirty(false);
       })
       .catch(() => toast.error("Could not load coverage settings."));
   }, []);
 
   React.useEffect(() => loadCoverage(), [loadCoverage]);
+
+  const feePctNumber = Number(platformFeePct);
+  const feeValid =
+    platformFeePct.trim() !== "" &&
+    Number.isFinite(feePctNumber) &&
+    feePctNumber >= 0 &&
+    feePctNumber <= 100;
+
+  const handleSaveFee = () => {
+    if (!feeValid) return;
+    setFeeBusy(true);
+    savePlatformFeeBps(Math.round(feePctNumber * 100))
+      .then((saved) => {
+        setPlatformFeePct(String((saved.platformFeeBps ?? 1000) / 100));
+        setFeeDirty(false);
+        toast.success("Platform fee saved.");
+      })
+      .catch((e: unknown) =>
+        toast.error(
+          e instanceof ApiError ? e.message : "Could not save the platform fee.",
+        ),
+      )
+      .finally(() => setFeeBusy(false));
+  };
 
 
   const [maintenance, setMaintenance] = React.useState(false);
@@ -291,6 +329,65 @@ function PlatformTab() {
       <p className="text-small text-ink-muted">
         Global configuration for the platform.
       </p>
+
+      {/* The commission every pro is charged. Its own save button, separate
+          from the sticky one at the foot of the page: that one covers fields
+          which do not persist yet, and this is real money from the moment it
+          is saved. */}
+      <section className="space-y-3 rounded-card border border-border bg-surface p-4">
+        <div>
+          <h2 className="text-heading font-semibold text-ink">
+            Platform fee
+          </h2>
+          <p className="text-caption text-ink-muted">
+            Taken off every pro&apos;s settlement, on top of GST (fixed at
+            18%, not editable here). Applies from a pro&apos;s very first job —
+            there is no free-jobs offer.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-end gap-3">
+          <FormField
+            label="Platform fee"
+            help="A whole percentage, 0 to 100."
+            {...(!feeValid
+              ? { error: "Enter a percentage from 0 to 100." }
+              : {})}
+          >
+            <Input
+              type="number"
+              min={0}
+              max={100}
+              value={platformFeePct}
+              onChange={(e) => {
+                setPlatformFeePct(e.target.value);
+                setFeeDirty(true);
+              }}
+              trailing="%"
+              className="w-line-sm"
+              aria-label="Platform fee percentage"
+            />
+          </FormField>
+          <Button
+            variant="primary"
+            onClick={handleSaveFee}
+            disabled={!feeDirty || !feeValid || feeBusy}
+          >
+            <Save />
+            {feeBusy ? "Saving…" : "Save fee"}
+          </Button>
+        </div>
+
+        {/* A pro's "too much was deducted" dispute is checked against the
+            rate frozen on that job, in Payments & finance → Settlements —
+            never against today's setting, which may since have changed. */}
+        <p className="text-caption text-ink-muted">
+          Changing this affects jobs completed from now on. A past
+          settlement keeps the rate it was actually charged at — see
+          Payments &amp; finance → Settlements to check what a specific job
+          was charged.
+        </p>
+      </section>
 
       {/* Maintenance mode — its own section, above everything, because when it
           is on nothing else on this page matters. */}

@@ -4,10 +4,7 @@ import type {
   Paise,
   ProEarning,
 } from "@cfc/types";
-import {
-  CFC_COMMISSION_BPS,
-  COMMISSION_FREE_JOBS,
-} from "@cfc/types";
+import { PRO_GST_BPS, SETTLEMENT_DAYS } from "@cfc/types";
 import { pros } from "../fixtures/pros";
 import { applyScenario, latency } from "../control";
 import { fetchJson, isLive } from "../http";
@@ -20,35 +17,30 @@ import { fetchJson, isLive } from "../http";
  * on three screens is a pro's income that will eventually be three different
  * numbers.
  *
- * See `@cfc/types/pro-earnings` for the two rules: 15% commission with the
- * first 20 jobs free, and **GST is not deducted from the pro** — it applies to
- * the platform fee charged to the customer, which is a different number.
+ * See `@cfc/types/pro-earnings`: GST, fixed at `PRO_GST_BPS`, and the platform
+ * fee, at whatever rate the admin has set, both come off the gross
+ * independently — there is no free-jobs offer. `DEFAULT_PLATFORM_FEE_BPS`
+ * stands in for the admin's live setting, since the fixture path has no
+ * settings store of its own to read.
  */
 
+/** Mirrors the backend's `Settings.platformFeeBps` default (10%). */
+const DEFAULT_PLATFORM_FEE_BPS = 1000;
+
 /**
- * The commission on one job.
+ * The deductions on one job.
  *
- * `jobsCompletedBefore` is how many jobs the pro had finished *before* this
- * one, which is what makes the boundary unambiguous: with the offer at 20, job
- * number 20 arrives with 19 behind it and is free; job 21 arrives with 20
- * behind it and is charged.
- *
- * Rounded down. A fractional paisa in CFC's favour would mean the pro's net
- * plus the fee did not equal the gross, and a settlement that does not
- * reconcile is worse than a rupee.
+ * Rounded to the nearest paisa on each, so a fractional paisa never leaves
+ * gross, fee and net failing to reconcile.
  */
 export function commissionFor(
   grossPaise: Paise,
-  jobsCompletedBefore: number,
-): { cfcFeePaise: Paise; cfcFeeBps: number; commissionFree: boolean } {
-  const commissionFree = jobsCompletedBefore < COMMISSION_FREE_JOBS;
-  if (commissionFree) {
-    return { cfcFeePaise: 0, cfcFeeBps: 0, commissionFree: true };
-  }
+  platformFeeBps: number = DEFAULT_PLATFORM_FEE_BPS,
+): { gstPaise: Paise; cfcFeePaise: Paise; cfcFeeBps: number } {
   return {
-    cfcFeePaise: Math.floor((grossPaise * CFC_COMMISSION_BPS) / 10_000),
-    cfcFeeBps: CFC_COMMISSION_BPS,
-    commissionFree: false,
+    gstPaise: Math.round((grossPaise * PRO_GST_BPS) / 10_000),
+    cfcFeePaise: Math.round((grossPaise * platformFeeBps) / 10_000),
+    cfcFeeBps: platformFeeBps,
   };
 }
 
@@ -56,25 +48,22 @@ export function commissionFor(
  * One job's settlement.
  *
  * `netPaise` is derived by subtraction rather than computed independently, so
- * gross, fee and net always reconcile exactly.
+ * gross, deductions and net always reconcile exactly.
  */
 export function settleJob(
   bookingId: string,
   grossPaise: Paise,
-  jobsCompletedBefore: number,
   completedAt: string,
+  platformFeeBps: number = DEFAULT_PLATFORM_FEE_BPS,
 ): ProEarning {
-  const { cfcFeePaise, cfcFeeBps, commissionFree } = commissionFor(
-    grossPaise,
-    jobsCompletedBefore,
-  );
+  const { gstPaise, cfcFeePaise, cfcFeeBps } = commissionFor(grossPaise, platformFeeBps);
   return {
     bookingId,
     grossPaise,
+    gstPaise,
     cfcFeePaise,
     cfcFeeBps,
-    commissionFree,
-    netPaise: grossPaise - cfcFeePaise,
+    netPaise: grossPaise - gstPaise - cfcFeePaise,
     completedAt,
   };
 }
@@ -113,10 +102,9 @@ function buildHistory(proId: string): ProEarning[] {
   const rows = Math.min(total, HISTORY_CAP);
   const out: ProEarning[] = [];
 
-  // Walk backwards from the most recent job. `index` is the job's position in
-  // the pro's whole career, which is what decides whether the offer applied.
+  // Walk backwards from the most recent job.
   for (let i = 0; i < rows; i += 1) {
-    const careerIndex = total - 1 - i; // jobs completed before this one
+    const careerIndex = total - 1 - i;
     // A plausible spread of job values: ₹300 to ₹2,500, in whole rupees.
     const grossPaise = (30_000 + Math.floor(rand() * 220_000)) - ((30_000 + Math.floor(rand() * 220_000)) % 100);
     // Roughly one job a day going back, with some gaps.
@@ -125,7 +113,7 @@ function buildHistory(proId: string): ProEarning[] {
       Date.now() - daysAgo * 86_400_000 - Math.floor(rand() * 36_000_000),
     ).toISOString();
 
-    out.push(settleJob(`bkg_${proId}_${careerIndex}`, grossPaise, careerIndex, completedAt));
+    out.push(settleJob(`bkg_${proId}_${careerIndex}`, grossPaise, completedAt));
   }
 
   return out;
@@ -201,37 +189,19 @@ export async function getEarningsSummary(
 
   const summary: EarningsSummary = {
     grossPaise: rows.reduce((t, r) => t + r.grossPaise, 0),
+    gstPaise: rows.reduce((t, r) => t + r.gstPaise, 0),
     cfcFeePaise: rows.reduce((t, r) => t + r.cfcFeePaise, 0),
     netPaise: rows.reduce((t, r) => t + r.netPaise, 0),
     jobCount: rows.length,
-    commissionFreeJobs: rows.filter((r) => r.commissionFree).length,
   };
 
   return applyScenario(summary, {
     grossPaise: 0,
+    gstPaise: 0,
     cfcFeePaise: 0,
     netPaise: 0,
     jobCount: 0,
-    commissionFreeJobs: 0,
   });
-}
-
-/**
- * How many commission-free jobs a pro has left.
- *
- * Pro 10 and 22 show this while it lasts. Zero means the offer is over and the
- * banner disappears — a "0 free jobs remaining" badge is worse than none.
- */
-export async function getCommissionFreeRemaining(
-  proId: string,
-): Promise<number> {
-  if (isLive("getCommissionFreeRemaining")) {
-    return fetchJson<number>("/pro/earnings/commission-free-remaining");
-  }
-  await latency();
-  const pro = pros.find((p) => p.id === proId);
-  const done = pro?.jobsCompleted ?? 0;
-  return applyScenario(Math.max(0, COMMISSION_FREE_JOBS - done), 0);
 }
 
 /**
@@ -315,21 +285,22 @@ export async function getEarningsSeries(
 }
 
 /**
- * Pro 25 - jobs completed where the money has not arrived yet.
+ * Pro 25 — completed jobs CFC has not paid yet.
  *
- * "Pending" here means inside the 48-hour settlement window, which is the only
- * reason a completed job's money is not in the pro's account. Saying so is the
- * whole point of the screen: a pro looking at a completed job with no payment
- * needs to know whether to wait or to raise a ticket.
+ * A job's money is not in the pro's wallet because **CFC has not released
+ * it**, not because a timer is running. `dueAt` is the quoted expectation
+ * (`SETTLEMENT_DAYS`); `overdue` means it has passed, which is a real
+ * grievance the pro is entitled to raise. Saying which is the whole point of
+ * the screen: a pro looking at a completed job with no payment needs to know
+ * whether to wait or to call the office.
  */
 export interface PendingSettlement {
   earning: ProEarning;
-  /** Hours until the 48-hour window closes. Negative means it is overdue. */
-  hoursRemaining: number;
+  /** When the money is due by the quoted window. */
+  dueAt: string;
+  /** Past `dueAt`. The pro has waited longer than they were promised. */
+  overdue: boolean;
 }
-
-/** The agreement's settlement window. */
-export const PAYOUT_WINDOW_HOURS = 48;
 
 export async function getPendingSettlements(
   proId: string,
@@ -341,45 +312,50 @@ export async function getPendingSettlements(
         bookingReference: string;
         netPaise: number;
         grossPaise: number;
+        gstPaise: number;
         cfcFeePaise: number;
         completedAt: string;
-        hoursRemaining: number;
+        dueAt: string;
         overdue: boolean;
       }[]
     >("/pro/earnings/pending");
 
-    // Overdue rows come back first: past 48 hours the pro is owed money
-    // against a stated commitment, which is the platform's failure rather
-    // than a rounding detail.
+    // Overdue rows come back first: past the quoted window the pro is owed
+    // money against a stated commitment, which is the platform's failure
+    // rather than a queue detail.
     return rows.map((r) => ({
       earning: {
         bookingId: r.bookingId,
         grossPaise: r.grossPaise,
+        gstPaise: r.gstPaise,
         cfcFeePaise: r.cfcFeePaise,
         cfcFeeBps:
           r.grossPaise > 0
             ? Math.round((r.cfcFeePaise / r.grossPaise) * 10_000)
             : 0,
-        commissionFree: r.cfcFeePaise === 0,
         netPaise: r.netPaise,
         completedAt: r.completedAt,
       },
-      hoursRemaining: r.hoursRemaining,
+      dueAt: r.dueAt,
+      overdue: r.overdue,
     }));
   }
   await latency();
 
-  const cutoff = Date.now() - PAYOUT_WINDOW_HOURS * 3_600_000;
+  // The fixture has no settlement ledger of its own, so it treats everything
+  // inside the window as still awaiting release — which is the state the
+  // screen needs to render.
+  const windowMs = SETTLEMENT_DAYS * 86_400_000;
   const rows = historyFor(proId)
-    .filter((r) => new Date(r.completedAt).getTime() >= cutoff)
-    .map((r) => ({
-      earning: r,
-      hoursRemaining:
-        (new Date(r.completedAt).getTime() +
-          PAYOUT_WINDOW_HOURS * 3_600_000 -
-          Date.now()) /
-        3_600_000,
-    }));
+    .filter((r) => new Date(r.completedAt).getTime() >= Date.now() - windowMs)
+    .map((r) => {
+      const due = new Date(r.completedAt).getTime() + windowMs;
+      return {
+        earning: r,
+        dueAt: new Date(due).toISOString(),
+        overdue: due <= Date.now(),
+      };
+    });
 
   return applyScenario(rows, []);
 }
@@ -387,10 +363,10 @@ export async function getPendingSettlements(
 /**
  * Pro 24 - what is available to withdraw.
  *
- * The withdrawable balance is NOT the same as everything earned: money inside
- * the 48-hour window has not settled yet. Conflating the two would show a pro a
- * balance they cannot actually take, which is worse than showing a smaller
- * honest number.
+ * The withdrawable balance is NOT the same as everything earned: money CFC has
+ * not released yet is not in the wallet at all. Conflating the two would show
+ * a pro a balance they cannot actually take, which is worse than showing a
+ * smaller honest number.
  *
  * `securityBalancePaise` is the **Pro security balance**: an amount that stays
  * in the account and cannot be withdrawn. The client set it at Rs500 in their
@@ -415,7 +391,10 @@ export interface PayoutBalance {
   settledPaise: Paise;
   /** Settled, less the security balance - what a payout would actually send. */
   availablePaise: Paise;
-  /** Completed but still inside the 48-hour window. */
+  /**
+   * Earned on completed jobs and **not in the wallet**: CFC has not released
+   * it. Not a countdown — see `SETTLEMENT_DAYS`.
+   */
   pendingPaise: Paise;
   /** Held back and not withdrawable. See above. */
   securityBalancePaise: Paise;
@@ -439,7 +418,7 @@ export async function getPayoutBalance(proId: string): Promise<PayoutBalance> {
   }
   await latency();
 
-  const cutoffMs = Date.now() - PAYOUT_WINDOW_HOURS * 3_600_000;
+  const cutoffMs = Date.now() - SETTLEMENT_DAYS * 86_400_000;
   const rows = historyFor(proId);
 
   const pendingPaise = rows
@@ -518,9 +497,9 @@ export type PayoutRequest =
 /**
  * Pro 24 - request the daily payout.
  *
- * The agreement offers a daily payout with auto-transfer within 48 hours, so
- * this is a request against a settled balance rather than an instant transfer.
- * Saying "requested" and giving a date is honest; saying "paid" would not be.
+ * A request against the balance CFC has already released into the wallet,
+ * rather than an instant transfer: an admin still has to send it. Saying
+ * "requested" and giving a date is honest; saying "paid" would not be.
  */
 export async function requestPayout(
   proId: string,

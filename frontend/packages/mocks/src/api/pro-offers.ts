@@ -76,7 +76,7 @@ export async function nextOffer(proId: string): Promise<ProJob | null> {
 
   const grossEarningPaise =
     minPaise + Math.floor(rnd() * Math.max(1, maxPaise - minPaise));
-  const { cfcFeePaise } = commissionFor(grossEarningPaise, pro.jobsCompleted);
+  const { gstPaise, cfcFeePaise, cfcFeeBps } = commissionFor(grossEarningPaise);
 
   // Nearest-first dispatch, so an offer is close by. Beyond about 8 km the
   // pro is not one of the three nearest and would not have been alerted.
@@ -110,8 +110,11 @@ export async function nextOffer(proId: string): Promise<ProJob | null> {
     distanceKm,
     // Withheld with the address. A coordinate IS an address.
     location: null,
-    netEarningPaise: grossEarningPaise - cfcFeePaise,
+    netEarningPaise: grossEarningPaise - gstPaise - cfcFeePaise,
     grossEarningPaise,
+    gstPaise,
+    cfcFeePaise,
+    cfcFeeBps,
     completionOtp: null,
     // What the job involves. Carried on the OFFER as well, because "deep home
     // cleaning" covers a very different amount of work in different pros'

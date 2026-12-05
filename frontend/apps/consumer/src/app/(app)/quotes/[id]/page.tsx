@@ -13,6 +13,7 @@ import {
   getMyQuotation,
 } from "@cfc/mocks";
 import { ApiError, type QuotationDetail } from "@cfc/types";
+import { MaterialSuppliersCard } from "@/components/material-suppliers-card";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -432,7 +433,7 @@ function QuotationPageInner() {
                 Payable when the work is done
               </p>
               <p className="tabular mt-1 text-display font-extrabold tracking-tight text-action">
-                {formatCurrency(quote.totalPaise)}
+                {formatCurrency(quote.cfcPayablePaise ?? quote.totalPaise)}
               </p>
             </div>
 
@@ -442,10 +443,17 @@ function QuotationPageInner() {
                 Nothing is taken now, and nothing is taken when you approve.
                 This is added to your booking and paid once the professional has
                 finished — cash, UPI or card.
+                {quote.materialSuppliers && quote.materialSuppliers.length > 0
+                  ? " Materials a shop has claimed are paid to that shop directly — see below."
+                  : ""}
               </span>
             </p>
           </div>
         </section>
+      )}
+
+      {accepted && (
+        <MaterialSuppliersCard suppliers={quote.materialSuppliers ?? []} />
       )}
 
       {/* Customer 23 — accept, decline, ask. */}

@@ -60,7 +60,7 @@ const TILES: Tile[] = [
     key: "collectedToday",
     label: "Collected",
     icon: Truck,
-    href: "/ready",
+    href: "/completed",
     tone: "neutral",
   },
 ];

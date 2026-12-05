@@ -4,6 +4,7 @@ import {
   ClipboardList,
   LayoutDashboard,
   PackageCheck,
+  Receipt,
   Store,
 } from "lucide-react";
 
@@ -38,5 +39,6 @@ export const MERCHANT_NAV: MerchantNavItem[] = [
   },
   { href: "/preparing", label: "Preparing", icon: PackageCheck },
   { href: "/ready", label: "Ready", icon: CheckCircle2, badge: "ready" },
+  { href: "/completed", label: "Completed", icon: Receipt },
   { href: "/profile", label: "Shop Profile", icon: Store },
 ];

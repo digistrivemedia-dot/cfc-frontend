@@ -1,7 +1,7 @@
 import type { Id, Paise, Timestamp, Address, GeoPoint } from "./primitives";
 import type { PriceBreakdown } from "./pricing";
 import type { BookingStatus } from "./booking";
-import type { QuotationStatus } from "./quotation";
+import type { QuotationStatus, QuotationMaterialSupplier } from "./quotation";
 
 /**
  * Consumer-specific domain types.
@@ -170,6 +170,13 @@ export interface ConsumerBooking {
    * agreed to.
    */
   quotation?: ConsumerBookingQuotation | null | undefined;
+
+  /**
+   * Shops to pay directly for materials they've claimed on this booking's
+   * quotation(s) — already carved out of `quotedWorkPaise`/`amountPayablePaise`
+   * above, never double-counted with them.
+   */
+  materialSuppliers?: QuotationMaterialSupplier[] | undefined;
 
   /** Null until a professional accepts. Auto-assign offers to three at once. */
   pro: {

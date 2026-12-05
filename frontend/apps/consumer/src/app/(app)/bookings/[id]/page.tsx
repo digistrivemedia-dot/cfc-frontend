@@ -20,6 +20,7 @@ import {
   type PaymentTender,
 } from "@cfc/mocks";
 import { ApiError, type ConsumerBooking } from "@cfc/types";
+import { MaterialSuppliersCard } from "@/components/material-suppliers-card";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -392,6 +393,8 @@ function BookingDetailPageInner() {
           </dl>
         </section>
       )}
+
+      <MaterialSuppliersCard suppliers={booking.materialSuppliers ?? []} />
 
       {/**
        * Customer 30 — settle the job.

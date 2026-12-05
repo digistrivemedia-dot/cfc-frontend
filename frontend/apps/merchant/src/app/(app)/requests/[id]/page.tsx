@@ -6,12 +6,14 @@ import Link from "next/link";
 import {
   ArrowLeft,
   CheckCircle2,
+  Download,
+  Hash,
   MapPin,
   PackageCheck,
   Truck,
   User,
 } from "lucide-react";
-import type { MaterialRequestDetail } from "@cfc/types";
+import type { MaterialRequestDetail, MerchantProfile } from "@cfc/types";
 import {
   Button,
   Checkbox,
@@ -30,12 +32,14 @@ import {
 import {
   acceptMaterialRequest,
   getMaterialRequest,
+  getMerchantProfile,
   markMaterialRequestCollected,
   markMaterialRequestReady,
   proposeMaterialRequestPrice,
   rejectMaterialRequest,
 } from "@cfc/mocks";
 import { StatusBadge } from "@/components/request-list";
+import { buildInvoicePdf, downloadInvoicePdf } from "@/lib/invoice";
 
 /**
  * Request detail (screen 7) — where the work happens.
@@ -77,6 +81,10 @@ export default function RequestDetailPage() {
   const [isRejecting, setRejecting] = React.useState(false);
   const [rejectReason, setRejectReason] = React.useState("");
   const [isBusy, setBusy] = React.useState(false);
+  const [profile, setProfile] = React.useState<MerchantProfile | null>(null);
+  const [isDownloading, setDownloading] = React.useState(false);
+  const [previewUrl, setPreviewUrl] = React.useState<string | null>(null);
+  const [previewError, setPreviewError] = React.useState(false);
 
   const load = React.useCallback(() => {
     setError(null);
@@ -92,6 +100,62 @@ export default function RequestDetailPage() {
   }, [id]);
 
   React.useEffect(load, [load]);
+
+  // Only the invoice needs the shop's own profile (logo, QR, address) — loaded
+  // alongside rather than gated on status, since it is one cheap request and
+  // the status can change (ready -> collected) without a full page reload.
+  React.useEffect(() => {
+    void getMerchantProfile().then(setProfile).catch(() => setProfile(null));
+  }, []);
+
+  /**
+   * Built the moment both the request and the profile are in, for a
+   * "collected" request — not on a click. The old flow needed a tap to build
+   * the preview and a second to download it; this builds it the instant
+   * there is something to show, so downloading is the only tap left.
+   */
+  React.useEffect(() => {
+    if (!request || request.status !== "collected" || !profile) return;
+    let cancelled = false;
+    setPreviewError(false);
+    void buildInvoicePdf(request, profile)
+      .then((doc) => {
+        if (cancelled) return;
+        setPreviewUrl((prev) => {
+          if (prev) URL.revokeObjectURL(prev);
+          return doc.output("bloburl").toString();
+        });
+      })
+      .catch(() => {
+        if (!cancelled) setPreviewError(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+    // `request` changes identity on every reload/claim action, which is
+    // exactly when the preview should regenerate.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [request, profile]);
+
+  // Revoked on unmount — nothing else holds a reference to it once the panel
+  // showing it is gone.
+  React.useEffect(() => {
+    return () => {
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+    };
+  }, [previewUrl]);
+
+  const onDownloadInvoice = async () => {
+    if (!request || !profile) return;
+    setDownloading(true);
+    try {
+      await downloadInvoicePdf(request, profile);
+    } catch {
+      toast.error("Could not generate the invoice.");
+    } finally {
+      setDownloading(false);
+    }
+  };
 
   const isPending = request?.status === "pending";
   const canMarkReady = request?.status === "accepted";
@@ -273,9 +337,16 @@ export default function RequestDetailPage() {
     );
   }
 
+  const isCollected = request.status === "collected";
+
   return (
-    <div className="space-y-6 pb-24 lg:pb-0">
-      <BackLink />
+    <div
+      className={
+        isCollected ? "lg:grid lg:grid-cols-action lg:items-start lg:gap-6" : undefined
+      }
+    >
+      <div className="min-w-0 space-y-6 pb-24 lg:pb-0">
+        <BackLink />
 
       <header>
         <div className="flex flex-wrap items-center gap-2">
@@ -297,6 +368,21 @@ export default function RequestDetailPage() {
             <dt className="sr-only">Professional</dt>
             <User className="size-4 shrink-0" aria-hidden="true" />
             <dd>{request.proName}</dd>
+          </div>
+          <div className="flex items-center gap-2">
+            <dt className="sr-only">Customer</dt>
+            <User className="size-4 shrink-0" aria-hidden="true" />
+            <dd>
+              {request.customerName}
+              <span className="ml-1 text-ink-faint">
+                ({request.customerId})
+              </span>
+            </dd>
+          </div>
+          <div className="flex items-center gap-2">
+            <dt className="sr-only">Booking ID</dt>
+            <Hash className="size-4 shrink-0" aria-hidden="true" />
+            <dd>{request.bookingId}</dd>
           </div>
         </dl>
       </header>
@@ -513,7 +599,8 @@ export default function RequestDetailPage() {
       </section>
 
       {/* Sticky on a phone so the action is reachable without scrolling back;
-          inline from `lg`, where the whole screen is already visible. */}
+          inline from `lg`, where the whole screen is already visible.
+          Nothing to action once collected — the invoice panel takes over. */}
       {isPending || canMarkReady || canMarkCollected ? (
         <div className="fixed inset-x-0 bottom-0 z-30 flex gap-2 border-t border-border bg-surface p-4 lg:static lg:border-0 lg:p-0">
           {isPending ? (
@@ -585,7 +672,76 @@ export default function RequestDetailPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      </div>
+
+      {isCollected && (
+        <InvoicePanel
+          jobRef={request.jobRef}
+          previewUrl={previewUrl}
+          previewError={previewError}
+          isDownloading={isDownloading}
+          onDownload={() => void onDownloadInvoice()}
+        />
+      )}
     </div>
+  );
+}
+
+/**
+ * Right-docked on `lg` (the same `grid-cols-action` slot as Pro's earnings
+ * page), stacked below on a phone. Builds automatically the moment the
+ * request is collected — a shop that only ever wants to download it should
+ * not have had to tap once to see it and again to save it.
+ */
+function InvoicePanel({
+  jobRef,
+  previewUrl,
+  previewError,
+  isDownloading,
+  onDownload,
+}: {
+  jobRef: string;
+  previewUrl: string | null;
+  previewError: boolean;
+  isDownloading: boolean;
+  onDownload: () => void;
+}) {
+  return (
+    <aside className="mt-4 lg:sticky lg:top-4 lg:mt-0">
+      <section className="overflow-hidden rounded-lg border border-border bg-surface">
+        <h2 className="border-b border-border px-4 py-3 text-sm font-semibold text-ink">
+          Invoice
+        </h2>
+
+        {previewError ? (
+          <p className="p-4 text-sm text-critical-ink">
+            Could not generate the invoice.
+          </p>
+        ) : previewUrl ? (
+          <iframe
+            src={previewUrl}
+            title={`Invoice preview for ${jobRef}`}
+            className="h-[60vh] w-full border-0 lg:h-[70vh]"
+          />
+        ) : (
+          <div className="space-y-2 p-4">
+            <Skeleton className="h-4 w-line-md" />
+            <Skeleton className="h-64 w-full" />
+          </div>
+        )}
+
+        <div className="border-t border-border p-4">
+          <Button
+            className="w-full"
+            disabled={!previewUrl || isDownloading}
+            onClick={onDownload}
+          >
+            <Download className="size-4" aria-hidden="true" />
+            {isDownloading ? "Downloading…" : "Download invoice"}
+          </Button>
+        </div>
+      </section>
+    </aside>
   );
 }
 

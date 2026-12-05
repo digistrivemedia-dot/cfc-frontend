@@ -78,6 +78,26 @@ export interface QuotationMaterialPriceProposal {
   proposedPricePaise: Paise;
 }
 
+/**
+ * A shop that has claimed material lines on this quotation — who to pay
+ * directly, and how much. Only ever non-empty once `customer_accepted`, for
+ * the same reason `materialPriceProposals` is: there is no shop in the
+ * picture until a material request exists to be claimed.
+ *
+ * `payablePaise` is the shop's **own** price for just the lines it claimed —
+ * never CFC's original estimate, since that money was never CFC's to begin
+ * with once a shop takes the line (see `@cfc/types` merchant module doc).
+ */
+export interface QuotationMaterialSupplier {
+  merchantId: Id;
+  shopName: string;
+  /** The shop's own uploaded logo. Null if it hasn't uploaded one. */
+  logoUrl: string | null;
+  /** The shop's own uploaded payment QR. Null if it hasn't uploaded one. */
+  qrCodeUrl: string | null;
+  payablePaise: Paise;
+}
+
 export interface QuotationListItem {
   id: Id;
   jobRef: string;
@@ -126,4 +146,18 @@ export interface QuotationDetail extends QuotationListItem {
    * there is nothing for a shop to counter-offer on until then.
    */
   materialPriceProposals?: QuotationMaterialPriceProposal[] | undefined;
+
+  /**
+   * Shops to pay directly for the materials they've claimed. Empty before
+   * acceptance and before any shop has claimed anything — see the module
+   * doc on `QuotationMaterialSupplier`.
+   */
+  materialSuppliers?: QuotationMaterialSupplier[] | undefined;
+  /**
+   * What CFC/the pro is still owed for this quotation — `totalPaise` less
+   * every claimed line's original estimate (not the shop's own price, which
+   * the customer pays the shop, not CFC). Equal to `totalPaise` until a shop
+   * claims something.
+   */
+  cfcPayablePaise?: Paise | undefined;
 }

@@ -414,6 +414,8 @@ export {
   sendMerchantOtp,
   setMerchantStatus,
   updateMerchantProfile,
+  uploadMerchantLogo,
+  uploadMerchantQrCode,
   verifyMerchantOtp,
   MERCHANT_OTP_LENGTH,
   type AcceptResult,

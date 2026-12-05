@@ -2,26 +2,94 @@
 
 import * as React from "react";
 import { Clock, MapPin, Phone, Store } from "lucide-react";
-import type { MerchantProfile } from "@cfc/types";
+import type { MerchantCategory, MerchantProfile } from "@cfc/types";
 import { MERCHANT_APPROVAL_STATUS_LABEL } from "@cfc/types";
-import { Badge, Skeleton, Switch, toast } from "@cfc/ui";
-import { getMerchantProfile, updateMerchantProfile } from "@cfc/mocks";
+import { Badge, Button, Checkbox, FormField, Input, Skeleton, Switch, toast } from "@cfc/ui";
+import {
+  getMerchantCategories,
+  getMerchantProfile,
+  updateMerchantProfile,
+  uploadMerchantLogo,
+  uploadMerchantQrCode,
+} from "@cfc/mocks";
 
 /**
  * Shop profile (screen 1 of the pair; registration is the other).
  *
- * Read-mostly: the shop's details are set at registration and verified by CFC,
- * so changing them is an admin action. The two switches are the exceptions —
- * both are operational, used daily, and safe for the shop to change itself.
+ * Used to be read-mostly, with only the "Accepting requests" switch left to
+ * the shop. The client asked for phone, address, hours and the categories
+ * supplied to be the shop's own to correct, plus a logo and a payment QR for
+ * invoices — both optional, both plain uploaded images.
  */
+
+/** "+919876543210" reads as "+91 98765 43210" — the number is stored WITH the
+ * country code, so prefixing another "+91" on top (the old display) doubled
+ * it. */
+function displayPhone(e164: string): string {
+  const digits = e164.replace(/\D/g, "");
+  if (digits.length === 12 && digits.startsWith("91")) {
+    const local = digits.slice(2);
+    return `+91 ${local.slice(0, 5)} ${local.slice(5)}`;
+  }
+  return e164;
+}
+
+/** The raw 10-digit number, for an edit field — `updateMerchantProfile` adds
+ * the +91 back server-side via `normalisePhone`. */
+function rawPhone(e164: string): string {
+  const digits = e164.replace(/\D/g, "");
+  return digits.length === 12 && digits.startsWith("91") ? digits.slice(2) : digits;
+}
+
+interface DetailsForm {
+  phone: string;
+  addressLine: string;
+  area: string;
+  city: string;
+  pincode: string;
+  openTime: string;
+  closeTime: string;
+}
+
+function formFrom(profile: MerchantProfile): DetailsForm {
+  return {
+    phone: rawPhone(profile.phone),
+    addressLine: profile.addressLine,
+    area: profile.area,
+    city: profile.city,
+    pincode: profile.pincode,
+    openTime: profile.openTime,
+    closeTime: profile.closeTime,
+  };
+}
 
 export default function ProfilePage() {
   const [profile, setProfile] = React.useState<MerchantProfile | null>(null);
+  const [categories, setCategories] = React.useState<MerchantCategory[] | null>(null);
   const [isBusy, setBusy] = React.useState(false);
+
+  const [isEditing, setEditing] = React.useState(false);
+  const [form, setForm] = React.useState<DetailsForm | null>(null);
+  const [selectedCategoryIds, setSelectedCategoryIds] = React.useState<Set<string>>(
+    new Set(),
+  );
 
   React.useEffect(() => {
     void getMerchantProfile().then(setProfile).catch(() => setProfile(null));
+    void getMerchantCategories().then(setCategories).catch(() => setCategories([]));
   }, []);
+
+  const startEditing = () => {
+    if (!profile) return;
+    setForm(formFrom(profile));
+    setSelectedCategoryIds(new Set(profile.categories.map((c) => c.id)));
+    setEditing(true);
+  };
+
+  const cancelEditing = () => {
+    setEditing(false);
+    setForm(null);
+  };
 
   const patch = async (next: Partial<MerchantProfile>, message: string) => {
     setBusy(true);
@@ -35,7 +103,62 @@ export default function ProfilePage() {
     }
   };
 
-  if (!profile) {
+  const saveDetails = async () => {
+    if (!form) return;
+    if (selectedCategoryIds.size === 0) {
+      toast.error("Choose at least one category you supply.");
+      return;
+    }
+    setBusy(true);
+    try {
+      const next = await updateMerchantProfile({
+        phone: form.phone,
+        addressLine: form.addressLine,
+        area: form.area,
+        city: form.city,
+        pincode: form.pincode,
+        openTime: form.openTime,
+        closeTime: form.closeTime,
+        categoryIds: [...selectedCategoryIds],
+      });
+      setProfile(next);
+      setEditing(false);
+      setForm(null);
+      toast.success("Shop details updated.");
+    } catch {
+      toast.error("Could not save those details.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const onUploadLogo = async (file: File) => {
+    setBusy(true);
+    try {
+      const { logoUrl } = await uploadMerchantLogo(file);
+      setProfile((prev) => (prev ? { ...prev, logoUrl } : prev));
+      toast.success("Logo updated.");
+    } catch {
+      toast.error("Could not upload that image.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const onUploadQrCode = async (file: File) => {
+    setBusy(true);
+    try {
+      const { qrCodeUrl } = await uploadMerchantQrCode(file);
+      setProfile((prev) => (prev ? { ...prev, qrCodeUrl } : prev));
+      toast.success("Payment QR updated.");
+    } catch {
+      toast.error("Could not upload that image.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (!profile || categories === null) {
     return (
       <div className="space-y-4">
         <Skeleton className="h-6 w-line-md" />
@@ -52,7 +175,8 @@ export default function ProfilePage() {
           Shop Profile
         </h1>
         <p className="mt-1 text-sm text-ink-muted">
-          Verified by CFC. Contact support to change your shop details.
+          Your phone, address, hours and the materials you supply are yours to
+          keep up to date.
         </p>
       </header>
 
@@ -73,37 +197,168 @@ export default function ProfilePage() {
             </div>
             <p className="mt-px text-sm text-ink-muted">{profile.ownerName}</p>
           </div>
+
+          {!isEditing && (
+            <Button variant="secondary" size="sm" onClick={startEditing}>
+              Edit
+            </Button>
+          )}
         </div>
 
-        <dl className="mt-5 space-y-3 text-sm">
-          <Row icon={Phone} label="Phone">
-            +91 {profile.phone}
-          </Row>
-          <Row icon={MapPin} label="Address">
-            {profile.addressLine}, {profile.area}, {profile.city} —{" "}
-            {profile.pincode}
-          </Row>
-          <Row icon={Clock} label="Hours">
-            {profile.openTime} – {profile.closeTime}
-          </Row>
-        </dl>
+        {isEditing && form ? (
+          <div className="mt-5 space-y-3">
+            <FormField label="Phone" htmlFor="phone" help="Also your sign-in number.">
+              <Input
+                id="phone"
+                value={form.phone}
+                onChange={(e) =>
+                  setForm({ ...form, phone: e.target.value.replace(/\D/g, "") })
+                }
+                inputMode="numeric"
+                icon={<Phone className="size-4" aria-hidden="true" />}
+              />
+            </FormField>
+
+            <FormField label="Address" htmlFor="addressLine">
+              <Input
+                id="addressLine"
+                value={form.addressLine}
+                onChange={(e) => setForm({ ...form, addressLine: e.target.value })}
+                icon={<MapPin className="size-4" aria-hidden="true" />}
+              />
+            </FormField>
+
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <FormField label="Area" htmlFor="area">
+                <Input
+                  id="area"
+                  value={form.area}
+                  onChange={(e) => setForm({ ...form, area: e.target.value })}
+                />
+              </FormField>
+              <FormField label="City" htmlFor="city">
+                <Input
+                  id="city"
+                  value={form.city}
+                  onChange={(e) => setForm({ ...form, city: e.target.value })}
+                />
+              </FormField>
+              <FormField label="Pincode" htmlFor="pincode">
+                <Input
+                  id="pincode"
+                  value={form.pincode}
+                  onChange={(e) =>
+                    setForm({ ...form, pincode: e.target.value.replace(/\D/g, "") })
+                  }
+                  inputMode="numeric"
+                />
+              </FormField>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <FormField label="Opens" htmlFor="openTime">
+                <Input
+                  id="openTime"
+                  type="time"
+                  value={form.openTime}
+                  onChange={(e) => setForm({ ...form, openTime: e.target.value })}
+                  icon={<Clock className="size-4" aria-hidden="true" />}
+                />
+              </FormField>
+              <FormField label="Closes" htmlFor="closeTime">
+                <Input
+                  id="closeTime"
+                  type="time"
+                  value={form.closeTime}
+                  onChange={(e) => setForm({ ...form, closeTime: e.target.value })}
+                  icon={<Clock className="size-4" aria-hidden="true" />}
+                />
+              </FormField>
+            </div>
+
+            <div>
+              <p className="text-sm font-medium text-ink">Materials you supply</p>
+              <p className="mt-px text-sm text-ink-muted">
+                Requests are matched against these categories.
+              </p>
+              <ul className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
+                {categories.map((category) => (
+                  <li key={category.id}>
+                    <label className="flex items-center gap-2 text-sm text-ink">
+                      <Checkbox
+                        checked={selectedCategoryIds.has(category.id)}
+                        onCheckedChange={(checked) => {
+                          setSelectedCategoryIds((prev) => {
+                            const next = new Set(prev);
+                            if (checked === true) next.add(category.id);
+                            else next.delete(category.id);
+                            return next;
+                          });
+                        }}
+                      />
+                      {category.name}
+                    </label>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="flex justify-end gap-2 pt-1">
+              <Button variant="secondary" disabled={isBusy} onClick={cancelEditing}>
+                Cancel
+              </Button>
+              <Button disabled={isBusy} onClick={() => void saveDetails()}>
+                Save
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <>
+            <dl className="mt-5 space-y-3 text-sm">
+              <Row icon={Phone} label="Phone">
+                {displayPhone(profile.phone)}
+              </Row>
+              <Row icon={MapPin} label="Address">
+                {profile.addressLine}, {profile.area}, {profile.city} —{" "}
+                {profile.pincode}
+              </Row>
+              <Row icon={Clock} label="Hours">
+                {profile.openTime} – {profile.closeTime}
+              </Row>
+            </dl>
+
+            <div className="mt-5 border-t border-border pt-5">
+              <h3 className="text-sm font-medium text-ink">Materials you supply</h3>
+              <p className="mt-1 text-sm text-ink-muted">
+                Requests are matched against these categories.
+              </p>
+              <ul className="mt-3 flex flex-wrap gap-2">
+                {profile.categories.map((category) => (
+                  <li key={category.id}>
+                    <Badge tone="neutral">{category.name}</Badge>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </>
+        )}
       </section>
 
-      <section className="rounded-lg border border-border bg-surface p-5">
-        <h2 className="text-base font-semibold text-ink">
-          Materials you supply
-        </h2>
-        <p className="mt-1 text-sm text-ink-muted">
-          Requests are matched against these categories.
-        </p>
-
-        <ul className="mt-3 flex flex-wrap gap-2">
-          {profile.categories.map((category) => (
-            <li key={category.id}>
-              <Badge tone="neutral">{category.name}</Badge>
-            </li>
-          ))}
-        </ul>
+      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <ImageUploadCard
+          title="Shop logo"
+          caption="Optional — shown at the top of your invoices."
+          imageUrl={profile.logoUrl}
+          disabled={isBusy}
+          onUpload={onUploadLogo}
+        />
+        <ImageUploadCard
+          title="Payment QR code"
+          caption="Optional — a photo of your existing UPI or payment QR, shown on your invoices."
+          imageUrl={profile.qrCodeUrl}
+          disabled={isBusy}
+          onUpload={onUploadQrCode}
+        />
       </section>
 
       <section className="overflow-hidden rounded-lg border border-border bg-surface">
@@ -120,6 +375,64 @@ export default function ProfilePage() {
           }
         />
       </section>
+    </div>
+  );
+}
+
+function ImageUploadCard({
+  title,
+  caption,
+  imageUrl,
+  disabled,
+  onUpload,
+}: {
+  title: string;
+  caption: string;
+  imageUrl: string | null;
+  disabled: boolean;
+  onUpload: (file: File) => void | Promise<void>;
+}) {
+  const inputRef = React.useRef<HTMLInputElement>(null);
+
+  return (
+    <div className="rounded-lg border border-border bg-surface p-5">
+      <h3 className="text-sm font-medium text-ink">{title}</h3>
+      <p className="mt-1 text-sm text-ink-muted">{caption}</p>
+
+      <div className="mt-3 flex items-center gap-3">
+        {imageUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element -- a shop-uploaded file, not a Next-optimizable static asset.
+          <img
+            src={imageUrl}
+            alt={title}
+            className="size-16 shrink-0 rounded-md border border-border object-contain"
+          />
+        ) : (
+          <span className="flex size-16 shrink-0 items-center justify-center rounded-md border border-dashed border-border text-xs text-ink-faint">
+            None yet
+          </span>
+        )}
+
+        <Button
+          variant="secondary"
+          size="sm"
+          disabled={disabled}
+          onClick={() => inputRef.current?.click()}
+        >
+          {imageUrl ? "Replace" : "Upload"}
+        </Button>
+        <input
+          ref={inputRef}
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          className="hidden"
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            if (file) void onUpload(file);
+            e.target.value = "";
+          }}
+        />
+      </div>
     </div>
   );
 }

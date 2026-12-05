@@ -14,6 +14,8 @@
     "@cfc/tokens": "workspace:*",
     "@cfc/types": "workspace:*",
     "@cfc/ui": "workspace:*",
+    "jspdf": "^2.5.2",
+    "jspdf-autotable": "^3.8.4",
     "lucide-react": "^0.469.0",
     "next": "15.1.12",
     "react": "19.0.0",

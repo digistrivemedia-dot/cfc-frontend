@@ -6,6 +6,7 @@ import type {
   MerchantDashboardSummary,
   MerchantListItem,
   MerchantProfile,
+  MerchantProfilePatch,
   Page,
 } from "@cfc/types";
 import { ApiError } from "@cfc/types";
@@ -295,7 +296,7 @@ export async function getMerchantProfile(): Promise<MerchantProfile> {
 }
 
 export async function updateMerchantProfile(
-  patch: Partial<MerchantProfile>,
+  patch: MerchantProfilePatch,
 ): Promise<MerchantProfile> {
   if (isLive("updateMerchantProfile")) {
     return fetchJson<MerchantProfile>("/merchant/profile", {
@@ -304,8 +305,37 @@ export async function updateMerchantProfile(
     });
   }
   await latency();
-  Object.assign(merchantProfile, patch);
+  const { categoryIds, ...rest } = patch;
+  Object.assign(merchantProfile, rest);
+  if (categoryIds) {
+    merchantProfile.categories = merchantCategories.filter((c) =>
+      categoryIds.includes(c.id),
+    );
+  }
   return applyScenario(merchantProfile);
+}
+
+/**
+ * The shop logo, shown on invoices. Always live — there is no file to store
+ * in the fixture path, matching `uploadProfilePhoto` and `uploadDocument`.
+ */
+export async function uploadMerchantLogo(file: File): Promise<{ logoUrl: string }> {
+  const form = new FormData();
+  form.append("file", file);
+  return fetchJson<{ logoUrl: string }>("/merchant/profile/logo", {
+    method: "POST",
+    form,
+  });
+}
+
+/** The shop's own payment QR code, uploaded as a plain image. */
+export async function uploadMerchantQrCode(file: File): Promise<{ qrCodeUrl: string }> {
+  const form = new FormData();
+  form.append("file", file);
+  return fetchJson<{ qrCodeUrl: string }>("/merchant/profile/qr-code", {
+    method: "POST",
+    form,
+  });
 }
 
 export async function getMerchantCategories(): Promise<MerchantCategory[]> {

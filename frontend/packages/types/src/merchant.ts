@@ -6,9 +6,18 @@ import type { Id, Paise, Timestamp } from "./primitives";
  * A merchant is a third-party shop that supplies the materials a quotation
  * lists. They are not CFC staff and not a Pro: they see the material lines of
  * a job, claim what they can supply, and mark their own claim ready for the
- * Pro to collect. No money moves through the merchant app — payment is
- * settled between the customer and CFC, so a merchant never sees a customer's
- * details or a job's labour cost.
+ * Pro to collect. No money moves through the merchant APP — a shop never
+ * sees a job's labour cost or the customer's phone/address, and this app
+ * itself has no payment flow. The customer's **name and id** are the one
+ * exception, needed to identify who an invoice is for.
+ *
+ * **The claimed amount is settled between the customer and the shop, not
+ * CFC.** Once a merchant claims a line, that money is carved out of what CFC
+ * collects (`Booking.quotedWorkPaise`, `@cfc/types` quotation module) and the
+ * customer pays the shop directly — their own price, shown their own
+ * uploaded QR, trust-based like any shop counter, with no in-app
+ * confirmation. Only a line nobody ever claims stays CFC-collected, exactly
+ * as before.
  *
  * **Claiming is per line, and concurrent.** A request with five material
  * lines can be split across several shops: each line is claimed by exactly one
@@ -85,12 +94,17 @@ export interface MaterialRequestLine {
 
 export interface MaterialRequestListItem {
   id: Id;
+  /** The booking this request's materials belong to. Shown on the invoice. */
+  bookingId: Id;
   /** The job these materials belong to, as shown to the Pro and admin. */
   jobRef: string;
   serviceName: string;
   /** Area only — a merchant has no reason to see the customer's full address. */
   area: string;
   proName: string;
+  /** Who the invoice is for. See the module doc — name and id only. */
+  customerId: Id;
+  customerName: string;
   lineCount: number;
   /** This merchant's own status on the request. See the module doc. */
   status: MaterialRequestStatus;
@@ -147,6 +161,23 @@ export interface MerchantProfile {
   status: MerchantApprovalStatus;
   /** Accepting new requests. A shop closes itself during stock-taking. */
   acceptingRequests: boolean;
+  /** Shown on invoices. Optional — null until the shop uploads one. */
+  logoUrl: string | null;
+  /** The shop's own payment QR, uploaded as an image. Optional. */
+  qrCodeUrl: string | null;
+}
+
+/**
+ * What a shop may change about its own profile — a subset of `MerchantProfile`
+ * plus `categoryIds` rather than the resolved `categories`, since a patch sends
+ * the raw ids the shop is editing, not the names the GET response resolves them
+ * to.
+ */
+export interface MerchantProfilePatch
+  extends Partial<
+    Omit<MerchantProfile, "id" | "categories" | "status" | "logoUrl" | "qrCodeUrl">
+  > {
+  categoryIds?: Id[];
 }
 
 /** Counts behind the dashboard tiles — all scoped to this merchant's own claims. */

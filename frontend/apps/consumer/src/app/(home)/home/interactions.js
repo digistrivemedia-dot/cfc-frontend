@@ -35,20 +35,30 @@ export function initCFCApp() {
   on(window, 'scroll', onScroll, { passive: true });
   onScroll();
 
-  /* ---- account menu ---- */
-  var acctBtn = $('acctBtn');
-  var acctMenu = $('acctMenu');
+  /* ---- account menu ----
+     Looked up fresh on every event rather than captured once here. `#acctBtn`
+     only exists once `useSession()` resolves `signedIn` from null to true in
+     its own effect, and that can fire AFTER this setup runs - so capturing
+     `$('acctBtn')` at this point sometimes got `null` and the click handler
+     bound to nothing. Since this function only runs once per page load, that
+     race was permanent for the rest of the session on pages that lost it,
+     not something a later click or another page could recover from. */
   var toggleMenu = function (open) {
+    var acctMenu = $('acctMenu');
+    var acctBtn = $('acctBtn');
     if (!acctMenu) return;
     acctMenu.classList.toggle('open', open);
     if (acctBtn) acctBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
   };
-  on(acctBtn, 'click', function (e) {
-    e.stopPropagation();
-    toggleMenu(!acctMenu.classList.contains('open'));
-  });
   on(document, 'click', function (e) {
-    if (acctMenu && !acctMenu.contains(e.target) && e.target !== acctBtn) toggleMenu(false);
+    var acctBtn = $('acctBtn');
+    var acctMenu = $('acctMenu');
+    if (acctBtn && acctBtn.contains(e.target)) {
+      e.stopPropagation();
+      toggleMenu(!acctMenu || !acctMenu.classList.contains('open'));
+      return;
+    }
+    if (acctMenu && !acctMenu.contains(e.target)) toggleMenu(false);
   });
   // `openCart(false)` was called here too. It is gone with the drawer, and
   // leaving the call would have thrown a ReferenceError on every Escape press

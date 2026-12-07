@@ -3,15 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import {
-  ArrowLeft,
-  CheckCircle2,
-  Clock,
-  FileText,
-  Phone,
-  RefreshCw,
-  XCircle,
-} from "lucide-react";
+import { IoArrowBackOutline, IoCallOutline, IoCheckmarkCircleOutline, IoCloseCircleOutline, IoDocumentTextOutline, IoRefreshOutline, IoTimeOutline } from "react-icons/io5";
 import { QUOTATION_WINDOW_MINUTES, getProJob } from "@cfc/mocks";
 import type { ProJobQuotation } from "@cfc/types";
 import { SETTLEMENT_DAYS } from "@cfc/types";
@@ -93,7 +85,7 @@ export default function QuoteStatusPage() {
         href={`/jobs/${jobId}`}
         className="inline-flex items-center gap-1 text-small font-medium text-ink-muted hover:text-ink"
       >
-        <ArrowLeft className="size-4" aria-hidden="true" />
+        <IoArrowBackOutline className="size-4" aria-hidden="true" />
         Back to the job
       </Link>
 
@@ -113,7 +105,7 @@ export default function QuoteStatusPage() {
            than an empty screen. */
         <section className="mt-4 rounded-card border border-border bg-surface p-6 text-center">
           <span className="mx-auto flex size-tile-lg items-center justify-center rounded-full bg-canvas text-ink-faint">
-            <FileText className="size-6" aria-hidden="true" />
+            <IoDocumentTextOutline className="size-6" aria-hidden="true" />
           </span>
           <h2 className="mt-3 text-body font-semibold text-ink">
             No quotation on this job
@@ -193,7 +185,7 @@ function PendingCard({ quote }: { quote: ProJobQuotation }) {
             expired ? "bg-structure text-on-structure" : "bg-clock text-on-action",
           )}
         >
-          <Clock className="size-6" aria-hidden="true" />
+          <IoTimeOutline className="size-6" aria-hidden="true" />
         </span>
 
         <h2
@@ -271,7 +263,7 @@ function ApprovedCard({
     <section className="mt-4 overflow-hidden rounded-card border border-live-line">
       <div className="bg-live-subtle px-4 py-5 text-center">
         <span className="mx-auto flex size-tile-lg items-center justify-center rounded-full bg-live text-on-action">
-          <CheckCircle2 className="size-6" aria-hidden="true" />
+          <IoCheckmarkCircleOutline className="size-6" aria-hidden="true" />
         </span>
         <h2 className="mt-3 text-heading font-semibold text-live-ink">
           {accepted ? "Approved — you can start" : "With the customer"}
@@ -370,7 +362,7 @@ function RejectedCard({
     <section className="mt-4 overflow-hidden rounded-card border border-critical-line">
       <div className="bg-critical-subtle px-4 py-5 text-center">
         <span className="mx-auto flex size-tile-lg items-center justify-center rounded-full bg-critical text-on-action">
-          <XCircle className="size-6" aria-hidden="true" />
+          <IoCloseCircleOutline className="size-6" aria-hidden="true" />
         </span>
         <h2 className="mt-3 text-heading font-semibold text-critical-ink">
           Not approved
@@ -399,13 +391,13 @@ function RejectedCard({
         <div className="mt-3 flex flex-col gap-2 sm:flex-row">
           <Button className="min-w-0 flex-1" asChild>
             <Link href={`/jobs/${jobId}/quote`}>
-              <RefreshCw />
+              <IoRefreshOutline />
               Revise the quotation
             </Link>
           </Button>
           <Button variant="secondary" className="min-w-0 flex-1" asChild>
             <Link href="/support">
-              <Phone />
+              <IoCallOutline />
               Call the office
             </Link>
           </Button>
@@ -434,7 +426,7 @@ function DeclinedCard({
     <section className="mt-4 overflow-hidden rounded-card border border-critical-line">
       <div className="bg-critical-subtle px-4 py-5 text-center">
         <span className="mx-auto flex size-tile-lg items-center justify-center rounded-full bg-critical text-on-action">
-          <XCircle className="size-6" aria-hidden="true" />
+          <IoCloseCircleOutline className="size-6" aria-hidden="true" />
         </span>
         <h2 className="mt-3 text-heading font-semibold text-critical-ink">
           The customer declined
@@ -457,7 +449,7 @@ function DeclinedCard({
           </Button>
           <Button variant="secondary" className="min-w-0 flex-1" asChild>
             <Link href="/support">
-              <Phone />
+              <IoCallOutline />
               Call the office
             </Link>
           </Button>

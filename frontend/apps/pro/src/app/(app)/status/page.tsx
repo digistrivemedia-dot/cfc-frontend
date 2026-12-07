@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Check, Info, Power, X } from "lucide-react";
+import { IoArrowBackOutline, IoCheckmarkOutline, IoCloseOutline, IoInformationCircleOutline, IoPowerOutline } from "react-icons/io5";
 import { Button, cn, toast } from "@cfc/ui";
 import { useOnlineState } from "@/lib/pro-session";
 
@@ -53,7 +53,7 @@ export default function ProStatusPage() {
         className="flex h-touch w-touch items-center justify-center rounded-control text-ink-muted transition-colors duration-fast hover:bg-canvas hover:text-ink md:hidden"
         aria-label="Go back"
       >
-        <ArrowLeft className="size-5" aria-hidden="true" />
+        <IoArrowBackOutline className="size-5" aria-hidden="true" />
       </button>
 
       <div className="flex flex-1 flex-col justify-center py-8">
@@ -68,7 +68,7 @@ export default function ProStatusPage() {
                 : "bg-neutral-subtle text-ink-muted",
             )}
           >
-            <Power className="size-8" aria-hidden="true" />
+            <IoPowerOutline className="size-8" aria-hidden="true" />
           </span>
 
           <h1 className="mt-4 text-title font-semibold text-ink">
@@ -91,7 +91,7 @@ export default function ProStatusPage() {
               className="w-full"
               onClick={() => change(false)}
             >
-              <X />
+              <IoCloseOutline />
               Go offline
             </Button>
           ) : (
@@ -101,7 +101,7 @@ export default function ProStatusPage() {
               className="w-full"
               onClick={() => change(true)}
             >
-              <Check />
+              <IoCheckmarkOutline />
               Go online
             </Button>
           )}
@@ -110,7 +110,7 @@ export default function ProStatusPage() {
         {/* The rules that move this state without the pro touching it. */}
         <section className="mt-8 rounded-card border border-border bg-surface p-4">
           <h2 className="flex items-center gap-2 text-small font-semibold text-ink">
-            <Info className="size-4 shrink-0 text-action" aria-hidden="true" />
+            <IoInformationCircleOutline className="size-4 shrink-0 text-action" aria-hidden="true" />
             Your status changes on its own
           </h2>
           <ul className="mt-3 space-y-3">

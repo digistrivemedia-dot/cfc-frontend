@@ -721,12 +721,12 @@ function InvoicePanel({
           <iframe
             src={previewUrl}
             title={`Invoice preview for ${jobRef}`}
-            className="h-[60vh] w-full border-0 lg:h-[70vh]"
+            className="h-document w-full border-0"
           />
         ) : (
           <div className="space-y-2 p-4">
             <Skeleton className="h-4 w-line-md" />
-            <Skeleton className="h-64 w-full" />
+            <Skeleton className="h-document w-full" />
           </div>
         )}
 

@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ArrowLeft, Check, Info, MapPin } from "lucide-react";
+import { IoArrowBackOutline, IoCheckmarkOutline, IoInformationCircleOutline, IoLocationOutline } from "react-icons/io5";
 import { getProPincodes, saveProPincodes } from "@cfc/mocks";
 import {
   Button,
@@ -100,7 +100,7 @@ export default function ProPincodesPage() {
             "text-ink-muted transition-colors duration-fast hover:bg-canvas hover:text-ink",
           )}
         >
-          <ArrowLeft className="size-5" aria-hidden="true" />
+          <IoArrowBackOutline className="size-5" aria-hidden="true" />
         </Link>
         <h1 className="text-title font-semibold text-ink">Where you work</h1>
       </div>
@@ -128,7 +128,7 @@ export default function ProPincodesPage() {
         // Not the pro's problem to solve, so it does not read like their fault.
         <div className="mt-4">
           <EmptyState
-            icon={<MapPin className="size-6" aria-hidden="true" />}
+            icon={<IoLocationOutline className="size-6" aria-hidden="true" />}
             title="No pincodes are open yet"
             description="The CFC office has not added any serviced pincodes. Contact support if you think this is wrong."
           />
@@ -157,7 +157,7 @@ export default function ProPincodesPage() {
                       {pincode}
                     </span>
                     {checked && (
-                      <Check
+                      <IoCheckmarkOutline
                         className="ml-auto size-4 shrink-0 text-action"
                         aria-hidden="true"
                       />
@@ -172,7 +172,7 @@ export default function ProPincodesPage() {
               a professional should not discover that from silence. */}
           {mine.length === 0 && (
             <p className="mt-3 flex items-start gap-2 text-caption text-clock-ink">
-              <Info className="mt-px size-4 shrink-0" aria-hidden="true" />
+              <IoInformationCircleOutline className="mt-px size-4 shrink-0" aria-hidden="true" />
               With none ticked you will not be offered any jobs.
             </p>
           )}

@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ArrowLeft, Info, MessageSquare, Star, TriangleAlert } from "lucide-react";
+import { IoArrowBackOutline, IoChatboxOutline, IoInformationCircleOutline, IoStarOutline, IoWarningOutline } from "react-icons/io5";
 import {
   REVIEWS_ARE_PLACEHOLDER,
   getProOwnReviews,
@@ -104,7 +104,7 @@ export default function ProReviewsPage() {
         href="/profile"
         className="inline-flex items-center gap-1 text-small font-medium text-ink-muted hover:text-ink"
       >
-        <ArrowLeft className="size-4" aria-hidden="true" />
+        <IoArrowBackOutline className="size-4" aria-hidden="true" />
         Profile
       </Link>
 
@@ -117,7 +117,7 @@ export default function ProReviewsPage() {
       ) : breakdown.total === 0 ? (
         <div className="mt-4 rounded-card border border-border bg-surface">
           <EmptyState
-            icon={<Star />}
+            icon={<IoStarOutline />}
             title="No ratings yet"
             description="Customers can rate a job once they confirm your completion code. Your first ratings appear here."
           />
@@ -168,7 +168,7 @@ export default function ProReviewsPage() {
           pro, not a hurdle, and worth saying so. */}
       <section className="mt-6 rounded-card border border-border bg-canvas p-4">
         <h2 className="flex items-center gap-2 text-small font-medium text-ink">
-          <Info className="size-4 shrink-0 text-ink-muted" aria-hidden="true" />
+          <IoInformationCircleOutline className="size-4 shrink-0 text-ink-muted" aria-hidden="true" />
           How ratings work
         </h2>
         <ul className="mt-2 space-y-2 text-caption text-ink-muted">
@@ -227,7 +227,7 @@ function BreakdownCard({ breakdown }: { breakdown: RatingBreakdown }) {
                 <span className="w-4 shrink-0 tabular text-caption text-ink-muted">
                   {star}
                 </span>
-                <Star
+                <IoStarOutline
                   className="size-3 shrink-0 fill-star text-star"
                   aria-hidden="true"
                 />
@@ -260,7 +260,7 @@ function BreakdownCard({ breakdown }: { breakdown: RatingBreakdown }) {
       >
         {atRisk ? (
           <span className="flex items-start gap-2">
-            <TriangleAlert className="mt-px size-4 shrink-0" aria-hidden="true" />
+            <IoWarningOutline className="mt-px size-4 shrink-0" aria-hidden="true" />
             Your rating is close to the {AUTO_BLOCK_RATING} minimum. Accounts
             below it are blocked automatically — talk to the office if you need
             support.
@@ -375,7 +375,7 @@ function ReviewCard({ review }: { review: Review }) {
           className="mt-2"
           onClick={() => setReplying(true)}
         >
-          <MessageSquare />
+          <IoChatboxOutline />
           Reply
         </Button>
       )}

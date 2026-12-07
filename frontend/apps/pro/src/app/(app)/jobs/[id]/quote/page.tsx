@@ -3,14 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import {
-  ArrowLeft,
-  IndianRupee,
-  Phone,
-  Plus,
-  Trash2,
-  TriangleAlert,
-} from "lucide-react";
+import { IoAddOutline, IoArrowBackOutline, IoCallOutline, IoCashOutline, IoTrashOutline, IoWarningOutline } from "react-icons/io5";
 import {
   PHONE_CONFIRM_THRESHOLD_PAISE,
   QUOTATION_MIN_BEFORE_PHOTOS,
@@ -105,7 +98,7 @@ export default function ProQuotePage() {
         <p className="text-body text-ink-muted">This job is not available.</p>
         <Button variant="ghost" className="mt-3" asChild>
           <Link href="/jobs">
-            <ArrowLeft />
+            <IoArrowBackOutline />
             All jobs
           </Link>
         </Button>
@@ -280,7 +273,7 @@ function QuoteForm({ job }: { job: ProJob }) {
 
           {needsCall && (
             <p className="mt-3 flex items-start gap-2 rounded-control bg-clock-subtle p-2 text-caption text-clock-ink">
-              <Phone className="mt-px size-4 shrink-0" aria-hidden="true" />
+              <IoCallOutline className="mt-px size-4 shrink-0" aria-hidden="true" />
               Over {formatCurrency(PHONE_CONFIRM_THRESHOLD_PAISE)} — our office
               will call the customer to confirm the amount.
             </p>
@@ -320,7 +313,7 @@ function QuoteForm({ job }: { job: ProJob }) {
           href={`/jobs/${job.id}/work`}
           className="inline-flex items-center gap-1 text-small font-medium text-ink-muted hover:text-ink"
         >
-          <ArrowLeft className="size-4" aria-hidden="true" />
+          <IoArrowBackOutline className="size-4" aria-hidden="true" />
           Back to the job
         </Link>
 
@@ -390,7 +383,7 @@ function QuoteForm({ job }: { job: ProJob }) {
             Your labour charge
           </label>
           <div className="relative mt-2 max-w-line-2xl">
-            <IndianRupee
+            <IoCashOutline
               className="pointer-events-none absolute left-3 top-3 size-4 text-ink-muted"
               aria-hidden="true"
             />
@@ -484,7 +477,7 @@ function MaterialList({
                   aria-label={`Remove ${row.description}`}
                   className="flex size-touch items-center justify-center rounded-control text-ink-faint transition-colors duration-fast hover:text-critical-ink"
                 >
-                  <Trash2 className="size-4" aria-hidden="true" />
+                  <IoTrashOutline className="size-4" aria-hidden="true" />
                 </button>
               </span>
             </li>
@@ -508,7 +501,7 @@ function MaterialList({
         />
         <div className="flex gap-2">
           <div className="relative min-w-0 flex-1 sm:w-line-sm sm:flex-none">
-            <IndianRupee
+            <IoCashOutline
               className="pointer-events-none absolute left-3 top-3 size-4 text-ink-muted"
               aria-hidden="true"
             />
@@ -522,7 +515,7 @@ function MaterialList({
             />
           </div>
           <Button variant="secondary" disabled={!valid} onClick={add}>
-            <Plus />
+            <IoAddOutline />
             Add
           </Button>
         </div>
@@ -530,7 +523,7 @@ function MaterialList({
 
       {rows.length === 0 && (
         <p className="mt-2 flex items-start gap-2 text-caption text-ink-muted">
-          <TriangleAlert className="mt-px size-4 shrink-0" aria-hidden="true" />
+          <IoWarningOutline className="mt-px size-4 shrink-0" aria-hidden="true" />
           If the job needs no materials, leave this empty and put your charge
           under labour.
         </p>

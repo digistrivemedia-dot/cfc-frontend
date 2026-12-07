@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ArrowLeft, Check } from "lucide-react";
+import { IoArrowBackOutline, IoCheckmarkOutline } from "react-icons/io5";
 import { cn } from "@cfc/ui";
 import { Logo } from "@/components/logo";
 
@@ -80,7 +80,7 @@ export function OnboardingShell({
               "hover:bg-structure-raised hover:text-on-structure",
             )}
           >
-            <ArrowLeft className="size-5" aria-hidden="true" />
+            <IoArrowBackOutline className="size-5" aria-hidden="true" />
           </Link>
         ) : (
           <span className="flex items-center gap-2">
@@ -183,7 +183,7 @@ function StepBar({ index }: { index: number }) {
                 )}
                 aria-hidden="true"
               >
-                {done ? <Check className="size-4" /> : i + 1}
+                {done ? <IoCheckmarkOutline className="size-4" /> : i + 1}
               </span>
               <span
                 className={cn(

@@ -2,15 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import {
-  Banknote,
-  Bell,
-  BriefcaseBusiness,
-  CheckCheck,
-  FileText,
-  Megaphone,
-  ShieldAlert,
-} from "lucide-react";
+import { IoBriefcaseOutline, IoCashOutline, IoCheckmarkDoneOutline, IoDocumentTextOutline, IoMegaphoneOutline, IoNotificationsOutline, IoShieldOutline } from "react-icons/io5";
 import {
   getProNotifications,
   markAllProNotificationsRead,
@@ -64,11 +56,11 @@ import { currentProId } from "@/lib/pro-session";
  */
 
 const KIND_ICON: Record<ProNotificationKind, React.ReactNode> = {
-  job: <BriefcaseBusiness className="size-5" aria-hidden="true" />,
-  payout: <Banknote className="size-5" aria-hidden="true" />,
-  quotation: <FileText className="size-5" aria-hidden="true" />,
-  announcement: <Megaphone className="size-5" aria-hidden="true" />,
-  warning: <ShieldAlert className="size-5" aria-hidden="true" />,
+  job: <IoBriefcaseOutline className="size-5" aria-hidden="true" />,
+  payout: <IoCashOutline className="size-5" aria-hidden="true" />,
+  quotation: <IoDocumentTextOutline className="size-5" aria-hidden="true" />,
+  announcement: <IoMegaphoneOutline className="size-5" aria-hidden="true" />,
+  warning: <IoShieldOutline className="size-5" aria-hidden="true" />,
 };
 
 export default function ProNotificationsPage() {
@@ -128,7 +120,7 @@ export default function ProNotificationsPage() {
         <h1 className="text-title font-semibold text-ink">Notifications</h1>
         {unread > 0 && (
           <Button variant="secondary" size="sm" onClick={() => void markAll()}>
-            <CheckCheck />
+            <IoCheckmarkDoneOutline />
             Mark all read
           </Button>
         )}
@@ -168,7 +160,7 @@ export default function ProNotificationsPage() {
       ) : rows.length === 0 ? (
         <div className="mt-4 rounded-card border border-border bg-surface">
           <EmptyState
-            icon={<Bell />}
+            icon={<IoNotificationsOutline />}
             title={
               filter === "all"
                 ? "Nothing yet"

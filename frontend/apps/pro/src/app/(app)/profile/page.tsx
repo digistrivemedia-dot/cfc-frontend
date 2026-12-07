@@ -2,23 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import {
-  Bell,
-  CalendarDays,
-  ChevronRight,
-  Copy,
-  LifeBuoy,
-  LogOut,
-  MapPin,
-  PencilLine,
-  ScrollText,
-  Settings,
-  ShieldAlert,
-  Star,
-  TriangleAlert,
-  Wrench,
-  BadgeCheck,
-} from "lucide-react";
+import { IoCalendarOutline, IoCheckmarkCircleOutline, IoChevronForwardOutline, IoConstructOutline, IoCopyOutline, IoDocumentTextOutline, IoHelpBuoyOutline, IoLocationOutline, IoLogOutOutline, IoNotificationsOutline, IoPencilOutline, IoSettingsOutline, IoShieldOutline, IoStarOutline, IoWarningOutline } from "react-icons/io5";
 import { getMyProProfile, getProDayStats } from "@cfc/mocks";
 import type { ProOwnProfile } from "@cfc/mocks";
 import type { ProDayStats } from "@cfc/types";
@@ -136,31 +120,31 @@ export default function ProProfilePage() {
             href: "/profile/edit",
             label: "Edit profile",
             body: "Bio, experience and contact details.",
-            icon: <PencilLine className="size-5" aria-hidden="true" />,
+            icon: <IoPencilOutline className="size-5" aria-hidden="true" />,
           },
           {
             href: "/profile/pincodes",
             label: "Where you work",
             body: "The pincodes you are offered jobs in.",
-            icon: <MapPin className="size-5" aria-hidden="true" />,
+            icon: <IoLocationOutline className="size-5" aria-hidden="true" />,
           },
           {
             href: "/profile/services",
             label: "Your services",
             body: "Which services you are taking work for right now.",
-            icon: <Wrench className="size-5" aria-hidden="true" />,
+            icon: <IoConstructOutline className="size-5" aria-hidden="true" />,
           },
           {
             href: "/profile/availability",
             label: "Availability",
             body: "Your working week, off days and holiday mode.",
-            icon: <CalendarDays className="size-5" aria-hidden="true" />,
+            icon: <IoCalendarOutline className="size-5" aria-hidden="true" />,
           },
           {
             href: "/reviews",
             label: "Ratings and reviews",
             body: "What customers said about your work.",
-            icon: <Star className="size-5" aria-hidden="true" />,
+            icon: <IoStarOutline className="size-5" aria-hidden="true" />,
           },
         ]}
       />
@@ -174,19 +158,19 @@ export default function ProProfilePage() {
             href: "/notifications",
             label: "Notifications",
             body: "Job alerts, payouts and announcements.",
-            icon: <Bell className="size-5" aria-hidden="true" />,
+            icon: <IoNotificationsOutline className="size-5" aria-hidden="true" />,
           },
           {
             href: "/warnings",
             label: "Warnings and penalties",
             body: "Any active warnings on your account.",
-            icon: <ShieldAlert className="size-5" aria-hidden="true" />,
+            icon: <IoShieldOutline className="size-5" aria-hidden="true" />,
           },
           {
             href: "/support",
             label: "Help and support",
             body: "Talk to the CFC team.",
-            icon: <LifeBuoy className="size-5" aria-hidden="true" />,
+            icon: <IoHelpBuoyOutline className="size-5" aria-hidden="true" />,
           },
         ]}
       />
@@ -198,13 +182,13 @@ export default function ProProfilePage() {
             href: "/conduct",
             label: "Partner Code of Conduct",
             body: "The rules you agreed to, and the penalties behind them.",
-            icon: <ScrollText className="size-5" aria-hidden="true" />,
+            icon: <IoDocumentTextOutline className="size-5" aria-hidden="true" />,
           },
           {
             href: "/settings",
             label: "Settings",
             body: "Notifications, language and your account.",
-            icon: <Settings className="size-5" aria-hidden="true" />,
+            icon: <IoSettingsOutline className="size-5" aria-hidden="true" />,
           },
         ]}
       />
@@ -220,7 +204,7 @@ export default function ProProfilePage() {
           window.location.href = "/login";
         }}
       >
-        <LogOut />
+        <IoLogOutOutline />
         Sign out
       </Button>
     </div>
@@ -258,7 +242,7 @@ function IdentityCard({ pro }: { pro: ProOwnProfile }) {
           {/* Verified is a real state from the KYC flow, not decoration. */}
           {pro.approvalStatus === "approved" && !pro.blocked && (
             <p className="mt-1 inline-flex items-center gap-1 rounded-pill bg-live-subtle px-2 py-px text-caption font-medium text-live-ink">
-              <BadgeCheck className="size-4 shrink-0" aria-hidden="true" />
+              <IoCheckmarkCircleOutline className="size-4 shrink-0" aria-hidden="true" />
               Verified professional
             </p>
           )}
@@ -284,7 +268,7 @@ function IdentityCard({ pro }: { pro: ProOwnProfile }) {
           size="sm"
           onClick={() => void copyId()}
         >
-          <Copy />
+          <IoCopyOutline />
           Copy
         </Button>
       </div>
@@ -304,7 +288,7 @@ function BlockedNotice() {
   return (
     <section className="mt-4 rounded-card border border-critical-line bg-critical-subtle p-4">
       <p className="flex items-start gap-2 text-small font-semibold text-critical-ink">
-        <TriangleAlert className="mt-px size-4 shrink-0" aria-hidden="true" />
+        <IoWarningOutline className="mt-px size-4 shrink-0" aria-hidden="true" />
         Your account is blocked
       </p>
       <p className="mt-1 text-caption text-critical-ink">
@@ -462,7 +446,7 @@ function SectionLinks({
                   {link.body}
                 </span>
               </span>
-              <ChevronRight
+              <IoChevronForwardOutline
                 className="size-4 shrink-0 text-ink-faint"
                 aria-hidden="true"
               />

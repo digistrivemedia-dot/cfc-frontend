@@ -2,13 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import {
-  ArrowLeft,
-  Phone,
-  ScrollText,
-  ShieldCheck,
-  TriangleAlert,
-} from "lucide-react";
+import { IoArrowBackOutline, IoCallOutline, IoDocumentTextOutline, IoShieldCheckmarkOutline, IoWarningOutline } from "react-icons/io5";
 import { getMyProProfile } from "@cfc/mocks";
 import type { ProOwnProfile, ProOwnWarning } from "@cfc/mocks";
 import {
@@ -120,7 +114,7 @@ export default function ProWarningsPage() {
         href="/profile"
         className="inline-flex items-center gap-1 text-small font-medium text-ink-muted hover:text-ink"
       >
-        <ArrowLeft className="size-4" aria-hidden="true" />
+        <IoArrowBackOutline className="size-4" aria-hidden="true" />
         Profile
       </Link>
 
@@ -132,7 +126,7 @@ export default function ProWarningsPage() {
       {pro?.blocked === true && (
         <section className="mt-4 rounded-card border border-critical-line bg-critical-subtle p-4">
           <p className="flex items-start gap-2 text-small font-semibold text-critical-ink">
-            <TriangleAlert className="mt-px size-4 shrink-0" aria-hidden="true" />
+            <IoWarningOutline className="mt-px size-4 shrink-0" aria-hidden="true" />
             Your account is blocked
           </p>
           <p className="mt-1 text-caption text-critical-ink">
@@ -141,7 +135,7 @@ export default function ProWarningsPage() {
           </p>
           <Button variant="secondary" size="sm" className="mt-3" asChild>
             <Link href="/support">
-              <Phone />
+              <IoCallOutline />
               Call the office
             </Link>
           </Button>
@@ -160,7 +154,7 @@ export default function ProWarningsPage() {
       ) : sorted.length === 0 ? (
         <div className="mt-4 rounded-card border border-live-line bg-live-subtle">
           <EmptyState
-            icon={<ShieldCheck />}
+            icon={<IoShieldCheckmarkOutline />}
             title="No warnings on your account"
             description="Nothing has been recorded against you. Keep turning up on time, taking your photos, and closing jobs with the customer's code."
           />
@@ -205,7 +199,7 @@ export default function ProWarningsPage() {
           </Button>
           <Button variant="secondary" className="min-w-0 flex-1" asChild>
             <Link href="/conduct">
-              <ScrollText />
+              <IoDocumentTextOutline />
               Read the Code of Conduct
             </Link>
           </Button>
@@ -265,7 +259,7 @@ function WarningCard({ warning }: { warning: ProOwnWarning }) {
     <article className="rounded-card border border-clock-line bg-surface p-4">
       <div className="flex items-start gap-3">
         <span className="flex size-tile shrink-0 items-center justify-center rounded-control bg-clock-subtle text-clock-ink">
-          <TriangleAlert className="size-5" aria-hidden="true" />
+          <IoWarningOutline className="size-5" aria-hidden="true" />
         </span>
         <div className="min-w-0 flex-1">
           <p className="text-small font-medium text-ink">{warning.reason}</p>

@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { CalendarClock, MapPin, Users, X } from "lucide-react";
+import { IoCalendarOutline, IoCloseOutline, IoLocationOutline, IoPeopleOutline } from "react-icons/io5";
 import {
   OFFER_WINDOW_SECONDS,
   PROS_NOTIFIED_PER_JOB,
@@ -183,7 +183,7 @@ export function JobOfferDialog({
               {/* Why the clock matters. Without this a pro reads the timer as
                   arbitrary pressure rather than a race they can win. */}
               <p className="mt-3 flex items-center gap-2 text-caption text-on-structure-muted">
-                <Users className="size-4 shrink-0" aria-hidden="true" />
+                <IoPeopleOutline className="size-4 shrink-0" aria-hidden="true" />
                 Sent to the {PROS_NOTIFIED_PER_JOB} nearest professionals —
                 first to accept gets it
               </p>
@@ -213,13 +213,13 @@ export function JobOfferDialog({
 
               <dl className="mt-4 space-y-3">
                 <Fact
-                  icon={<MapPin className="size-5" aria-hidden="true" />}
+                  icon={<IoLocationOutline className="size-5" aria-hidden="true" />}
                   label="Distance"
                   value={`${offer.distanceKm} km away`}
                   hint={offer.area}
                 />
                 <Fact
-                  icon={<CalendarClock className="size-5" aria-hidden="true" />}
+                  icon={<IoCalendarOutline className="size-5" aria-hidden="true" />}
                   label="When"
                   value={formatWhen(offer.scheduledAt)}
                 />
@@ -256,7 +256,7 @@ export function JobOfferDialog({
                 disabled={busy}
                 onClick={() => void decline()}
               >
-                <X />
+                <IoCloseOutline />
                 Decline
               </Button>
             </div>

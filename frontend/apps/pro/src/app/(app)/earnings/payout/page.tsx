@@ -2,14 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import {
-  ArrowLeft,
-  Banknote,
-  CheckCircle2,
-  Clock,
-  Landmark,
-  Smartphone,
-} from "lucide-react";
+import { IoArrowBackOutline, IoBusinessOutline, IoCashOutline, IoCheckmarkCircleOutline, IoPhonePortraitOutline, IoTimeOutline } from "react-icons/io5";
 import {
   getPayoutBalance,
   getPayoutDestinations,
@@ -237,7 +230,7 @@ export default function ProPayoutPage() {
           href="/earnings"
           className="inline-flex items-center gap-1 text-small font-medium text-ink-muted hover:text-ink"
         >
-          <ArrowLeft className="size-4" aria-hidden="true" />
+          <IoArrowBackOutline className="size-4" aria-hidden="true" />
           Earnings
         </Link>
 
@@ -268,7 +261,7 @@ export default function ProPayoutPage() {
             </div>
             <div className="px-4 py-3">
               <dt className="flex items-center gap-2 text-small text-ink-muted">
-                <Clock className="size-4 shrink-0" aria-hidden="true" />
+                <IoTimeOutline className="size-4 shrink-0" aria-hidden="true" />
                 Awaiting settlement
               </dt>
               <dd className="mt-px tabular text-body font-medium text-ink">
@@ -286,7 +279,7 @@ export default function ProPayoutPage() {
 
           {destinations.length === 0 ? (
             <EmptyState
-              icon={<Landmark />}
+              icon={<IoBusinessOutline />}
               title="No payout account on file"
               description="Add your bank account or UPI ID before requesting a payout."
             />
@@ -308,9 +301,9 @@ export default function ProPayoutPage() {
                       <RadioGroupItem value={d.kind} />
                       <span className="shrink-0 text-ink-muted">
                         {d.kind === "bank" ? (
-                          <Landmark className="size-5" aria-hidden="true" />
+                          <IoBusinessOutline className="size-5" aria-hidden="true" />
                         ) : (
-                          <Smartphone className="size-5" aria-hidden="true" />
+                          <IoPhonePortraitOutline className="size-5" aria-hidden="true" />
                         )}
                       </span>
                       <span className="min-w-0 flex-1">
@@ -394,7 +387,7 @@ function PayoutRequested({
     <div className="mx-auto max-w-detail px-4 py-6 md:px-6">
       <div className="text-center">
         <span className="mx-auto flex size-emblem items-center justify-center rounded-full bg-live-subtle text-live-ink">
-          <CheckCircle2 className="size-8" aria-hidden="true" />
+          <IoCheckmarkCircleOutline className="size-8" aria-hidden="true" />
         </span>
         <h1 className="mt-4 text-title font-semibold text-ink">
           Payout requested
@@ -421,7 +414,7 @@ function PayoutRequested({
       </section>
 
       <p className="mt-4 flex items-start gap-2 rounded-card border border-border bg-canvas p-3 text-caption text-ink-muted">
-        <Banknote className="mt-px size-4 shrink-0" aria-hidden="true" />
+        <IoCashOutline className="mt-px size-4 shrink-0" aria-hidden="true" />
         If it has not arrived by then, contact CFC support with the date and
         amount and they can trace it.
       </p>

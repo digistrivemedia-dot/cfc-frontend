@@ -2,15 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import {
-  Check,
-  Clock,
-  Phone,
-  RefreshCw,
-  ShieldCheck,
-  TriangleAlert,
-  XCircle,
-} from "lucide-react";
+import { IoCallOutline, IoCheckmarkOutline, IoCloseCircleOutline, IoRefreshOutline, IoShieldCheckmarkOutline, IoTimeOutline, IoWarningOutline } from "react-icons/io5";
 import { SUPPORT_HOURS, SUPPORT_PHONE, getApprovalState } from "@cfc/mocks";
 import type { ApprovalState } from "@cfc/mocks";
 import { Badge, Button, Skeleton, cn } from "@cfc/ui";
@@ -123,11 +115,11 @@ export default function ProApprovalPage() {
             )}
           >
             {approved ? (
-              <ShieldCheck className="size-8" aria-hidden="true" />
+              <IoShieldCheckmarkOutline className="size-8" aria-hidden="true" />
             ) : rejected ? (
-              <XCircle className="size-8" aria-hidden="true" />
+              <IoCloseCircleOutline className="size-8" aria-hidden="true" />
             ) : (
-              <Clock className="size-8" aria-hidden="true" />
+              <IoTimeOutline className="size-8" aria-hidden="true" />
             )}
           </span>
 
@@ -185,7 +177,7 @@ export default function ProApprovalPage() {
           ) : failed ? (
             <div className="p-4">
               <p className="flex items-start gap-2 text-small text-clock-ink">
-                <TriangleAlert
+                <IoWarningOutline
                   className="mt-px size-4 shrink-0"
                   aria-hidden="true"
                 />
@@ -198,7 +190,7 @@ export default function ProApprovalPage() {
                 className="mt-3"
                 onClick={load}
               >
-                <RefreshCw />
+                <IoRefreshOutline />
                 Try again
               </Button>
             </div>
@@ -216,7 +208,7 @@ export default function ProApprovalPage() {
                     </span>
                     {doc.status === "approved" ? (
                       <Badge tone="live">
-                        <Check className="size-3" aria-hidden="true" />
+                        <IoCheckmarkOutline className="size-3" aria-hidden="true" />
                         Approved
                       </Badge>
                     ) : doc.status === "rejected" ? (
@@ -230,7 +222,7 @@ export default function ProApprovalPage() {
                       is the most demoralising thing this screen can show. */}
                   {doc.rejectionReason !== null && (
                     <p className="mt-1 flex items-start gap-2 text-caption text-critical-ink">
-                      <TriangleAlert
+                      <IoWarningOutline
                         className="mt-px size-4 shrink-0"
                         aria-hidden="true"
                       />
@@ -246,7 +238,7 @@ export default function ProApprovalPage() {
             <div className="border-t border-structure-line p-4">
               <Button variant="secondary" className="w-full" asChild>
                 <Link href="/documents">
-                  <RefreshCw />
+                  <IoRefreshOutline />
                   Re-upload the documents
                 </Link>
               </Button>
@@ -291,7 +283,7 @@ export default function ProApprovalPage() {
           </p>
           <Button variant="secondary" className="mt-3 w-full" asChild>
             <a href={`tel:${SUPPORT_PHONE}`}>
-              <Phone />
+              <IoCallOutline />
               Call the CFC office
             </a>
           </Button>
@@ -299,7 +291,7 @@ export default function ProApprovalPage() {
 
         <div className="text-center">
           <Button variant="ghost" size="sm" onClick={load} disabled={loading}>
-            <RefreshCw />
+            <IoRefreshOutline />
             {loading ? "Checking…" : "Check for an update"}
           </Button>
         </div>

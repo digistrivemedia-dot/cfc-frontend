@@ -2,14 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import {
-  ArrowRight,
-  Banknote,
-  CalendarDays,
-  FileCheck2,
-  IdCard,
-  Smartphone,
-} from "lucide-react";
+import { IoArrowForwardOutline, IoCalendarOutline, IoCardOutline, IoCashOutline, IoDocumentTextOutline, IoPhonePortraitOutline } from "react-icons/io5";
 import { SETTLEMENT_DAYS } from "@cfc/types";
 import { Button } from "@cfc/ui";
 import { Logo } from "@/components/logo";
@@ -37,17 +30,17 @@ import { Logo } from "@/components/logo";
 
 const BENEFITS = [
   {
-    icon: Banknote,
+    icon: IoCashOutline,
     title: `Settled within ${SETTLEMENT_DAYS} days`,
     body: "CFC releases a completed job's earnings into your wallet, then you request a payout to your bank account or UPI any day.",
   },
   {
-    icon: CalendarDays,
+    icon: IoCalendarOutline,
     title: "You choose when you work",
     body: "Set your own hours and days off, and go offline whenever you need to. Nobody is assigned work they have not accepted.",
   },
   {
-    icon: Smartphone,
+    icon: IoPhonePortraitOutline,
     title: "Jobs come to you",
     body: "Customers book, and the nearest professionals are alerted. No chasing work and no quoting on the phone.",
   },
@@ -105,7 +98,7 @@ export default function ProOnboardingPage() {
           {/* What will be asked of them, before it is asked. */}
           <section className="mt-6 rounded-card border border-structure-line bg-structure-raised p-4">
             <h2 className="flex items-center gap-2 text-small font-semibold text-on-structure">
-              <IdCard className="size-5 shrink-0 text-brand" aria-hidden="true" />
+              <IoCardOutline className="size-5 shrink-0 text-brand" aria-hidden="true" />
               What you will need
             </h2>
             <p className="mt-1 text-caption text-on-structure-muted">
@@ -117,7 +110,7 @@ export default function ProOnboardingPage() {
                   key={item}
                   className="flex items-start gap-2 text-caption text-on-structure"
                 >
-                  <FileCheck2
+                  <IoDocumentTextOutline
                     className="mt-px size-4 shrink-0 text-brand"
                     aria-hidden="true"
                   />
@@ -135,7 +128,7 @@ export default function ProOnboardingPage() {
             <Button size="pro" className="min-w-0 flex-1" asChild>
               <Link href="/register">
                 Get started
-                <ArrowRight />
+                <IoArrowForwardOutline />
               </Link>
             </Button>
             <Button

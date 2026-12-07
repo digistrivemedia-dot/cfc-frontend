@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ArrowLeft, ReceiptText } from "lucide-react";
+import { IoArrowBackOutline, IoReceiptOutline } from "react-icons/io5";
 import { getProEarnings } from "@cfc/mocks";
 import type { ProEarning } from "@cfc/types";
 import {
@@ -115,7 +115,7 @@ export default function ProTransactionsPage() {
         href="/earnings"
         className="inline-flex items-center gap-1 text-small font-medium text-ink-muted hover:text-ink"
       >
-        <ArrowLeft className="size-4" aria-hidden="true" />
+        <IoArrowBackOutline className="size-4" aria-hidden="true" />
         Earnings
       </Link>
 
@@ -138,7 +138,7 @@ export default function ProTransactionsPage() {
         onRetry={load}
         empty={
           <EmptyState
-            icon={<ReceiptText />}
+            icon={<IoReceiptOutline />}
             title="No transactions yet"
             description="Once you complete a job, its settlement appears here."
           />

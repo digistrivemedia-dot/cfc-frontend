@@ -16,6 +16,10 @@ import type { MaterialRequestDetail, MerchantProfile } from "@cfc/types";
  */
 
 function rupees(paise: number): string {
+  // The shared formatter renders the ₹ symbol, which jsPDF's built-in fonts
+  // have no glyph for (see the ponytail note above); this PDF-only path
+  // needs "Rs." instead.
+  // eslint-disable-next-line no-restricted-syntax
   return `Rs. ${(paise / 100).toLocaleString("en-IN", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,

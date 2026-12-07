@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Globe, LogOut } from "lucide-react";
+import { IoGlobeOutline, IoLogOutOutline } from "react-icons/io5";
 import {
   Badge,
   Button,
@@ -149,7 +149,7 @@ export default function ProSettingsPage() {
           onClick={() => setLangOpen(true)}
           className="flex min-h-touch w-full items-center gap-3 p-4 text-left transition-colors duration-fast hover:bg-canvas"
         >
-          <Globe className="size-5 shrink-0 text-ink-muted" aria-hidden="true" />
+          <IoGlobeOutline className="size-5 shrink-0 text-ink-muted" aria-hidden="true" />
           <span className="min-w-0 flex-1">
             <span className="block text-small font-medium text-ink">
               App language
@@ -173,7 +173,7 @@ export default function ProSettingsPage() {
           window.location.href = "/login";
         }}
       >
-        <LogOut />
+        <IoLogOutOutline />
         Sign out
       </Button>
 

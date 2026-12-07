@@ -3,18 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import {
-  ArrowLeft,
-  CheckCircle2,
-  FileText,
-  IndianRupee,
-  Loader2,
-  Pencil,
-  Plus,
-  Satellite,
-  Trash2,
-  TriangleAlert,
-} from "lucide-react";
+import { IoAddOutline, IoArrowBackOutline, IoCashOutline, IoCheckmarkCircleOutline, IoDocumentTextOutline, IoLocateOutline, IoPencilOutline, IoReloadOutline, IoTrashOutline, IoWarningOutline } from "react-icons/io5";
 import { addExtraCharge, getProJob, withdrawQuotation } from "@cfc/mocks";
 import { ApiError, type ExtraCharge, type ProJob } from "@cfc/types";
 import {
@@ -129,7 +118,7 @@ export default function ProWorkPage() {
         <div className="mt-4 text-center">
           <Button variant="ghost" asChild>
             <Link href="/jobs">
-              <ArrowLeft />
+              <IoArrowBackOutline />
               All jobs
             </Link>
           </Button>
@@ -175,7 +164,7 @@ function WorkView({
           href={`/jobs/${job.id}`}
           className="inline-flex items-center gap-1 text-small font-medium text-ink-muted hover:text-ink"
         >
-          <ArrowLeft className="size-4" aria-hidden="true" />
+          <IoArrowBackOutline className="size-4" aria-hidden="true" />
           Job details
         </Link>
 
@@ -243,7 +232,7 @@ function WorkView({
               <>
                 <div className="flex items-start gap-3">
                   <span className="flex size-tile shrink-0 items-center justify-center rounded-control bg-action-subtle text-action">
-                    <FileText className="size-5" aria-hidden="true" />
+                    <IoDocumentTextOutline className="size-5" aria-hidden="true" />
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="text-small font-medium text-ink">
@@ -316,7 +305,7 @@ function WorkQuotation({
     <div>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <p className="flex items-center gap-2 text-small font-semibold text-ink">
-          <FileText className="size-4 shrink-0 text-ink-muted" aria-hidden="true" />
+          <IoDocumentTextOutline className="size-4 shrink-0 text-ink-muted" aria-hidden="true" />
           Your quotation
         </p>
         <QuotationStatusBadge status={quote.status} />
@@ -382,7 +371,7 @@ function WorkQuotation({
         {quote.mayRevise && (
           <Button variant="secondary" className="min-w-0 flex-1" asChild>
             <Link href={`/jobs/${jobId}/quote`}>
-              <Pencil />
+              <IoPencilOutline />
               Edit
             </Link>
           </Button>
@@ -406,7 +395,7 @@ function WorkQuotation({
           loading={withdrawing}
           onClick={withdraw}
         >
-          <Trash2 />
+          <IoTrashOutline />
           Withdraw this quotation
         </Button>
       )}
@@ -471,7 +460,7 @@ function ExtraCharges({
                   aria-label={`Remove ${charge.label}`}
                   className="flex size-touch items-center justify-center rounded-control text-ink-faint transition-colors duration-fast hover:text-critical-ink"
                 >
-                  <Trash2 className="size-4" aria-hidden="true" />
+                  <IoTrashOutline className="size-4" aria-hidden="true" />
                 </button>
               </span>
             </li>
@@ -489,7 +478,7 @@ function ExtraCharges({
         />
         <div className="flex gap-2">
           <div className="relative min-w-0 flex-1 sm:w-line-sm sm:flex-none">
-            <IndianRupee
+            <IoCashOutline
               className="pointer-events-none absolute left-3 top-3 size-4 text-ink-muted"
               aria-hidden="true"
             />
@@ -509,7 +498,7 @@ function ExtraCharges({
             disabled={!valid || busy}
             onClick={() => void add()}
           >
-            <Plus />
+            <IoAddOutline />
             Add
           </Button>
         </div>
@@ -566,13 +555,13 @@ function CompleteAction({
       >
         <p className="flex items-center gap-2 text-small font-medium">
           {loading ? (
-            <Loader2 className="size-4 shrink-0 animate-spin text-ink-muted" aria-hidden="true" />
+            <IoReloadOutline className="size-4 shrink-0 animate-spin text-ink-muted" aria-hidden="true" />
           ) : error !== null ? (
-            <TriangleAlert className="size-4 shrink-0 text-clock-ink" aria-hidden="true" />
+            <IoWarningOutline className="size-4 shrink-0 text-clock-ink" aria-hidden="true" />
           ) : within ? (
-            <CheckCircle2 className="size-4 shrink-0 text-live-ink" aria-hidden="true" />
+            <IoCheckmarkCircleOutline className="size-4 shrink-0 text-live-ink" aria-hidden="true" />
           ) : (
-            <Satellite className="size-4 shrink-0 text-ink-muted" aria-hidden="true" />
+            <IoLocateOutline className="size-4 shrink-0 text-ink-muted" aria-hidden="true" />
           )}
           <span
             className={cn(
@@ -635,7 +624,7 @@ function CompleteAction({
       {/* The soft warning about photos. */}
       {beforeCount === 0 && (
         <p className="mt-3 flex items-start gap-2 rounded-control bg-clock-subtle p-2 text-caption text-clock-ink">
-          <TriangleAlert className="mt-px size-4 shrink-0" aria-hidden="true" />
+          <IoWarningOutline className="mt-px size-4 shrink-0" aria-hidden="true" />
           You have not added any before photos. They are your evidence if the
           customer reports a problem later.
         </p>

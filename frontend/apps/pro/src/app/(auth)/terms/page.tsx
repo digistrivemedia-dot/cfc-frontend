@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight } from "lucide-react";
+import { IoArrowForwardOutline } from "react-icons/io5";
 import {
   PENALTY_AMOUNTS_NOT_SET,
   acceptTerms,
@@ -161,7 +161,7 @@ export default function ProTermsPage() {
           onClick={() => void submit()}
         >
           {busy ? "Submitting…" : "Accept and submit for review"}
-          {!busy && <ArrowRight />}
+          {!busy && <IoArrowForwardOutline />}
         </Button>
 
         {!accepted && (

@@ -3,14 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import {
-  ArrowLeft,
-  CheckCircle2,
-  Info,
-  Loader2,
-  Satellite,
-  TriangleAlert,
-} from "lucide-react";
+import { IoArrowBackOutline, IoCheckmarkCircleOutline, IoInformationCircleOutline, IoLocateOutline, IoReloadOutline, IoWarningOutline } from "react-icons/io5";
 import { ApiError, SETTLEMENT_DAYS } from "@cfc/types";
 import { completeJob, getProJob, uploadJobMedia } from "@cfc/mocks";
 import type { ProEarning, ProJob } from "@cfc/types";
@@ -109,7 +102,7 @@ export default function ProCompletePage() {
         <p className="text-body text-ink-muted">This job is not available.</p>
         <Button variant="ghost" className="mt-3" asChild>
           <Link href="/jobs">
-            <ArrowLeft />
+            <IoArrowBackOutline />
             All jobs
           </Link>
         </Button>
@@ -250,13 +243,13 @@ function CompleteForm({
             )}
           >
             {distance.loading ? (
-              <Loader2 className="size-4 shrink-0 animate-spin" aria-hidden="true" />
+              <IoReloadOutline className="size-4 shrink-0 animate-spin" aria-hidden="true" />
             ) : distance.error !== null ? (
-              <TriangleAlert className="size-4 shrink-0" aria-hidden="true" />
+              <IoWarningOutline className="size-4 shrink-0" aria-hidden="true" />
             ) : within ? (
-              <CheckCircle2 className="size-4 shrink-0" aria-hidden="true" />
+              <IoCheckmarkCircleOutline className="size-4 shrink-0" aria-hidden="true" />
             ) : (
-              <Satellite className="size-4 shrink-0" aria-hidden="true" />
+              <IoLocateOutline className="size-4 shrink-0" aria-hidden="true" />
             )}
             {distance.loading
               ? "Checking your location…"
@@ -293,7 +286,7 @@ function CompleteForm({
           href={`/jobs/${job.id}/work`}
           className="inline-flex items-center gap-1 text-small font-medium text-ink-muted hover:text-ink"
         >
-          <ArrowLeft className="size-4" aria-hidden="true" />
+          <IoArrowBackOutline className="size-4" aria-hidden="true" />
           Back to the job
         </Link>
 
@@ -425,7 +418,7 @@ function CompletedView({
     <div className="mx-auto max-w-detail px-4 py-6 md:px-6">
       <div className="text-center">
         <span className="mx-auto flex size-emblem items-center justify-center rounded-full bg-live-subtle text-live-ink">
-          <CheckCircle2 className="size-8" aria-hidden="true" />
+          <IoCheckmarkCircleOutline className="size-8" aria-hidden="true" />
         </span>
         <h1 className="mt-4 text-title font-semibold text-ink">
           Job completed
@@ -449,7 +442,7 @@ function CompletedView({
 
       {/* The auto-online rule. */}
       <p className="mt-4 flex items-start gap-2 rounded-card border border-live-line bg-live-subtle p-3 text-caption text-live-ink">
-        <Info className="mt-px size-4 shrink-0" aria-hidden="true" />
+        <IoInformationCircleOutline className="mt-px size-4 shrink-0" aria-hidden="true" />
         You are back online and can receive new jobs.
       </p>
 

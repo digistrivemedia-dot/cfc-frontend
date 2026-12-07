@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ArrowLeft, Check, ShieldAlert } from "lucide-react";
+import { IoArrowBackOutline, IoCheckmarkOutline, IoShieldOutline } from "react-icons/io5";
 import {
   PENALTY_AMOUNTS_NOT_SET,
   getGoldenRules,
@@ -92,7 +92,7 @@ export default function ProConductPage() {
         href="/profile"
         className="inline-flex items-center gap-1 text-small font-medium text-ink-muted hover:text-ink"
       >
-        <ArrowLeft className="size-4" aria-hidden="true" />
+        <IoArrowBackOutline className="size-4" aria-hidden="true" />
         Profile
       </Link>
 
@@ -106,7 +106,7 @@ export default function ProConductPage() {
 
       {/* Already accepted. Stated, not re-asked. */}
       <p className="mt-4 flex items-center gap-2 rounded-card border border-live-line bg-live-subtle p-3 text-caption text-live-ink">
-        <Check className="size-4 shrink-0" aria-hidden="true" />
+        <IoCheckmarkOutline className="size-4 shrink-0" aria-hidden="true" />
         You accepted these when you joined CFC.
       </p>
 
@@ -142,7 +142,7 @@ export default function ProConductPage() {
         <div className="mt-3 flex flex-col gap-2 sm:flex-row">
           <Button variant="secondary" className="min-w-0 flex-1" asChild>
             <Link href="/warnings">
-              <ShieldAlert />
+              <IoShieldOutline />
               See your warnings
             </Link>
           </Button>

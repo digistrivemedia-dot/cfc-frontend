@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ArrowLeft, Lock, Plus, TriangleAlert, Wrench } from "lucide-react";
+import { IoAddOutline, IoArrowBackOutline, IoConstructOutline, IoLockClosedOutline, IoWarningOutline } from "react-icons/io5";
 import {
   getAvailableProServices,
   getProServices,
@@ -120,7 +120,7 @@ export default function ProServicesPage() {
         href="/profile"
         className="inline-flex items-center gap-1 text-small font-medium text-ink-muted hover:text-ink"
       >
-        <ArrowLeft className="size-4" aria-hidden="true" />
+        <IoArrowBackOutline className="size-4" aria-hidden="true" />
         Profile
       </Link>
 
@@ -133,7 +133,7 @@ export default function ProServicesPage() {
       {/* Everything off means no work at all. Said, not discovered. */}
       {noneOn && (
         <p className="mt-4 flex items-start gap-2 rounded-card border border-critical-line bg-critical-subtle p-3 text-caption text-critical-ink">
-          <TriangleAlert className="mt-px size-4 shrink-0" aria-hidden="true" />
+          <IoWarningOutline className="mt-px size-4 shrink-0" aria-hidden="true" />
           All of your services are switched off, so you will not receive any
           jobs — even while you are online.
         </p>
@@ -155,7 +155,7 @@ export default function ProServicesPage() {
       ) : rows.length === 0 ? (
         <div className="mt-4 rounded-card border border-border bg-surface">
           <EmptyState
-            icon={<Wrench />}
+            icon={<IoConstructOutline />}
             title="No services approved yet"
             description="The CFC office assigns the services you are approved for. Contact support if you expected to see something here."
           />
@@ -190,7 +190,7 @@ export default function ProServicesPage() {
           just read three prices will be wondering. */}
       <section className="mt-6 rounded-card border border-border bg-canvas p-4">
         <h2 className="flex items-center gap-2 text-small font-medium text-ink">
-          <Lock className="size-4 shrink-0 text-ink-muted" aria-hidden="true" />
+          <IoLockClosedOutline className="size-4 shrink-0 text-ink-muted" aria-hidden="true" />
           Who sets these rates
         </h2>
         <p className="mt-1 text-caption text-ink-muted">
@@ -359,7 +359,7 @@ function AddServices({
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
             <Button variant="secondary" size="sm">
-              <Plus className="size-4" aria-hidden="true" />
+              <IoAddOutline className="size-4" aria-hidden="true" />
               Add services
             </Button>
           </DialogTrigger>

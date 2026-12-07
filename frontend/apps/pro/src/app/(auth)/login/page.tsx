@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowRight, Info } from "lucide-react";
+import { IoArrowForwardOutline, IoInformationCircleOutline } from "react-icons/io5";
 import { sendProOtp } from "@cfc/mocks";
 import { Button, FormField, InlineAlert, Input, toast } from "@cfc/ui";
 import {
@@ -121,7 +121,7 @@ function ProLoginInner() {
             disabled={!valid || busy}
           >
             {busy ? "Sending code…" : "Send code"}
-            {!busy && <ArrowRight />}
+            {!busy && <IoArrowForwardOutline />}
           </Button>
         </form>
       </OnboardingCard>
@@ -140,7 +140,7 @@ function ProLoginInner() {
           land on the approval screen rather than the dashboard, and without
           this they would think the sign-in failed. */}
       <p className="mt-6 flex items-start gap-2 text-caption text-on-structure-faint">
-        <Info className="mt-px size-4 shrink-0" aria-hidden="true" />
+        <IoInformationCircleOutline className="mt-px size-4 shrink-0" aria-hidden="true" />
         If your account is still being verified, signing in will show you where
         the review has got to.
       </p>

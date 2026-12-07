@@ -242,9 +242,6 @@ importers:
       '@cfc/ui':
         specifier: workspace:*
         version: link:../../packages/ui
-      lucide-react:
-        specifier: ^0.469.0
-        version: 0.469.0(react@19.0.0)
       next:
         specifier: 15.1.12
         version: 15.1.12(react-dom@19.0.0(react@19.0.0))(react@19.0.0)
@@ -254,6 +251,9 @@ importers:
       react-dom:
         specifier: 19.0.0
         version: 19.0.0(react@19.0.0)
+      react-icons:
+        specifier: ^5.4.0
+        version: 5.7.0(react@19.0.0)
     devDependencies:
       '@cfc/config':
         specifier: workspace:*

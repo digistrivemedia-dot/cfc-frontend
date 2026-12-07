@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ArrowLeft, CheckCircle2, Clock, TriangleAlert } from "lucide-react";
+import { IoArrowBackOutline, IoCheckmarkCircleOutline, IoTimeOutline, IoWarningOutline } from "react-icons/io5";
 import { getPendingSettlements, type PendingSettlement } from "@cfc/mocks";
 import { SETTLEMENT_DAYS } from "@cfc/types";
 import {
@@ -89,7 +89,7 @@ export default function ProPendingPage() {
         href="/earnings"
         className="inline-flex items-center gap-1 text-small font-medium text-ink-muted hover:text-ink"
       >
-        <ArrowLeft className="size-4" aria-hidden="true" />
+        <IoArrowBackOutline className="size-4" aria-hidden="true" />
         Earnings
       </Link>
 
@@ -118,7 +118,7 @@ export default function ProPendingPage() {
       ) : sorted.length === 0 ? (
         <div className="mt-4 rounded-card border border-border bg-surface">
           <EmptyState
-            icon={<CheckCircle2 />}
+            icon={<IoCheckmarkCircleOutline />}
             title="Nothing pending"
             description="Every job you have completed has been settled. Anything you finish today appears here until CFC releases it."
           />
@@ -144,7 +144,7 @@ export default function ProPendingPage() {
           {overdue.length > 0 && (
             <section className="mt-4 rounded-card border border-critical-line bg-critical-subtle p-4">
               <p className="flex items-start gap-2 text-small font-semibold text-critical-ink">
-                <TriangleAlert
+                <IoWarningOutline
                   className="mt-px size-4 shrink-0"
                   aria-hidden="true"
                 />
@@ -213,7 +213,7 @@ function PendingRow({ row }: { row: PendingSettlement }) {
           <Badge tone="critical">Overdue — was due {formatDate(row.dueAt)}</Badge>
         ) : (
           <Badge tone="clock">
-            <Clock className="size-3" aria-hidden="true" />
+            <IoTimeOutline className="size-3" aria-hidden="true" />
             Due by {formatDate(row.dueAt)}
           </Badge>
         )}

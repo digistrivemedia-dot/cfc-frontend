@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Info, Lock } from "lucide-react";
+import { IoArrowBackOutline, IoInformationCircleOutline, IoLockClosedOutline } from "react-icons/io5";
 import { getMyProProfile, getServiceAreas, updateProProfile } from "@cfc/mocks";
 import type { ProOwnProfile } from "@cfc/mocks";
 import {
@@ -128,7 +128,7 @@ export default function ProEditProfilePage() {
         href="/profile"
         className="inline-flex items-center gap-1 text-small font-medium text-ink-muted hover:text-ink"
       >
-        <ArrowLeft className="size-4" aria-hidden="true" />
+        <IoArrowBackOutline className="size-4" aria-hidden="true" />
         Profile
       </Link>
 
@@ -265,7 +265,7 @@ export default function ProEditProfilePage() {
           </FormField>
 
           <p className="mt-3 flex items-start gap-2 rounded-control bg-canvas p-3 text-caption text-ink-muted">
-            <Info className="mt-px size-4 shrink-0" aria-hidden="true" />
+            <IoInformationCircleOutline className="mt-px size-4 shrink-0" aria-hidden="true" />
             Bank account details are changed by the CFC office, so a payout
             cannot be redirected without a verified request.
           </p>
@@ -274,7 +274,7 @@ export default function ProEditProfilePage() {
         {/* What the pro does not own. Stated, not hidden. */}
         <section className="rounded-card border border-border bg-canvas p-4">
           <h2 className="flex items-center gap-2 text-small font-medium text-ink">
-            <Lock className="size-4 shrink-0 text-ink-muted" aria-hidden="true" />
+            <IoLockClosedOutline className="size-4 shrink-0 text-ink-muted" aria-hidden="true" />
             Set by the CFC office
           </h2>
           <dl className="mt-3 space-y-3">

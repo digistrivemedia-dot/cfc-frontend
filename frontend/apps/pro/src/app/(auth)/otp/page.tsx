@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowRight, Info } from "lucide-react";
+import { IoArrowForwardOutline, IoInformationCircleOutline } from "react-icons/io5";
 import {
   OTP_RESEND_SECONDS,
   PRO_OTP_LENGTH,
@@ -242,7 +242,7 @@ function OtpInner() {
           onClick={() => void verify(code)}
         >
           {busy ? "Verifying…" : "Verify"}
-          {!busy && <ArrowRight />}
+          {!busy && <IoArrowForwardOutline />}
         </Button>
 
         <div className="mt-4 text-center">
@@ -259,7 +259,7 @@ function OtpInner() {
       </OnboardingCard>
 
       <p className="mt-4 flex items-start gap-2 text-caption text-on-structure-faint">
-        <Info className="mt-px size-4 shrink-0" aria-hidden="true" />
+        <IoInformationCircleOutline className="mt-px size-4 shrink-0" aria-hidden="true" />
         Not arriving? Check the number is right, and that you have signal. The
         SMS can take up to a minute.
       </p>

@@ -3,24 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import {
-  ArrowLeft,
-  CalendarClock,
-  Check,
-  CheckCircle2,
-  Clock,
-  FileText,
-  KeyRound,
-  ListChecks,
-  Loader2,
-  MapPin,
-  MessageCircle,
-  Navigation,
-  Phone,
-  RefreshCw,
-  Satellite,
-  TriangleAlert,
-} from "lucide-react";
+import { IoArrowBackOutline, IoCalendarOutline, IoCallOutline, IoChatbubbleOutline, IoCheckmarkCircleOutline, IoCheckmarkOutline, IoDocumentTextOutline, IoKeyOutline, IoListOutline, IoLocateOutline, IoLocationOutline, IoNavigateOutline, IoRefreshOutline, IoReloadOutline, IoTimeOutline, IoWarningOutline } from "react-icons/io5";
 import { getProJob } from "@cfc/mocks";
 import {
   PRO_JOB_STATUS_LABEL,
@@ -144,7 +127,7 @@ export default function ProJobPage() {
         <div className="mt-4 text-center">
           <Button variant="ghost" asChild>
             <Link href="/jobs">
-              <ArrowLeft />
+              <IoArrowBackOutline />
               All jobs
             </Link>
           </Button>
@@ -252,7 +235,7 @@ function JobView({
           href="/jobs"
           className="inline-flex items-center gap-1 text-small font-medium text-ink-muted hover:text-ink"
         >
-          <ArrowLeft className="size-4" aria-hidden="true" />
+          <IoArrowBackOutline className="size-4" aria-hidden="true" />
           All jobs
         </Link>
 
@@ -318,7 +301,7 @@ function JobView({
 
             {job.address !== null ? (
               <p className="mt-2 flex items-start gap-2 text-small text-ink-muted">
-                <MapPin className="mt-px size-4 shrink-0" aria-hidden="true" />
+                <IoLocationOutline className="mt-px size-4 shrink-0" aria-hidden="true" />
                 <span>
                   {job.address}
                   {job.landmark !== null && (
@@ -335,7 +318,7 @@ function JobView({
             )}
 
             <p className="mt-2 flex items-center gap-2 text-small text-ink-muted">
-              <CalendarClock className="size-4 shrink-0" aria-hidden="true" />
+              <IoCalendarOutline className="size-4 shrink-0" aria-hidden="true" />
               {formatSchedule(job.scheduledAt)}
             </p>
 
@@ -352,12 +335,12 @@ function JobView({
                 <ContactButton
                   href={mapsHref(job.address)}
                   external
-                  icon={<Navigation className="size-5" aria-hidden="true" />}
+                  icon={<IoNavigateOutline className="size-5" aria-hidden="true" />}
                   label="Navigate"
                 />
                 <ContactButton
                   href={`tel:${job.customerPhone}`}
-                  icon={<Phone className="size-5" aria-hidden="true" />}
+                  icon={<IoCallOutline className="size-5" aria-hidden="true" />}
                   label="Call"
                 />
                 {/* Message, not WhatsApp - the client asked for WhatsApp to
@@ -367,7 +350,7 @@ function JobView({
                     this href changes. */}
                 <ContactButton
                   href={smsHref(job.customerPhone)}
-                  icon={<MessageCircle className="size-5" aria-hidden="true" />}
+                  icon={<IoChatbubbleOutline className="size-5" aria-hidden="true" />}
                   label="Message"
                 />
               </div>
@@ -381,13 +364,13 @@ function JobView({
         {job.checklist.length > 0 && (
           <section className="mt-4 overflow-hidden rounded-card border border-border bg-surface">
             <h2 className="flex items-center gap-2 border-b border-border px-4 py-3 text-small font-semibold text-ink">
-              <ListChecks className="size-4 shrink-0 text-ink-muted" aria-hidden="true" />
+              <IoListOutline className="size-4 shrink-0 text-ink-muted" aria-hidden="true" />
               What this service includes
             </h2>
             <ul className="divide-y divide-border-soft">
               {job.checklist.map((item) => (
                 <li key={item} className="flex items-start gap-3 px-4 py-3">
-                  <Check
+                  <IoCheckmarkOutline
                     className={cn(
                       "mt-px size-4 shrink-0",
                       job.status === "completed" ? "text-live-ink" : "text-ink-faint",
@@ -532,22 +515,22 @@ function ArrivalAction({
       >
         <div className="flex items-center gap-2">
           {loading ? (
-            <Loader2
+            <IoReloadOutline
               className="size-4 shrink-0 animate-spin text-ink-muted"
               aria-hidden="true"
             />
           ) : error !== null ? (
-            <TriangleAlert
+            <IoWarningOutline
               className="size-4 shrink-0 text-clock-ink"
               aria-hidden="true"
             />
           ) : within ? (
-            <CheckCircle2
+            <IoCheckmarkCircleOutline
               className="size-4 shrink-0 text-live-ink"
               aria-hidden="true"
             />
           ) : (
-            <Satellite
+            <IoLocateOutline
               className="size-4 shrink-0 text-ink-muted"
               aria-hidden="true"
             />
@@ -611,7 +594,7 @@ function ArrivalAction({
           reads as the gate rather than as one more field on a form. */}
       <div className="mt-3 rounded-card border border-action-line bg-action-subtle p-4">
         <p className="flex items-center justify-center gap-2 text-caption font-semibold uppercase tracking-wide text-action">
-          <KeyRound className="size-4 shrink-0" aria-hidden="true" />
+          <IoKeyOutline className="size-4 shrink-0" aria-hidden="true" />
           Start code
         </p>
         <p className="mt-2 text-center text-small font-medium text-ink">
@@ -888,7 +871,7 @@ function QuotationCard({
         )}
       >
         <h2 className="flex items-center gap-2 text-small font-semibold text-ink">
-          <FileText className="size-4 shrink-0" aria-hidden="true" />
+          <IoDocumentTextOutline className="size-4 shrink-0" aria-hidden="true" />
           Your quotation
         </h2>
         {/* The canonical mapping, not a tone picked here: `badge.tsx` is firm
@@ -922,7 +905,7 @@ function QuotationCard({
         {/* With the customer, and possibly still editable by the office. */}
         {pending && (
           <p className="mt-3 flex items-start gap-2 text-caption text-ink-muted">
-            <Clock className="mt-px size-4 shrink-0" aria-hidden="true" />
+            <IoTimeOutline className="mt-px size-4 shrink-0" aria-hidden="true" />
             {quote.minutesRemaining !== null && quote.minutesRemaining > 0
               ? `With the customer now. The office can still adjust it for ${quote.minutesRemaining} min.`
               : "With the customer now. The amount is final — the office's window has closed."}
@@ -974,7 +957,7 @@ function QuotationCard({
           {(rejected || declined) && (
             <Button className="min-w-0 flex-1" asChild>
               <Link href={`/jobs/${jobId}/quote`}>
-                <RefreshCw />
+                <IoRefreshOutline />
                 Revise it
               </Link>
             </Button>
@@ -1033,7 +1016,7 @@ function QuoteStartCode({
   return (
     <div className="mt-3 rounded-control border border-action-line bg-action-subtle p-3">
       <p className="flex items-center gap-2 text-small font-semibold text-action">
-        <KeyRound className="size-4 shrink-0" aria-hidden="true" />
+        <IoKeyOutline className="size-4 shrink-0" aria-hidden="true" />
         Ask the customer for their code
       </p>
       <p className="mt-px text-caption text-action">
@@ -1069,7 +1052,7 @@ function QuoteStartCode({
       )}
       {busy && (
         <p className="mt-2 flex items-center gap-2 text-caption text-ink-muted">
-          <Loader2 className="size-3 animate-spin" aria-hidden="true" />
+          <IoReloadOutline className="size-3 animate-spin" aria-hidden="true" />
           Checking…
         </p>
       )}

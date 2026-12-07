@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Ban, BriefcaseBusiness, CalendarClock, MapPin } from "lucide-react";
+import { IoBanOutline, IoBriefcaseOutline, IoCalendarOutline, IoLocationOutline } from "react-icons/io5";
 import {
   claimJob,
   getProJobCounts,
@@ -281,13 +281,13 @@ function JobsInner() {
           lines: [
             (job) => (
               <span className="flex items-center gap-1">
-                <MapPin className="size-4 shrink-0" aria-hidden="true" />
+                <IoLocationOutline className="size-4 shrink-0" aria-hidden="true" />
                 {job.customerName} · {job.area} · {job.distanceKm} km
               </span>
             ),
             (job) => (
               <span className="flex items-center gap-1">
-                <CalendarClock className="size-4 shrink-0" aria-hidden="true" />
+                <IoCalendarOutline className="size-4 shrink-0" aria-hidden="true" />
                 {formatWhen(job.scheduledAt)}
               </span>
             ),
@@ -297,7 +297,7 @@ function JobsInner() {
             (job) =>
               job.status === "cancelled" && job.cancelledBy !== undefined ? (
                 <span className="flex items-start gap-1 text-critical-ink">
-                  <Ban className="mt-px size-4 shrink-0" aria-hidden="true" />
+                  <IoBanOutline className="mt-px size-4 shrink-0" aria-hidden="true" />
                   <span>
                     {CANCELLED_BY_LABEL[job.cancelledBy]}
                     {job.cancelReason !== undefined
@@ -374,7 +374,7 @@ function EmptyJobs({ tab }: { tab: ProJobTab }) {
   if (tab === "active") {
     return (
       <EmptyState
-        icon={<BriefcaseBusiness />}
+        icon={<IoBriefcaseOutline />}
         title="No jobs in progress"
         description={
           online
@@ -391,7 +391,7 @@ function EmptyJobs({ tab }: { tab: ProJobTab }) {
   if (tab === "unclaimed") {
     return (
       <EmptyState
-        icon={<MapPin />}
+        icon={<IoLocationOutline />}
         title="No open jobs right now"
         description="Jobs nobody accepted in time show up here, and you can take any of them. Covering more pincodes means seeing more."
         action={{
@@ -405,7 +405,7 @@ function EmptyJobs({ tab }: { tab: ProJobTab }) {
   if (tab === "upcoming") {
     return (
       <EmptyState
-        icon={<CalendarClock />}
+        icon={<IoCalendarOutline />}
         title="Nothing scheduled"
         description="Jobs booked for a later date will show here."
       />
@@ -415,7 +415,7 @@ function EmptyJobs({ tab }: { tab: ProJobTab }) {
   if (tab === "completed") {
     return (
       <EmptyState
-        icon={<BriefcaseBusiness />}
+        icon={<IoBriefcaseOutline />}
         title="No completed jobs yet"
         description="Finished jobs appear here with what you earned on each."
       />
@@ -424,7 +424,7 @@ function EmptyJobs({ tab }: { tab: ProJobTab }) {
 
   return (
     <EmptyState
-      icon={<BriefcaseBusiness />}
+      icon={<IoBriefcaseOutline />}
       title="No cancelled jobs"
       description="Nothing has been cancelled. That is a good record to keep."
     />

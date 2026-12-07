@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { MessageSquarePlus, Phone, Send } from "lucide-react";
+import { IoCallOutline, IoChatboxOutline, IoSendOutline } from "react-icons/io5";
 import {
   SUPPORT_HOURS,
   SUPPORT_PHONE,
@@ -83,7 +83,7 @@ export default function ProSupportPage() {
       <section className="mt-4 overflow-hidden rounded-card bg-structure">
         <div className="flex items-start gap-3 p-4">
           <span className="flex size-tile shrink-0 items-center justify-center rounded-control bg-structure-raised text-brand">
-            <Phone className="size-5" aria-hidden="true" />
+            <IoCallOutline className="size-5" aria-hidden="true" />
           </span>
           <div className="min-w-0 flex-1">
             <p className="text-small font-semibold text-on-structure">
@@ -98,7 +98,7 @@ export default function ProSupportPage() {
         <div className="border-t border-structure-line p-4">
           <Button variant="secondary" size="pro" className="w-full" asChild>
             <a href={`tel:${SUPPORT_PHONE}`}>
-              <Phone />
+              <IoCallOutline />
               {displayPhone(SUPPORT_PHONE)}
             </a>
           </Button>
@@ -225,7 +225,7 @@ function RaiseTicket() {
           className="flex min-h-touch w-full items-center gap-3 p-4 text-left transition-colors duration-fast hover:bg-canvas"
         >
           <span className="flex size-tile shrink-0 items-center justify-center rounded-control bg-action-subtle text-action">
-            <MessageSquarePlus className="size-5" aria-hidden="true" />
+            <IoChatboxOutline className="size-5" aria-hidden="true" />
           </span>
           <span className="min-w-0 flex-1">
             <span className="block text-small font-medium text-ink">
@@ -286,7 +286,7 @@ function RaiseTicket() {
               className="min-w-0 flex-1"
               disabled={!valid || busy}
             >
-              <Send />
+              <IoSendOutline />
               {busy ? "Sending…" : "Send to the office"}
             </Button>
             <Button

@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ArrowLeft, Copy, Info, Plane, TriangleAlert } from "lucide-react";
+import { IoAirplaneOutline, IoArrowBackOutline, IoCopyOutline, IoInformationCircleOutline, IoWarningOutline } from "react-icons/io5";
 import { getProAvailability, saveProAvailability } from "@cfc/mocks";
 import {
   WEEKDAYS,
@@ -175,7 +175,7 @@ export default function ProAvailabilityPage() {
 
           {invalid && (
             <p className="mt-3 flex items-start gap-2 text-caption text-critical-ink">
-              <TriangleAlert
+              <IoWarningOutline
                 className="mt-px size-4 shrink-0"
                 aria-hidden="true"
               />
@@ -197,7 +197,7 @@ export default function ProAvailabilityPage() {
             className="mt-2 w-full"
             onClick={copyToAll}
           >
-            <Copy />
+            <IoCopyOutline />
             Copy hours to all days
           </Button>
         </ProAction>
@@ -208,7 +208,7 @@ export default function ProAvailabilityPage() {
           href="/profile"
           className="inline-flex items-center gap-1 text-small font-medium text-ink-muted hover:text-ink"
         >
-          <ArrowLeft className="size-4" aria-hidden="true" />
+          <IoArrowBackOutline className="size-4" aria-hidden="true" />
           Profile
         </Link>
 
@@ -276,7 +276,7 @@ export default function ProAvailabilityPage() {
         </section>
 
         <p className="mt-4 flex items-start gap-2 rounded-card border border-border bg-canvas p-3 text-caption text-ink-muted">
-          <Info className="mt-px size-4 shrink-0" aria-hidden="true" />
+          <IoInformationCircleOutline className="mt-px size-4 shrink-0" aria-hidden="true" />
           A job already accepted stays yours even if it runs past your finish
           time. These hours decide what you are offered, not when you stop.
         </p>
@@ -309,7 +309,7 @@ function HolidayCard({
               on ? "bg-clock text-on-action" : "bg-canvas text-ink-muted",
             )}
           >
-            <Plane className="size-5" aria-hidden="true" />
+            <IoAirplaneOutline className="size-5" aria-hidden="true" />
           </span>
           <div className="min-w-0">
             <p

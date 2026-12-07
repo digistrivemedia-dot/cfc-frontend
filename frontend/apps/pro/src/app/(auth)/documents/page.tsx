@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Check, ShieldCheck } from "lucide-react";
+import { IoArrowForwardOutline, IoCheckmarkOutline, IoShieldCheckmarkOutline } from "react-icons/io5";
 import { REQUIRED_DOCUMENTS, uploadDocument } from "@cfc/mocks";
 import { ApiError, type DocumentType } from "@cfc/types";
 import {
@@ -126,7 +126,7 @@ export default function ProDocumentsPage() {
               />
               {done && (
                 <p className="mt-2 flex items-center gap-2 text-caption text-live-ink">
-                  <Check className="size-4 shrink-0" aria-hidden="true" />
+                  <IoCheckmarkOutline className="size-4 shrink-0" aria-hidden="true" />
                   Ready to upload
                 </p>
               )}
@@ -136,7 +136,7 @@ export default function ProDocumentsPage() {
 
         <div className="rounded-card border border-structure-line bg-structure-raised p-4">
           <p className="flex items-start gap-2 text-caption text-on-structure-muted">
-            <ShieldCheck
+            <IoShieldCheckmarkOutline
               className="mt-px size-4 shrink-0 text-brand"
               aria-hidden="true"
             />
@@ -152,7 +152,7 @@ export default function ProDocumentsPage() {
           onClick={() => void submit()}
         >
           {busy ? "Uploading…" : "Upload and continue"}
-          {!busy && <ArrowRight />}
+          {!busy && <IoArrowForwardOutline />}
         </Button>
 
         {!complete && (

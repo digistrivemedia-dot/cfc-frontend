@@ -3,16 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  Bell,
-  BriefcaseBusiness,
-  ChevronRight,
-  LayoutDashboard,
-  LifeBuoy,
-  ShieldAlert,
-  User,
-  Wallet,
-} from "lucide-react";
+import { IoBriefcaseOutline, IoChevronForwardOutline, IoGridOutline, IoHelpBuoyOutline, IoNotificationsOutline, IoPersonOutline, IoShieldOutline, IoWalletOutline } from "react-icons/io5";
 import { getUnreadNotificationCount, tokenActor } from "@cfc/mocks";
 import { Avatar, AvatarFallback, Switch, cn, initials } from "@cfc/ui";
 import { Logo } from "@/components/logo";
@@ -38,17 +29,17 @@ import { useOnlineState } from "@/lib/pro-session";
  */
 
 const NAV_ITEMS = [
-  { href: "/dashboard", label: "Home", icon: LayoutDashboard },
-  { href: "/jobs", label: "Jobs", icon: BriefcaseBusiness },
-  { href: "/earnings", label: "Earnings", icon: Wallet },
-  { href: "/profile", label: "Profile", icon: User },
+  { href: "/dashboard", label: "Home", icon: IoGridOutline },
+  { href: "/jobs", label: "Jobs", icon: IoBriefcaseOutline },
+  { href: "/earnings", label: "Earnings", icon: IoWalletOutline },
+  { href: "/profile", label: "Profile", icon: IoPersonOutline },
 ] as const;
 
 /** Rail-only destinations. Reachable on mobile from the Profile screen. */
 const RAIL_SECONDARY = [
-  { href: "/notifications", label: "Notifications", icon: Bell },
-  { href: "/warnings", label: "Warnings", icon: ShieldAlert },
-  { href: "/support", label: "Help & support", icon: LifeBuoy },
+  { href: "/notifications", label: "Notifications", icon: IoNotificationsOutline },
+  { href: "/warnings", label: "Warnings", icon: IoShieldOutline },
+  { href: "/support", label: "Help & support", icon: IoHelpBuoyOutline },
 ] as const;
 
 /** `/dashboard` matches exactly; everything else owns its sub-routes. */
@@ -159,7 +150,7 @@ export function ProRail() {
             {pro ? `CFC Pro · ${pro.id.replace("pro_", "#")}` : " "}
           </span>
         </span>
-        <ChevronRight
+        <IoChevronForwardOutline
           className="size-4 shrink-0 text-on-structure-faint"
           aria-hidden="true"
         />
@@ -414,7 +405,7 @@ function NotificationBell() {
         "hover:bg-structure-raised hover:text-on-structure",
       )}
     >
-      <Bell className="size-4" aria-hidden="true" />
+      <IoNotificationsOutline className="size-4" aria-hidden="true" />
       {unread > 0 && (
         <span
           className="absolute right-1 top-1 size-2 rounded-full bg-critical"

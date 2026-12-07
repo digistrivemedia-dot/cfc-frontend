@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Camera, Info } from "lucide-react";
+import { IoArrowForwardOutline, IoCameraOutline, IoInformationCircleOutline } from "react-icons/io5";
 import {
   getServiceAreas,
   saveProfileSetup,
@@ -145,7 +145,7 @@ export default function ProProfileSetupPage() {
           />
           {photos.length === 0 && (
             <p className="mt-2 flex items-start gap-2 text-caption text-ink-muted">
-              <Camera className="mt-px size-4 shrink-0" aria-hidden="true" />
+              <IoCameraOutline className="mt-px size-4 shrink-0" aria-hidden="true" />
               You can add this later, but profiles with a photo get accepted by
               customers more often.
             </p>
@@ -246,11 +246,11 @@ export default function ProProfileSetupPage() {
           disabled={!valid || busy}
         >
           {busy ? "Saving…" : "Continue to documents"}
-          {!busy && <ArrowRight />}
+          {!busy && <IoArrowForwardOutline />}
         </Button>
 
         <p className="flex items-start gap-2 text-caption text-on-structure-faint">
-          <Info className="mt-px size-4 shrink-0" aria-hidden="true" />
+          <IoInformationCircleOutline className="mt-px size-4 shrink-0" aria-hidden="true" />
           Next we need your Aadhaar, PAN and a selfie. Have them ready.
         </p>
       </form>

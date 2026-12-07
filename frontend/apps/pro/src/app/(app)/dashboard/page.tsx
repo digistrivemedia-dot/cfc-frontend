@@ -2,20 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import {
-  ArrowRight,
-  BriefcaseBusiness,
-  CalendarClock,
-  CheckCircle2,
-  ChevronRight,
-  LifeBuoy,
-  MapPin,
-  Navigation,
-  Phone,
-  Power,
-  Star,
-  Wallet,
-} from "lucide-react";
+import { IoArrowForwardOutline, IoBriefcaseOutline, IoCalendarOutline, IoCallOutline, IoCheckmarkCircleOutline, IoChevronForwardOutline, IoHelpBuoyOutline, IoLocationOutline, IoNavigateOutline, IoPowerOutline, IoStarOutline, IoWalletOutline } from "react-icons/io5";
 import { getProActiveJobs, getProDayStats } from "@cfc/mocks";
 import {
   PRO_JOB_STATUS_LABEL,
@@ -156,7 +143,7 @@ function EarningsCard({ stats }: { stats: ProDayStats | null }) {
         </div>
 
         <span className="flex size-tile shrink-0 items-center justify-center rounded-control bg-structure-raised text-brand">
-          <Wallet className="size-5" aria-hidden="true" />
+          <IoWalletOutline className="size-5" aria-hidden="true" />
         </span>
       </div>
 
@@ -172,7 +159,7 @@ function EarningsCard({ stats }: { stats: ProDayStats | null }) {
       <Button variant="secondary" className="mt-3 w-full" asChild>
         <Link href="/earnings">
           See full earnings
-          <ArrowRight />
+          <IoArrowForwardOutline />
         </Link>
       </Button>
     </section>
@@ -201,7 +188,7 @@ function OnlineCard() {
     return (
       <section className="rounded-card border border-border bg-surface p-5 text-center">
         <span className="mx-auto flex size-tile-lg items-center justify-center rounded-full bg-neutral-subtle text-ink-muted">
-          <Power className="size-6" aria-hidden="true" />
+          <IoPowerOutline className="size-6" aria-hidden="true" />
         </span>
         <h2 className="mt-3 text-heading font-semibold text-ink">
           You are offline
@@ -229,7 +216,7 @@ function OnlineCard() {
       )}
     >
       <span className="flex size-tile shrink-0 items-center justify-center rounded-full bg-live text-on-action">
-        <Power className="size-5" aria-hidden="true" />
+        <IoPowerOutline className="size-5" aria-hidden="true" />
       </span>
       <div className="min-w-0 flex-1">
         <p className="text-small font-semibold text-live-ink">
@@ -258,7 +245,7 @@ function ActiveJobs({ jobs }: { jobs: ProJob[] | null }) {
           className="flex shrink-0 items-center gap-1 text-small font-medium text-action hover:underline"
         >
           All jobs
-          <ChevronRight className="size-4" aria-hidden="true" />
+          <IoChevronForwardOutline className="size-4" aria-hidden="true" />
         </Link>
       </div>
 
@@ -295,7 +282,7 @@ function NoActiveJobs() {
   return (
     <div className="mt-3 rounded-card border border-border bg-surface p-6 text-center">
       <span className="mx-auto flex size-tile items-center justify-center rounded-full bg-neutral-subtle text-ink-muted">
-        <BriefcaseBusiness className="size-5" aria-hidden="true" />
+        <IoBriefcaseOutline className="size-5" aria-hidden="true" />
       </span>
       <p className="mt-3 text-small font-medium text-ink">
         No jobs in progress
@@ -360,14 +347,14 @@ function JobCard({ job }: { job: ProJob }) {
       <dl className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-caption text-ink-muted">
         <div className="flex items-center gap-1">
           <dt className="sr-only">Area</dt>
-          <MapPin className="size-4 shrink-0" aria-hidden="true" />
+          <IoLocationOutline className="size-4 shrink-0" aria-hidden="true" />
           <dd>
             {job.area} · {job.distanceKm} km
           </dd>
         </div>
         <div className="flex items-center gap-1">
           <dt className="sr-only">Scheduled</dt>
-          <CalendarClock className="size-4 shrink-0" aria-hidden="true" />
+          <IoCalendarOutline className="size-4 shrink-0" aria-hidden="true" />
           <dd>{formatWhen(job.scheduledAt)}</dd>
         </div>
       </dl>
@@ -389,7 +376,7 @@ function JobCard({ job }: { job: ProJob }) {
               rel="noreferrer"
               aria-label="Navigate to the customer"
             >
-              <Navigation />
+              <IoNavigateOutline />
             </a>
           </Button>
         )}
@@ -399,7 +386,7 @@ function JobCard({ job }: { job: ProJob }) {
               href={`tel:${job.customerPhone}`}
               aria-label={`Call ${job.customerName}`}
             >
-              <Phone />
+              <IoCallOutline />
             </a>
           </Button>
         )}
@@ -423,23 +410,23 @@ function QuickStats({ stats }: { stats: ProDayStats | null }) {
         {
           label: "Jobs completed",
           value: String(stats.completedTotal),
-          icon: <CheckCircle2 className="size-4" aria-hidden="true" />,
+          icon: <IoCheckmarkCircleOutline className="size-4" aria-hidden="true" />,
         },
         {
           label: "Active and upcoming",
           value: String(stats.activeCount + stats.upcomingCount),
-          icon: <BriefcaseBusiness className="size-4" aria-hidden="true" />,
+          icon: <IoBriefcaseOutline className="size-4" aria-hidden="true" />,
         },
         {
           label: "Your rating",
           // One decimal always, so 4.0 does not render as "4" beside 4.8.
           value: stats.rating > 0 ? stats.rating.toFixed(1) : "—",
-          icon: <Star className="size-4" aria-hidden="true" />,
+          icon: <IoStarOutline className="size-4" aria-hidden="true" />,
         },
         {
           label: "Earned all time",
           value: formatCurrency(stats.totalEarnedNetPaise, { compact: true }),
-          icon: <Wallet className="size-4" aria-hidden="true" />,
+          icon: <IoWalletOutline className="size-4" aria-hidden="true" />,
         },
       ]
     : [];
@@ -489,7 +476,7 @@ function SupportCard() {
       )}
     >
       <span className="flex size-tile shrink-0 items-center justify-center rounded-control bg-action-subtle text-action">
-        <LifeBuoy className="size-5" aria-hidden="true" />
+        <IoHelpBuoyOutline className="size-5" aria-hidden="true" />
       </span>
       <span className="min-w-0 flex-1">
         <span className="block text-small font-medium text-ink">
@@ -499,7 +486,7 @@ function SupportCard() {
           Talk to the CFC team about a job or a payment.
         </span>
       </span>
-      <ChevronRight
+      <IoChevronForwardOutline
         className="size-4 shrink-0 text-ink-faint"
         aria-hidden="true"
       />

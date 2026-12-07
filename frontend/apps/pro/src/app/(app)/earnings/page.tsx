@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Banknote, ChevronRight, Clock, ReceiptText } from "lucide-react";
+import { IoCashOutline, IoChevronForwardOutline, IoReceiptOutline, IoTimeOutline } from "react-icons/io5";
 import {
   getEarningsSeries,
   getEarningsSummary,
@@ -290,7 +290,7 @@ function PayoutCard({ balance }: { balance: PayoutBalance | null }) {
             </div>
             <div className="px-4 py-3">
               <dt className="flex items-center gap-2 text-small text-ink-muted">
-                <Clock className="size-4 shrink-0" aria-hidden="true" />
+                <IoTimeOutline className="size-4 shrink-0" aria-hidden="true" />
                 Awaiting settlement
               </dt>
               <dd className="mt-px tabular text-body font-medium text-ink">
@@ -310,12 +310,12 @@ function PayoutCard({ balance }: { balance: PayoutBalance | null }) {
             >
               {balance.canWithdraw ? (
                 <Link href="/earnings/payout">
-                  <Banknote />
+                  <IoCashOutline />
                   Withdraw
                 </Link>
               ) : (
                 <>
-                  <Banknote />
+                  <IoCashOutline />
                   Withdraw
                 </>
               )}
@@ -339,13 +339,13 @@ function MoneyLinks() {
       href: "/earnings/transactions",
       label: "Transaction history",
       body: "Every job, with what CFC took and what you kept.",
-      icon: <ReceiptText className="size-5" aria-hidden="true" />,
+      icon: <IoReceiptOutline className="size-5" aria-hidden="true" />,
     },
     {
       href: "/earnings/pending",
       label: "Pending payments",
       body: "Jobs you have finished where the money is still on its way.",
-      icon: <Clock className="size-5" aria-hidden="true" />,
+      icon: <IoTimeOutline className="size-5" aria-hidden="true" />,
     },
   ];
 
@@ -370,7 +370,7 @@ function MoneyLinks() {
                   {link.body}
                 </span>
               </span>
-              <ChevronRight
+              <IoChevronForwardOutline
                 className="size-4 shrink-0 text-ink-faint"
                 aria-hidden="true"
               />

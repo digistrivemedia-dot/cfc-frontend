@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Landmark, Smartphone, TriangleAlert } from "lucide-react";
+import { IoArrowForwardOutline, IoBusinessOutline, IoPhonePortraitOutline, IoWarningOutline } from "react-icons/io5";
 import {
   isValidAccountNumber,
   isValidIfsc,
@@ -103,7 +103,7 @@ export default function ProBankDetailsPage() {
         {/* The bank account. */}
         <OnboardingCard>
           <h2 className="flex items-center gap-2 text-small font-semibold text-ink">
-            <Landmark className="size-5 shrink-0 text-ink-muted" aria-hidden="true" />
+            <IoBusinessOutline className="size-5 shrink-0 text-ink-muted" aria-hidden="true" />
             Bank account
           </h2>
 
@@ -203,7 +203,7 @@ export default function ProBankDetailsPage() {
         {/* UPI, optional. */}
         <OnboardingCard>
           <h2 className="flex items-center gap-2 text-small font-semibold text-ink">
-            <Smartphone className="size-5 shrink-0 text-ink-muted" aria-hidden="true" />
+            <IoPhonePortraitOutline className="size-5 shrink-0 text-ink-muted" aria-hidden="true" />
             UPI
             <span className="text-caption font-normal text-ink-muted">
               Optional
@@ -243,12 +243,12 @@ export default function ProBankDetailsPage() {
           disabled={!valid || busy}
         >
           {busy ? "Saving…" : "Continue"}
-          {!busy && <ArrowRight />}
+          {!busy && <IoArrowForwardOutline />}
         </Button>
 
         {!valid && (
           <p className="flex items-start justify-center gap-2 text-center text-caption text-on-structure-muted">
-            <TriangleAlert className="mt-px size-4 shrink-0" aria-hidden="true" />
+            <IoWarningOutline className="mt-px size-4 shrink-0" aria-hidden="true" />
             {!nameValid
               ? "Enter the name on the account."
               : !accountValid

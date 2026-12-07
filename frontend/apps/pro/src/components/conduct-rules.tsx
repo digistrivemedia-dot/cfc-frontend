@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Check, Info } from "lucide-react";
+import { IoCheckmarkOutline, IoInformationCircleOutline } from "react-icons/io5";
 import type { GoldenRule, PenaltyStep } from "@cfc/mocks";
 import { cn } from "@cfc/ui";
 
@@ -79,7 +79,7 @@ export function GoldenRules({
                   navy ? "text-on-structure" : "text-ink",
                 )}
               >
-                <Check
+                <IoCheckmarkOutline
                   className={cn(
                     "mt-px size-4 shrink-0",
                     navy ? "text-brand" : "text-action",
@@ -190,7 +190,7 @@ export function PenaltyStructure({
               : "border-border text-ink-muted",
           )}
         >
-          <Info className="mt-px size-4 shrink-0" aria-hidden="true" />
+          <IoInformationCircleOutline className="mt-px size-4 shrink-0" aria-hidden="true" />
           Deduction amounts are decided by the CFC office for each incident and
           shown on your transaction history with the reason. There is no fixed
           fine list — ask the office if you want the current figures.

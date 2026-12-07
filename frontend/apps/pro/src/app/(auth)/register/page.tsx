@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Search } from "lucide-react";
+import { IoArrowForwardOutline, IoSearchOutline } from "react-icons/io5";
 import { getRegisterableServices, getServiceAreas, sendProOtp } from "@cfc/mocks";
 import { saveRegistrationDraft } from "@/lib/pro-session";
 import {
@@ -209,7 +209,7 @@ export default function ProRegisterPage() {
             <>
               {/* A filter, because the catalogue is 50+ services. */}
               <div className="relative mt-3">
-                <Search
+                <IoSearchOutline
                   className="pointer-events-none absolute left-3 top-3 size-4 text-ink-muted"
                   aria-hidden="true"
                 />
@@ -384,7 +384,7 @@ export default function ProRegisterPage() {
           disabled={!valid || busy}
         >
           {busy ? "Sending code…" : "Continue"}
-          {!busy && <ArrowRight />}
+          {!busy && <IoArrowForwardOutline />}
         </Button>
 
         {/* Why the button is unavailable. A disabled control with no reason is

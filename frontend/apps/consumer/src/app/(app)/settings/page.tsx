@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ChevronRight, Globe, LogOut, Moon, Star } from "lucide-react";
+import { IoChevronForwardOutline, IoGlobeOutline, IoLogOutOutline, IoMoonOutline, IoStarOutline } from "react-icons/io5";
 import {
   Badge,
   Button,
@@ -179,7 +179,7 @@ export default function SettingsPage() {
                 className="grid size-tile shrink-0 place-items-center rounded-control bg-action-subtle text-action"
                 aria-hidden="true"
               >
-                <Moon className="size-4" />
+                <IoMoonOutline className="size-4" />
               </span>
               <span className="text-body font-semibold text-ink">Dark mode</span>
               <Badge tone="clock">Coming soon</Badge>
@@ -205,7 +205,7 @@ export default function SettingsPage() {
             className="grid size-tile shrink-0 place-items-center rounded-control bg-clock-subtle text-clock"
             aria-hidden="true"
           >
-            <Globe className="size-4" />
+            <IoGlobeOutline className="size-4" />
           </span>
           <span className="min-w-0 flex-1">
             <span className="block text-body font-semibold text-ink">
@@ -213,7 +213,7 @@ export default function SettingsPage() {
             </span>
             <span className="block text-small text-ink-muted">English</span>
           </span>
-          <ChevronRight className="size-4 shrink-0 text-ink-muted" aria-hidden="true" />
+          <IoChevronForwardOutline className="size-4 shrink-0 text-ink-muted" aria-hidden="true" />
         </button>
       </section>
 
@@ -247,7 +247,7 @@ export default function SettingsPage() {
       <section className="mt-4 rounded-card border border-border bg-canvas p-4">
         <div className="flex items-start gap-3">
           <span className="flex size-tile shrink-0 items-center justify-center rounded-control bg-clock-subtle text-clock-ink">
-            <Star className="size-4" aria-hidden="true" />
+            <IoStarOutline className="size-4" aria-hidden="true" />
           </span>
           <div className="min-w-0 flex-1">
             <p className="text-small font-medium text-ink">
@@ -282,7 +282,7 @@ export default function SettingsPage() {
             router.push("/");
           }}
         >
-          <LogOut />
+          <IoLogOutOutline />
           Sign out
         </Button>
       )}
@@ -340,7 +340,7 @@ function LegalRow({ label, href }: { label: string; href: string }) {
       className="flex min-h-touch items-center gap-3 p-4 transition-colors duration-fast hover:bg-canvas"
     >
       <span className="min-w-0 flex-1 text-small text-ink">{label}</span>
-      <ChevronRight className="size-4 shrink-0 text-ink-faint" aria-hidden="true" />
+      <IoChevronForwardOutline className="size-4 shrink-0 text-ink-faint" aria-hidden="true" />
     </Link>
   );
 }

@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight } from "lucide-react";
+import { IoArrowForwardOutline } from "react-icons/io5";
 import { Button, FormField, Input, toast } from "@cfc/ui";
 import { sendOtp } from "@cfc/mocks";
 import { AuthShell } from "@/components/auth-shell";
@@ -141,7 +141,7 @@ export default function RegisterPage() {
           ) : (
             <>
               Continue
-              <ArrowRight className="size-5" />
+              <IoArrowForwardOutline className="size-5" />
             </>
           )}
         </Button>

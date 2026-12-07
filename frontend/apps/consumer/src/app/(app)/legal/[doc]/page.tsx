@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
+import { IoArrowBackOutline } from "react-icons/io5";
 import { ErrorState, InlineAlert } from "@cfc/ui";
 
 /**
@@ -100,7 +100,7 @@ export default function LegalPage() {
         href="/settings"
         className="inline-flex items-center gap-1 text-caption text-ink-muted hover:text-action"
       >
-        <ArrowLeft className="size-3" aria-hidden="true" />
+        <IoArrowBackOutline className="size-3" aria-hidden="true" />
         Settings
       </Link>
 

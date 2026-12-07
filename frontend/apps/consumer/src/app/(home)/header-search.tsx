@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
+import { IoMicOutline, IoSearchOutline } from "react-icons/io5";
 import { useSuggestions, useVoiceSearch } from "./use-landing";
 
 /**
@@ -77,9 +78,7 @@ export function HeaderSearch() {
 
   return (
     <div className="app-search" id="appSearch">
-      <svg className="ic" aria-hidden="true">
-        <use href="#i-search"></use>
-      </svg>
+      <IoSearchOutline className="ic" aria-hidden="true" />
       <input
         ref={inputRef}
         id="headerSearchInput"
@@ -111,9 +110,7 @@ export function HeaderSearch() {
         aria-pressed={listening}
         onClick={toggle}
       >
-        <svg className="ic" aria-hidden="true">
-          <use href="#i-mic"></use>
-        </svg>
+        <IoMicOutline className="ic" aria-hidden="true" />
       </button>
 
       <div
@@ -150,9 +147,7 @@ export function HeaderSearch() {
                   }}
                 >
                   <span className="sug-ic">
-                    <svg className="ic" aria-hidden="true">
-                      <use href="#i-search"></use>
-                    </svg>
+                    <IoSearchOutline className="ic" aria-hidden="true" />
                   </span>
                   <span className="sug-main">
                     <b>

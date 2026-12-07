@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Plus, X } from "lucide-react";
+import { IoAddOutline, IoCloseOutline } from "react-icons/io5";
 import { cn } from "../lib/cn";
 import { Button } from "../primitives/button";
 import { Input } from "../primitives/input";
@@ -102,7 +102,7 @@ export function ChipEditor({
                     "disabled:cursor-not-allowed disabled:opacity-60",
                   )}
                 >
-                  <X className="size-3" aria-hidden="true" />
+                  <IoCloseOutline className="size-3" aria-hidden="true" />
                 </button>
               </span>
             </li>
@@ -141,7 +141,7 @@ export function ChipEditor({
           onClick={add}
           disabled={disabled || normalise(draft) === ""}
         >
-          <Plus />
+          <IoAddOutline />
           Add
         </Button>
       </div>

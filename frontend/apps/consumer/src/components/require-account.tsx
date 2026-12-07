@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { LogIn } from "lucide-react";
+import { IoLogInOutline } from "react-icons/io5";
 import { Button, cn } from "@cfc/ui";
 import { AuthDialog } from "@/components/auth-dialog";
 import { useSession } from "@/lib/session";
@@ -54,7 +54,7 @@ export function RequireAccount({
         )}
       >
         <span className="flex size-tile-lg items-center justify-center rounded-full bg-action-subtle text-action">
-          <LogIn className="size-6" aria-hidden="true" />
+          <IoLogInOutline className="size-6" aria-hidden="true" />
         </span>
 
         <h1 className="mt-4 text-title font-bold tracking-tight text-ink">

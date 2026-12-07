@@ -1,6 +1,20 @@
 "use client";
 
 import * as React from "react";
+import {
+  IoBugOutline,
+  IoConstructOutline,
+  IoCutOutline,
+  IoFlashOutline,
+  IoHammerOutline,
+  IoHomeOutline,
+  IoMedkitOutline,
+  IoSparklesOutline,
+  IoTvOutline,
+  IoWaterOutline,
+  IoBrushOutline,
+} from "react-icons/io5";
+import type { IconType } from "react-icons";
 import { getServices } from "@cfc/mocks";
 import type { ServiceDetail } from "@cfc/types";
 import { formatCurrency } from "@cfc/ui";
@@ -37,8 +51,8 @@ export interface CategoryTile {
   /** Shorter label where the catalogue's own name reads like a database
    *  column rather than something a customer would say. */
   label: string;
-  /** Sprite id in the inline SVG sheet the prototype ships. */
-  icon: string;
+  /** Category icon, as an Ionicons (react-icons/io5) component. */
+  icon: IconType;
   /** `From ₹349`, computed from the cheapest service inside. */
   priceLabel: string;
   /** Real destination: the existing sub-category listing screen. */
@@ -62,17 +76,17 @@ export interface CategoryTile {
  * entry here it still renders, with a neutral icon and its own name - it is
  * never silently dropped from the grid.
  */
-const TILE_META: Record<string, { icon: string; label?: string }> = {
-  "Cleaning": { icon: "i-clean" },
-  "Plumbing": { icon: "i-plumb" },
-  "Electrical & AC": { icon: "i-ac" },
-  "Appliance": { icon: "i-appliance", label: "Appliance repair" },
-  "Pest control": { icon: "i-pest" },
-  "Carpentry": { icon: "i-carpenter" },
-  "Painting": { icon: "i-paint" },
-  "Water": { icon: "i-water", label: "Water purifier" },
-  "Beauty": { icon: "i-salon" },
-  "Nursing": { icon: "i-headset" },
+const TILE_META: Record<string, { icon: IconType; label?: string }> = {
+  "Cleaning": { icon: IoSparklesOutline },
+  "Plumbing": { icon: IoConstructOutline },
+  "Electrical & AC": { icon: IoFlashOutline },
+  "Appliance": { icon: IoTvOutline, label: "Appliance repair" },
+  "Pest control": { icon: IoBugOutline },
+  "Carpentry": { icon: IoHammerOutline },
+  "Painting": { icon: IoBrushOutline },
+  "Water": { icon: IoWaterOutline, label: "Water purifier" },
+  "Beauty": { icon: IoCutOutline },
+  "Nursing": { icon: IoMedkitOutline },
 };
 
 /** Order the grid the way demand runs, not the way the fixture is written. */
@@ -130,7 +144,7 @@ function toTiles(services: ServiceDetail[]): CategoryTile[] {
         badge: badgeFor(name),
         name,
         label: meta?.label ?? name,
-        icon: meta?.icon ?? "i-home",
+        icon: meta?.icon ?? IoHomeOutline,
         // `compact` here means "no paise", not abbreviated - it is the
         // formatter with zero fraction digits. A tile reading "From
         // Rs799.00" advertises a precision the price does not have, and the
@@ -149,9 +163,9 @@ function toTiles(services: ServiceDetail[]): CategoryTile[] {
 export interface BookedService {
   id: string;
   name: string;
-  /** Sprite id, taken from the sub-category the service sits in. This is what
+  /** Icon, taken from the sub-category the service sits in. This is what
    *  the card renders - the rail shows icons on tinted panels, not photographs. */
-  icon: string;
+  icon: IconType;
   priceLabel: string;
   /** The same figure unformatted, for the signed-in cart's `data-price`. */
   pricePaise: number;
@@ -186,7 +200,7 @@ function toBooked(services: ServiceDetail[], limit: number): BookedService[] {
       return {
         id: s.id,
         name: s.name,
-        icon: TILE_META[s.subCategoryName]?.icon ?? "i-home",
+        icon: TILE_META[s.subCategoryName]?.icon ?? IoHomeOutline,
         priceLabel: formatCurrency(s.basePricePaise, { compact: true }),
         pricePaise: s.basePricePaise,
         rating: s.reviewCount > 0 ? s.rating : null,

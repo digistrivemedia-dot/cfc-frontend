@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Check, ChevronsUpDown, Search } from "lucide-react";
+import { IoCheckmarkOutline, IoSwapVerticalOutline, IoSearchOutline } from "react-icons/io5";
 import { cn } from "../lib/cn";
 import { Popover, PopoverContent, PopoverTrigger } from "../primitives/popover";
 
@@ -133,7 +133,7 @@ export function Combobox({
           >
             {selected?.label ?? placeholder}
           </span>
-          <ChevronsUpDown
+          <IoSwapVerticalOutline
             className="size-4 shrink-0 text-ink-faint"
             aria-hidden="true"
           />
@@ -145,7 +145,7 @@ export function Combobox({
         onKeyDown={onKeyDown}
       >
         <div className="flex items-center gap-2 border-b border-border px-3">
-          <Search className="size-4 shrink-0 text-ink-faint" aria-hidden="true" />
+          <IoSearchOutline className="size-4 shrink-0 text-ink-faint" aria-hidden="true" />
           <input
             autoFocus
             value={query}
@@ -186,7 +186,7 @@ export function Combobox({
                     active && "bg-action-subtle",
                   )}
                 >
-                  <Check
+                  <IoCheckmarkOutline
                     className={cn(
                       "mt-px size-4 shrink-0 text-action",
                       !isSelected && "invisible",

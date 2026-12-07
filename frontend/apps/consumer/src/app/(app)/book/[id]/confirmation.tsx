@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { CalendarPlus, Check, MapPin } from "lucide-react";
+import { IoCalendarOutline, IoCheckmarkOutline, IoLocationOutline } from "react-icons/io5";
 import type { Address, ServiceDetail } from "@cfc/types";
 import {
   Button,
@@ -54,7 +54,7 @@ export function ConfirmationStep({
         )}
         aria-hidden="true"
       >
-        <Check className="size-8" />
+        <IoCheckmarkOutline className="size-8" />
       </span>
 
       <h1 className="mt-4 text-title font-extrabold tracking-tight text-ink md:text-title-lg">
@@ -71,7 +71,7 @@ export function ConfirmationStep({
           readable later. Teal head, code at display weight, selectable. */}
       <div className="rounded-card bg-surface shadow-sm mt-6 overflow-hidden text-left">
         <div className="flex items-center gap-2 bg-action px-4 py-3 text-on-action">
-          <Check className="size-4 shrink-0" aria-hidden="true" />
+          <IoCheckmarkOutline className="size-4 shrink-0" aria-hidden="true" />
           <p className="text-body font-bold">Booking reference</p>
         </div>
 
@@ -95,7 +95,7 @@ export function ConfirmationStep({
             <div>
               <dt className="text-caption font-semibold uppercase tracking-wide text-ink-muted">Address</dt>
               <dd className="mt-1 flex items-start gap-1 text-body font-semibold text-ink">
-                <MapPin
+                <IoLocationOutline
                   className="mt-px size-3 shrink-0 text-ink-faint"
                   aria-hidden="true"
                 />
@@ -190,7 +190,7 @@ function AddToCalendar({
 
   return (
     <Button variant="secondary" className="flex-1" onClick={download}>
-      <CalendarPlus />
+      <IoCalendarOutline />
       Add to calendar
     </Button>
   );

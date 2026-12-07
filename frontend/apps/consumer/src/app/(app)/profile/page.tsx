@@ -2,18 +2,8 @@
 
 import * as React from "react";
 import Link from "next/link";
-import {
-  Briefcase,
-  ChevronRight,
-  Camera,
-  HelpCircle,
-  House,
-  LogOut,
-  MapPin,
-  Settings,
-  Share2,
-  Wallet,
-} from "lucide-react";
+import { Briefcase, Camera, House, Settings, Wallet } from "lucide-react";
+import { IoChevronForwardOutline, IoHelpCircleOutline, IoLogOutOutline, IoLocationOutline, IoShareSocialOutline } from "react-icons/io5";
 import {
   deleteAddress,
   getAddresses,
@@ -125,7 +115,7 @@ function ProfilePageInner() {
               {displayPhone(profile.phone)}
             </p>
             <p className="mt-1 flex items-center gap-1 text-caption text-ink-muted">
-              <MapPin className="size-3 shrink-0" aria-hidden="true" />
+              <IoLocationOutline className="size-3 shrink-0" aria-hidden="true" />
               {profile.area}
             </p>
           </div>
@@ -175,10 +165,10 @@ function ProfilePageInner() {
             <RowLink icon={<Wallet />} label="Wallet and payments" href="/wallet" />
           </li>
           <li>
-            <RowLink icon={<Share2 />} label="Refer and earn" href="/refer" />
+            <RowLink icon={<IoShareSocialOutline />} label="Refer and earn" href="/refer" />
           </li>
           <li>
-            <RowLink icon={<HelpCircle />} label="Help and support" href="/support" />
+            <RowLink icon={<IoHelpCircleOutline />} label="Help and support" href="/support" />
           </li>
           <li>
             <RowLink icon={<Settings />} label="Settings" href="/settings" />
@@ -194,7 +184,7 @@ function ProfilePageInner() {
         asChild
       >
         <Link href="/login">
-          <LogOut />
+          <IoLogOutOutline />
           Sign out
         </Link>
       </Button>
@@ -336,7 +326,7 @@ function RowBody({
       {detail !== undefined && (
         <span className="shrink-0 text-small text-ink-muted">{detail}</span>
       )}
-      <ChevronRight className="size-4 shrink-0 text-ink-muted" aria-hidden="true" />
+      <IoChevronForwardOutline className="size-4 shrink-0 text-ink-muted" aria-hidden="true" />
     </>
   );
 }
@@ -494,7 +484,7 @@ function AddressesSheet({
       .finally(() => setBusy(false));
   };
 
-  const LABEL_ICON = { home: House, work: Briefcase, other: MapPin } as const;
+  const LABEL_ICON = { home: House, work: Briefcase, other: IoLocationOutline } as const;
   const LABEL_TEXT = { home: "Home", work: "Work", other: "Other" } as const;
 
   return (

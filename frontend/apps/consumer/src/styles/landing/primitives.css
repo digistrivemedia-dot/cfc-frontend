@@ -14,7 +14,7 @@
 .cfc-page section[id], .cfc-page main[id] { scroll-margin-top: 88px; }
 .cfc-page .sec-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 28px; }
 .cfc-page .sec-head p { color: var(--muted); margin-top: 8px; max-width: 46ch; font-size: .95rem; }
-.cfc-page .sec-link { color: var(--teal-deep); font-weight: 600; font-size: .9rem; white-space: nowrap; border-bottom: 1.5px solid rgba(15, 179, 166, .35); padding-bottom: 2px; }
+.cfc-page .sec-link { color: var(--teal-deep); font-weight: 600; font-size: .9rem; white-space: nowrap; border-bottom: 1.5px solid rgba(9, 180, 180, .35); padding-bottom: 2px; }
 .cfc-page .sec-link:hover { border-color: var(--teal-deep); }
 
 /* ---------- buttons ---------- */
@@ -29,9 +29,9 @@
 /* spec 3: coloured buttons move to a LIGHTER shade plus a coloured glow. This
    was var(--teal-deep), i.e. it darkened on hover - the one thing spec 3
    forbids outright. */
-.cfc-page .btn-primary:hover { background: #07D2CE; box-shadow: 0 10px 26px -8px rgba(2, 186, 188, .75); }
+.cfc-page .btn-primary:hover { background: #0FB7B6; box-shadow: 0 10px 26px -8px rgba(9, 180, 180, .75); }
 .cfc-page .btn-ghost { background: #fff; color: var(--ink); border: 1.5px solid var(--line); }
-.cfc-page .btn-ghost:hover { background: #fff; border-color: var(--teal); color: var(--teal-ink); box-shadow: 0 4px 12px -6px rgba(16, 41, 76, .22); }
+.cfc-page .btn-ghost:hover { background: #fff; border-color: var(--teal); color: var(--teal-ink); box-shadow: 0 4px 12px -6px rgba(0, 8, 24, .22); }
 /* raised from .12/.3: at those values the secondary CTA barely separated from
    the band it sits on */
 .cfc-page .btn-clear { background: rgba(255, 255, 255, .16); color: #fff; border: 1.5px solid rgba(255, 255, 255, .55); }

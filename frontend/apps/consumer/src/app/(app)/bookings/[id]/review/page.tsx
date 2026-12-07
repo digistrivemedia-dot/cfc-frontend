@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { ArrowLeft, Check, Star } from "lucide-react";
+import { IoArrowBackOutline, IoCheckmarkOutline, IoStarOutline } from "react-icons/io5";
 import { chipsFor, getMyBooking, submitReview } from "@cfc/mocks";
 import type { ConsumerBooking } from "@cfc/types";
 import {
@@ -104,7 +104,7 @@ function ReviewPageInner() {
     return (
       <div className="mx-auto max-w-screen-sm px-4 py-12 md:px-6">
         <ErrorState
-          icon={<Star />}
+          icon={<IoStarOutline />}
           title="This job is not finished yet"
           description="You can rate it once you have confirmed completion with your code."
           action={{
@@ -125,7 +125,7 @@ function ReviewPageInner() {
           className="inline-flex size-tile-lg items-center justify-center rounded-full bg-action text-on-action shadow-md"
           aria-hidden="true"
         >
-          <Check className="size-8" />
+          <IoCheckmarkOutline className="size-8" />
         </span>
         <h1 className="mt-4 text-title font-bold text-ink">
           {done ? "Thank you" : "Already rated"}
@@ -149,7 +149,7 @@ function ReviewPageInner() {
         href={`/bookings/${booking.id}`}
         className="inline-flex items-center gap-1 text-caption text-ink-muted hover:text-action"
       >
-        <ArrowLeft className="size-3" aria-hidden="true" />
+        <IoArrowBackOutline className="size-3" aria-hidden="true" />
         Booking details
       </Link>
 

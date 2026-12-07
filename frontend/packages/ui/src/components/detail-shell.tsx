@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ChevronDown } from "lucide-react";
+import { IoChevronDownOutline } from "react-icons/io5";
 import { cn } from "../lib/cn";
 
 /**
@@ -93,7 +93,7 @@ export function DetailCard({
                 className="flex items-center gap-2 rounded-pill text-heading font-semibold text-ink"
               >
                 {title}
-                <ChevronDown
+                <IoChevronDownOutline
                   className={cn(
                     "size-4 text-ink-faint transition-transform duration-fast",
                     !open && "-rotate-90",

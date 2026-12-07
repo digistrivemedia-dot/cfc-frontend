@@ -58,50 +58,47 @@
 
 /* ============================================================
    CityFamilyCare — design tokens
-   Palette lifted from the app Figma: teal brand, navy ink,
-   support blue from the offer banner. No orange anywhere.
+   Palette now matched to cfc-consumer-mobile/src/theme/colors.ts,
+   the client's approved native-app reference — see brand.css for
+   the full mapping notes. These must stay in sync with brand.css:
+   both read the same source, just under different token names.
    ============================================================ */
-/* Palette per the client's approved colour spec - every hex sampled from their own
-   Figma. The token NAMES are unchanged so the ~400 references across this file
-   keep working; only the values moved.
-
-   Rule 0 of the spec: every colour that fills a shape must be vivid. Nothing in
-   the 25-60% saturation band as a background, and no dark navy or charcoal
-   fills. Two earlier versions were rejected for exactly that. */
 :root {
-  --teal: #02BABC;        /* his category tiles + confirm tick - 98% sat */
-  --teal-deep: #01A09E;   /* reserved darker teal */
-  /* Teal TEXT. Shipped as his exact fill colour rather than the spec's darker
-     #017E80: an open client decision, see ARCHITECTURE.md 8.2. Swap this one value to
-     #017E80 to get the accessible variant - every piece of teal text on the
-     page resolves through here, and the fills do not move. */
-  --teal-ink: #02BABC;
-  --teal-wash: #E2F7F7;   /* pale teal wash */
-  --blue: #2464D0;        /* his blue category tiles - 70% sat */
-  --blue-deep: #1B4FA8;   /* blue text on light pills */
-  --blue-wash: #E9F0FC;   /* pale blue wash */
-  --ocean: #015EA3;       /* his offer-banner blue - SMALL AREAS ONLY, see spec 5 */
-  --panel-l: #C3E9F2;     /* his price chip - card media panels */
-  --orange: #F47B20;      /* rationed to exactly 4 uses, see spec 4 */
-  --orange-bright: #FF9440;
-  --yellow: #F5A623;      /* rating stars only */
-  --ink: #0E2A47;         /* headings + body */
-  --ink-2: #2F4E76;       /* secondary text */
-  --muted: #6A83A0;       /* captions, meta */
-  --paper: #F1FAFB;       /* hero ground */
-  --line: #E3ECF4;
-  --line-soft: #F0F5FB;
+  --teal: #09B4B4;        /* mobile teal.action — primary CTA fill */
+  --teal-deep: #1BA4AA;   /* mobile teal.badge — darker */
+  --teal-ink: #09B4B4;    /* teal TEXT, shipped as the same fill colour */
+  --teal-wash: #D3F3F4;   /* mobile surface.iconTeal */
+  --blue: #2264D3;        /* mobile blue.core */
+  --blue-deep: #2C60CF;   /* mobile blue.badge — darker */
+  --blue-wash: #D6E6F1;   /* mobile surface.notice */
+  --ocean: #2C60CF;        /* small areas only; mobile has no separate third blue, reuses blue.badge */
+  --blue-soft: #397CE5;    /* mobile blue.soft — a third, lighter blue for variety within the blue family */
+  --teal-soft: #61D2CC;    /* mobile teal.soft — the softened tile tone, e.g. Home Cleaning */
+  --panel-l: #8ECCE4;     /* mobile surface.hero — card media panels */
+  --banner-1: #027FAB;    /* mobile's OfferBanner gradient, stop 1 */
+  --banner-2: #0068A3;    /* mobile's OfferBanner gradient, stop 2 */
+  --banner-3: #01509C;    /* mobile's OfferBanner gradient, stop 3 */
+  --orange: #F47014;      /* mobile accent.brand — rationed, see brand.css */
+  --orange-bright: #FF8A3D;
+  --yellow: #E4B028;      /* mobile accent.star — rating stars only */
+  --ink: #000818;         /* mobile text.heading / text.body */
+  --ink-2: #2D3646;       /* derived midpoint — mobile has no third text tier */
+  --muted: #5A6474;       /* mobile text.muted */
+  --paper: #EFEFEF;       /* mobile surface.field — the one quiet alternating-section tone mobile actually uses; cards themselves stay white, see brand.css */
+  --orange-wash: #FDEEE0; /* derived — a light wash, completing the orange trio the way teal/blue already have one */
+  --line: #E4E4E4;        /* mobile border.card */
+  --line-soft: #EDEDED;
   --white: #fff;
 
-  --r-sm: 10px;
-  --r-md: 14px;
-  --r-lg: 20px;
-  --r-xl: 28px;
+  --r-sm: 6px;            /* mobile radii.sm */
+  --r-md: 12px;           /* mobile radii.tile */
+  --r-lg: 14px;           /* mobile radii.card */
+  --r-xl: 16px;           /* mobile radii.lg */
 
   /* neutral at rest - colour only ever appears in a hover glow (spec 3) */
-  --shadow-card: 0 2px 10px rgba(16, 41, 76, .06);
-  --shadow-lift: 0 10px 30px -14px rgba(16, 41, 76, .32);
-  --shadow-float: 0 22px 48px -22px rgba(16, 41, 76, .38);
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, .06);          /* mobile shadows.card */
+  --shadow-lift: 0 6px 20px -10px rgba(16, 41, 76, .22); /* derived, softened to match */
+  --shadow-float: 0 14px 32px -16px rgba(16, 41, 76, .26); /* derived, softened to match */
 
   --max: 1180px;
   --pad: 24px;

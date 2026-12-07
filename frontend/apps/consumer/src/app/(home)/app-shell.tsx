@@ -1,44 +1,30 @@
 "use client";
 
 import * as React from "react";
+import { IoHomeOutline } from "react-icons/io5";
 import { getServices } from "@cfc/mocks";
 import type { ServiceDetail } from "@cfc/types";
-import { initCFCApp, type CFCAppHandle } from "./home/interactions";
 import { AppHeader } from "./app-header";
-import { CfcSprite } from "./cfc-sprite";
 import { SiteFooter } from "./site-footer";
 import type { CategoryTile } from "./use-catalogue";
 import "../../styles/landing/index.css";
 
 /**
- * The signed-in shell: sprite, header, page, footer.
+ * The signed-in shell: header, page, footer.
  *
- * One component so every screen behind a sign-in renders the SAME chrome. The
- * three pieces have to travel together:
+ * One component so every screen behind a sign-in renders the SAME chrome.
+ * `.cfc-page` is what `styles/landing/` scopes all of its rules under, so the
+ * wrapper below is required for any of this to be styled at all.
  *
- *  - `CfcSprite` defines the symbols every `<use href="#i-...">` resolves
- *    against. Without it the header and footer icons render blank.
- *  - `.cfc-page` is what `styles/landing/` scopes all of its rules under, so
- *    the wrapper is required for any of this to be styled at all.
- *  - `initCFCApp()` binds the header's behaviour by id (address picker,
- *    search, cart, account menu). Rendering the markup without it gives a
- *    header that looks right and does nothing.
+ * `AppHeader` and `SiteFooter` own their own behaviour in React now (address
+ * picker, search, cart, account menu, sticky shadow) - nothing here needs
+ * `initCFCApp()`, which this shell used to call for exactly that reason.
  *
  * `styles/landing/` is imported here rather than in the layout so it arrives
  * with the markup that needs it.
  */
 export function AppShell({ children }: { children: React.ReactNode }) {
-  const handle = React.useRef<CFCAppHandle | null>(null);
   const [tiles, setTiles] = React.useState<CategoryTile[]>([]);
-
-  React.useEffect(() => {
-    const h = initCFCApp();
-    handle.current = h;
-    return () => {
-      handle.current = null;
-      h();
-    };
-  }, []);
 
   // The footer lists the first six sub-categories. Read once here so every
   // screen in the group shows the same six without fetching its own.
@@ -55,7 +41,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           out.push({
             name: s.subCategoryName,
             label: s.subCategoryName,
-            icon: "i-home",
+            icon: IoHomeOutline,
             priceLabel: "",
             href: `/categories?sub=${encodeURIComponent(s.subCategoryName)}`,
             serviceCount: 0,
@@ -76,8 +62,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <>
-      <CfcSprite />
-
       {/* `cfc-chrome`, not `cfc-page`.
  
           Two things have to be true at once here, and they pull against each

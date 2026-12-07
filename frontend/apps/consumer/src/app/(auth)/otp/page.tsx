@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { RefreshCw } from "lucide-react";
+import { IoRefreshOutline } from "react-icons/io5";
 import { Button, toast } from "@cfc/ui";
 import { verifyOtp, sendOtp } from "@cfc/mocks";
 import { AuthShell } from "@/components/auth-shell";
@@ -259,7 +259,7 @@ function OtpInner() {
             onClick={handleResend}
             disabled={resending}
           >
-            <RefreshCw className="size-4" />
+            <IoRefreshOutline className="size-4" />
             {resending ? "Resending\u2026" : "Resend OTP"}
           </button>
         )}

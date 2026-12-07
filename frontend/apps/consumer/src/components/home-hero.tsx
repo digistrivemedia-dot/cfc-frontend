@@ -1,11 +1,6 @@
 import Link from "next/link";
-import {
-  ArrowRight,
-  BadgeCheck,
-  MapPin,
-  ShieldCheck,
-  Wallet,
-} from "lucide-react";
+import { BadgeCheck, Wallet } from "lucide-react";
+import { IoArrowForwardOutline, IoLocationOutline, IoShieldCheckmarkOutline } from "react-icons/io5";
 import { cn, formatCurrency } from "@cfc/ui";
 
 /**
@@ -41,7 +36,7 @@ import { cn, formatCurrency } from "@cfc/ui";
 const PROMISES = [
   { icon: Wallet, label: "Fixed, upfront pricing" },
   { icon: BadgeCheck, label: "Verified professionals" },
-  { icon: ShieldCheck, label: "30-day warranty" },
+  { icon: IoShieldCheckmarkOutline, label: "30-day warranty" },
 ] as const;
 
 export function HomeHero({
@@ -63,7 +58,7 @@ export function HomeHero({
           </h1>
           {area && (
             <p className="flex items-center gap-1 text-small text-ink-muted">
-              <MapPin
+              <IoLocationOutline
                 className="size-4 shrink-0 text-action"
                 aria-hidden="true"
               />
@@ -133,7 +128,7 @@ export function HomeHero({
                   )}
                 >
                   Explore services
-                  <ArrowRight className="size-4" aria-hidden="true" />
+                  <IoArrowForwardOutline className="size-4" aria-hidden="true" />
                 </Link>
 
                 {/* Points at a real service rather than a generic route:

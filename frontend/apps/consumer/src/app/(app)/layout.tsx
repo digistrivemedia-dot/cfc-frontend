@@ -2,8 +2,7 @@
  * Authenticated app route group layout.
  *
  * Every screen behind a sign-in renders the SAME chrome as the signed-in home:
- * the approved app bar, the icon sprite it depends on, and the approved
- * footer. `AppShell` carries all three.
+ * the approved app bar and the approved footer. `AppShell` carries both.
  *
  * This used to assemble its own: `ConsumerTopBar`, `ConsumerMobileTopBar`,
  * `ConsumerBottomNav` and `ConsumerFooter`, all built in Tailwind and all

@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { DayPicker } from "react-day-picker";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { IoChevronBackOutline, IoChevronForwardOutline } from "react-icons/io5";
 import { cn } from "../lib/cn";
 
 export type CalendarProps = React.ComponentProps<typeof DayPicker>;
@@ -61,9 +61,9 @@ export function Calendar({ className, classNames, ...props }: CalendarProps) {
       components={{
         Chevron: ({ orientation, ...rest }) =>
           orientation === "left" ? (
-            <ChevronLeft className="size-4" {...rest} />
+            <IoChevronBackOutline className="size-4" {...rest} />
           ) : (
-            <ChevronRight className="size-4" {...rest} />
+            <IoChevronForwardOutline className="size-4" {...rest} />
           ),
       }}
       {...props}

@@ -4,13 +4,8 @@ import * as React from "react";
 import { Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import {
-  BellOff,
-  CalendarCheck,
-  Clock,
-  FileText,
-  Tag,
-} from "lucide-react";
+import { BellOff, CalendarCheck, FileText, Tag } from "lucide-react";
+import { IoTimeOutline } from "react-icons/io5";
 import {
   getNotifications,
   markAllNotificationsRead,
@@ -61,7 +56,7 @@ const KIND_META: Record<
   // that is trying to persuade rather than inform, and in neutral grey it read
   // as the least important row in a list it is meant to lead.
   offer: { icon: Tag, tint: "bg-promo-subtle text-promo" },
-  reminder: { icon: Clock, tint: "bg-neutral-subtle text-ink-muted" },
+  reminder: { icon: IoTimeOutline, tint: "bg-neutral-subtle text-ink-muted" },
 };
 
 function NotificationsInner() {

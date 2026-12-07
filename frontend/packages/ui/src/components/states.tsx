@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Loader2, SearchX, ShieldOff } from "lucide-react";
+import { IoReloadOutline, IoSearchOutline, IoShieldOutline } from "react-icons/io5";
 import { cn } from "../lib/cn";
 import { Button } from "../primitives/button";
 
@@ -110,7 +110,7 @@ export function NoResultsState({
 }) {
   return (
     <StateFrame
-      icon={<SearchX />}
+      icon={<IoSearchOutline />}
       iconClassName="bg-canvas text-ink-muted"
       title={title}
       description={description}
@@ -150,7 +150,7 @@ export function ForbiddenState({
 }) {
   return (
     <StateFrame
-      icon={<ShieldOff />}
+      icon={<IoShieldOutline />}
       iconClassName="bg-canvas text-ink-muted"
       title={title}
       description={description}
@@ -181,7 +181,7 @@ export function LoadingState({
       role="status"
       aria-live="polite"
     >
-      <Loader2 className="size-6 animate-spin text-ink-faint" aria-hidden="true" />
+      <IoReloadOutline className="size-6 animate-spin text-ink-faint" aria-hidden="true" />
       <p className="text-body text-ink-muted">{label}</p>
     </div>
   );

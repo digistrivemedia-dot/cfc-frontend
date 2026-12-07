@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowRight, ShoppingCart, X } from "lucide-react";
+import { IoArrowForwardOutline, IoCartOutline, IoCloseOutline } from "react-icons/io5";
 import { cn, formatCurrency } from "@cfc/ui";
 import { useCart } from "@/lib/cart";
 
@@ -124,7 +124,7 @@ export function CartBar() {
           )}
         >
         <span className="relative flex size-tile shrink-0 items-center justify-center rounded-control bg-action-subtle text-action">
-          <ShoppingCart className="size-4" aria-hidden="true" />
+          <IoCartOutline className="size-4" aria-hidden="true" />
           <span
             className="tabular absolute -right-1 -top-1 flex size-4 items-center justify-center rounded-full bg-action text-caption font-semibold leading-none text-on-action"
             aria-hidden="true"
@@ -179,7 +179,7 @@ export function CartBar() {
           )}
         >
           Checkout
-          <ArrowRight className="size-4" aria-hidden="true" />
+          <IoArrowForwardOutline className="size-4" aria-hidden="true" />
         </Link>
 
         {/* Dismiss — DESKTOP ONLY, and exactly as it was before: a quiet
@@ -200,7 +200,7 @@ export function CartBar() {
             "focus-visible:outline-none focus-visible:outline-focus",
           )}
         >
-          <X className="size-5" aria-hidden="true" />
+          <IoCloseOutline className="size-5" aria-hidden="true" />
         </button>
 
         {/* Dismiss — MOBILE ONLY, in the card's top-right corner.
@@ -232,7 +232,7 @@ export function CartBar() {
               "border border-border bg-surface text-ink-muted shadow-md",
             )}
           >
-            <X className="size-3" aria-hidden="true" />
+            <IoCloseOutline className="size-3" aria-hidden="true" />
           </span>
         </button>
       </div>

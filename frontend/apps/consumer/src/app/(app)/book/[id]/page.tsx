@@ -3,14 +3,8 @@
 import * as React from "react";
 import { Suspense } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
-import {
-  ArrowLeft,
-  Briefcase,
-  Check,
-  House,
-  MapPin,
-  Plus,
-} from "lucide-react";
+import { Briefcase, House } from "lucide-react";
+import { IoArrowBackOutline, IoCheckmarkOutline, IoLocationOutline, IoAddOutline } from "react-icons/io5";
 import {
   createBooking,
   getAddresses,
@@ -72,7 +66,7 @@ type Step = "options" | "slot" | "address" | "summary" | "payment" | "done";
 const LABEL_ICON = {
   home: House,
   work: Briefcase,
-  other: MapPin,
+  other: IoLocationOutline,
 } as const;
 
 const LABEL_TEXT = {
@@ -439,7 +433,7 @@ function BookInner() {
             }}
             className="inline-flex items-center gap-1 text-caption text-ink-muted hover:text-action"
           >
-            <ArrowLeft className="size-3" aria-hidden="true" />
+            <IoArrowBackOutline className="size-3" aria-hidden="true" />
             {step === "slot" && hasOptions === false
               ? "Back to service"
               : BACK_LABEL[step]}
@@ -635,7 +629,7 @@ function Steps({
               )}
               aria-hidden="true"
             >
-              {done ? <Check className="size-4" /> : i + 1}
+              {done ? <IoCheckmarkOutline className="size-4" /> : i + 1}
             </span>
             <span
               className={cn(
@@ -852,7 +846,7 @@ function AddressStep({
         <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-3">
           <h2 className="text-small font-semibold text-ink">Where to?</h2>
           <Button variant="ghost" size="sm" onClick={onAdd}>
-            <Plus />
+            <IoAddOutline />
             Add new
           </Button>
         </div>

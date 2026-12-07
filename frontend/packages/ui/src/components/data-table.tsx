@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ArrowDown, ArrowUp, ChevronsUpDown, TriangleAlert } from "lucide-react";
+import { IoArrowDownOutline, IoArrowUpOutline, IoSwapVerticalOutline, IoWarningOutline } from "react-icons/io5";
 import { cn } from "../lib/cn";
 import {
   Table,
@@ -221,7 +221,7 @@ export function DataTable<T>({
     if (error) {
       return (
         <ErrorState
-          icon={<TriangleAlert />}
+          icon={<IoWarningOutline />}
           title="This list could not load"
           description={error}
           {...(onRetry ? { action: { label: "Try again", onClick: onRetry } } : {})}
@@ -435,11 +435,11 @@ export function DataTable<T>({
 
 function SortIcon({ active, dir }: { active: boolean; dir: SortDir }) {
   if (!active)
-    return <ChevronsUpDown className="size-4 text-ink-faint" aria-hidden="true" />;
+    return <IoSwapVerticalOutline className="size-4 text-ink-faint" aria-hidden="true" />;
   return dir === "asc" ? (
-    <ArrowUp className="size-4 text-action" aria-hidden="true" />
+    <IoArrowUpOutline className="size-4 text-action" aria-hidden="true" />
   ) : (
-    <ArrowDown className="size-4 text-action" aria-hidden="true" />
+    <IoArrowDownOutline className="size-4 text-action" aria-hidden="true" />
   );
 }
 

@@ -30,7 +30,7 @@
    A crisp 1px edge plus a soft lift, both in palette navy rather than black. */
 .cfc-page .hdr.stuck {
   border-bottom-color: var(--line);
-  box-shadow: 0 1px 0 rgba(11, 34, 57, .06), 0 6px 16px -8px rgba(11, 34, 57, .18);
+  box-shadow: 0 1px 0 rgba(0, 8, 24, .06), 0 6px 16px -8px rgba(0, 8, 24, .18);
 }
 .cfc-page .hdr-in { display: flex; align-items: center; gap: 18px; height: 72px; }
 
@@ -39,7 +39,7 @@
   width: 38px; height: 38px; border-radius: 11px;
   background: var(--teal);
   color: #fff; display: grid; place-items: center;
-  box-shadow: 0 8px 18px -10px rgba(2, 186, 188, .9);
+  box-shadow: 0 8px 18px -10px rgba(9, 180, 180, .9);
 }
 .cfc-page .logo-mark .ic { width: 20px; height: 20px; stroke-width: 1.8; }
 .cfc-page .logo-text { font-weight: 800; letter-spacing: -.03em; font-size: 1.06rem; line-height: 1.05; }
@@ -75,7 +75,7 @@
    it read as a heavy outline rather than as a hover. */
 .cfc-page .loc:hover {
   border-color: var(--teal);
-  box-shadow: 0 4px 12px -6px rgba(16, 41, 76, .22);
+  box-shadow: 0 4px 12px -6px rgba(0, 8, 24, .22);
 }
 .cfc-page .loc .ic { width: 17px; height: 17px; color: var(--teal-ink); }
 /* was --muted, which was picked against a white pill and is too faint on the tint */
@@ -132,7 +132,7 @@
   display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start;
   /* tinted, borderless - the panel is the coloured object on a white page, and
      the tint is its own edge. It was white-on-tint, which is the inverse. */
-  background: #EEF4FC; border-radius: var(--r-xl);
+  background: var(--panel-l); border-radius: var(--r-xl);
   padding: 44px 46px;
 }
 .cfc-page .app-copy, .cfc-page .app-cities { min-width: 0; }
@@ -145,7 +145,7 @@
 /* solid blue, per the reference - the one place blue leads a CTA */
 .cfc-page .btn-android { background: var(--blue); color: #fff; }
 .cfc-page .btn-android:hover {
-  background: #3C80F0; box-shadow: 0 10px 26px -8px rgba(36, 100, 208, .7);
+  background: var(--blue-soft); box-shadow: 0 10px 26px -8px rgba(57, 124, 229, .7);
 }
 .cfc-page .city-list { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
 /* white pills on the tinted panel, per the reference. These were teal-wash for
@@ -156,7 +156,7 @@
 }
 /* the resting pill is white now, so the old `background: #fff` hover changed
    nothing. A teal ring plus a soft lift off the tinted ground instead. */
-.cfc-page .city:hover { color: var(--teal-ink); border-color: var(--teal); box-shadow: 0 4px 12px -6px rgba(16, 41, 76, .22); }
+.cfc-page .city:hover { color: var(--teal-ink); border-color: var(--teal); box-shadow: 0 4px 12px -6px rgba(0, 8, 24, .22); }
 /* the city you are browsing, per the reference: a teal border, nothing louder */
 .cfc-page .city.is-active { border-color: var(--teal); color: var(--teal-ink); }
 /* the inverse of its neighbours, per the reference: tinted and borderless where
@@ -165,7 +165,7 @@
 
 /* spec 2: footer background #F5FAFC, headings --ink, links --muted. It was
    var(--ink) - a full-width dark navy fill, which spec 7 forbids. */
-.cfc-page .foot { background: #F5FAFC; color: var(--muted); padding: 60px 0 0; }
+.cfc-page .foot { background: var(--paper); color: var(--muted); padding: 60px 0 0; }
 .cfc-page .foot-grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 42px; padding-bottom: 46px; }
 .cfc-page .foot .logo-text { color: var(--ink); }
 .cfc-page .foot-about { font-size: .875rem; margin-top: 18px; max-width: 34ch; }
@@ -183,7 +183,7 @@
 }
 .cfc-page .soc:nth-child(2), .cfc-page .soc:nth-child(3) { background: var(--blue); }
 .cfc-page .soc .ic { width: 18px; height: 18px; color: #fff; }
-.cfc-page .soc:hover { transform: translateY(-2px); box-shadow: 0 6px 16px -6px rgba(16, 41, 76, .35); }
+.cfc-page .soc:hover { transform: translateY(-2px); box-shadow: 0 6px 16px -6px rgba(0, 8, 24, .35); }
 .cfc-page .foot h4 { color: var(--ink); font-size: .9375rem; margin-bottom: 16px; }
 .cfc-page .foot li { margin-bottom: 11px; font-size: .875rem; }
 .cfc-page .foot li a:hover { color: var(--blue); }

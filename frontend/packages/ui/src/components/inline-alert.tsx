@@ -1,5 +1,5 @@
 import * as React from "react";
-import { CircleAlert, CircleCheck, Info, TriangleAlert, X } from "lucide-react";
+import { IoAlertCircleOutline, IoCheckmarkCircleOutline, IoInformationCircleOutline, IoWarningOutline, IoCloseOutline } from "react-icons/io5";
 import { cn } from "../lib/cn";
 import { Button } from "../primitives/button";
 
@@ -17,7 +17,7 @@ import { Button } from "../primitives/button";
  */
 const TONE = {
   info: {
-    icon: Info,
+    icon: IoInformationCircleOutline,
     frame: "border-border bg-canvas",
     accent: "text-ink-muted",
   },
@@ -27,17 +27,17 @@ const TONE = {
    * Rationed the same way as the badges: green means done, not merely good.
    */
   live: {
-    icon: CircleCheck,
+    icon: IoCheckmarkCircleOutline,
     frame: "border-live-line bg-live-subtle",
     accent: "text-live-ink",
   },
   clock: {
-    icon: TriangleAlert,
+    icon: IoWarningOutline,
     frame: "border-clock-line bg-clock-subtle",
     accent: "text-clock-ink",
   },
   critical: {
-    icon: CircleAlert,
+    icon: IoAlertCircleOutline,
     frame: "border-critical-line bg-critical-subtle",
     accent: "text-critical-ink",
   },
@@ -91,7 +91,7 @@ export function InlineAlert({
           aria-label="Dismiss"
           className="-my-1 -mr-1 shrink-0"
         >
-          <X />
+          <IoCloseOutline />
         </Button>
       )}
     </div>

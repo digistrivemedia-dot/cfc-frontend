@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ChevronRight, Clock, Minus, Plus, Star } from "lucide-react";
+import { IoChevronForwardOutline, IoTimeOutline, IoRemoveOutline, IoAddOutline, IoStarOutline } from "react-icons/io5";
 import { Button, cn, formatCurrency } from "@cfc/ui";
 import { useCart } from "@/lib/cart";
 
@@ -152,7 +152,7 @@ export function ServiceCard({
           <div className="mt-2 flex flex-wrap items-center gap-2 text-caption text-ink-muted">
             {rating !== undefined && rating > 0 && (
               <span className="flex items-center gap-1 font-bold text-ink">
-                <Star
+                <IoStarOutline
                   className="size-3 fill-star text-star"
                   aria-hidden="true"
                 />
@@ -172,7 +172,7 @@ export function ServiceCard({
             )}
             {duration && (
               <span className="flex items-center gap-1">
-                <Clock className="size-3" aria-hidden="true" />
+                <IoTimeOutline className="size-3" aria-hidden="true" />
                 <span className="tabular">{duration}</span>
               </span>
             )}
@@ -192,7 +192,7 @@ export function ServiceCard({
           )}
         >
           View details
-          <ChevronRight className="size-3" aria-hidden="true" />
+          <IoChevronForwardOutline className="size-3" aria-hidden="true" />
         </Link>
 
         {/* The money, below a dashed rule. Pinned with mt-auto so every card in
@@ -215,7 +215,7 @@ export function ServiceCard({
                   "focus-visible:outline-none focus-visible:outline-focus",
                 )}
               >
-                <Minus className="size-4" aria-hidden="true" />
+                <IoRemoveOutline className="size-4" aria-hidden="true" />
               </button>
               <span
                 className="tabular w-5 text-center text-small font-bold text-ink"
@@ -233,7 +233,7 @@ export function ServiceCard({
                   "focus-visible:outline-none focus-visible:outline-focus",
                 )}
               >
-                <Plus className="size-4" aria-hidden="true" />
+                <IoAddOutline className="size-4" aria-hidden="true" />
               </button>
             </span>
           ) : (
@@ -255,7 +255,7 @@ export function ServiceCard({
                 })
               }
             >
-              <Plus className="size-4" />
+              <IoAddOutline className="size-4" />
               Add
             </Button>
           )}

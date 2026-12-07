@@ -1,5 +1,5 @@
 import * as React from "react";
-import { X } from "lucide-react";
+import { IoCloseOutline } from "react-icons/io5";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../lib/cn";
 
@@ -103,7 +103,7 @@ export function Badge({
           aria-label={removeLabel}
           className="-mr-1 rounded-pill p-px text-current transition-colors duration-fast hover:bg-surface"
         >
-          <X className="size-3" />
+          <IoCloseOutline className="size-3" />
         </button>
       )}
     </span>

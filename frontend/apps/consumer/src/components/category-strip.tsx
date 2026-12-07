@@ -2,18 +2,19 @@
 
 import * as React from "react";
 import {
-  Bug,
-  Hammer,
-  LayoutGrid,
-  PaintRoller,
-  Plug,
-  Refrigerator,
-  Scissors,
-  Sparkles,
-  Stethoscope,
-  Wrench,
-  type LucideIcon,
-} from "lucide-react";
+  IoBugOutline,
+  IoBrushOutline,
+  IoConstructOutline,
+  IoCutOutline,
+  IoFlashOutline,
+  IoGridOutline,
+  IoHammerOutline,
+  IoMedkitOutline,
+  IoSparklesOutline,
+  IoTvOutline,
+  IoWaterOutline,
+} from "react-icons/io5";
+import type { IconType } from "react-icons";
 import { cn } from "@cfc/ui";
 
 /**
@@ -33,17 +34,17 @@ import { cn } from "@cfc/ui";
  * strip has to stay short enough to leave the page room to breathe.
  */
 
-const ICONS: Record<string, LucideIcon> = {
-  "Electrical & AC": Plug,
-  Cleaning: Sparkles,
-  Plumbing: Wrench,
-  "Pest control": Bug,
-  Appliance: Refrigerator,
-  Carpentry: Hammer,
-  Painting: PaintRoller,
-  Water: Wrench,
-  Beauty: Scissors,
-  Nursing: Stethoscope,
+const ICONS: Record<string, IconType> = {
+  "Electrical & AC": IoFlashOutline,
+  Cleaning: IoSparklesOutline,
+  Plumbing: IoConstructOutline,
+  "Pest control": IoBugOutline,
+  Appliance: IoTvOutline,
+  Carpentry: IoHammerOutline,
+  Painting: IoBrushOutline,
+  Water: IoWaterOutline,
+  Beauty: IoCutOutline,
+  Nursing: IoMedkitOutline,
 };
 
 export interface StripItem {
@@ -94,7 +95,7 @@ export function CategoryStrip({
           className="-mx-4 flex gap-2 overflow-x-auto px-4 py-3 scrollbar-none md:mx-0 md:px-0"
         >
           <Chip
-            icon={LayoutGrid}
+            icon={IoGridOutline}
             label="All services"
             active={active === null}
             onClick={() => onChange(null)}
@@ -102,7 +103,7 @@ export function CategoryStrip({
           {items.map(({ name, count }) => (
             <Chip
               key={name}
-              icon={ICONS[name] ?? Wrench}
+              icon={ICONS[name] ?? IoConstructOutline}
               label={name}
               count={count}
               active={active === name}
@@ -122,7 +123,7 @@ function Chip({
   active,
   onClick,
 }: {
-  icon: LucideIcon;
+  icon: IconType;
   label: string;
   count?: number | undefined;
   active: boolean;

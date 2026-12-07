@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Check, Plus, Minus, Star } from "lucide-react";
+import { IoCheckmarkOutline, IoAddOutline, IoRemoveOutline, IoStarOutline } from "react-icons/io5";
 import { cn, formatCurrency, toast } from "@cfc/ui";
 import { useCart } from "@/lib/cart";
 
@@ -122,7 +122,7 @@ export function ShopServiceCard({
         {rating !== undefined && rating > 0 && (
           <p className="mt-2 flex items-center gap-1 text-caption text-ink-muted">
             <span className="inline-flex items-center gap-1 rounded-pill bg-neutral-subtle px-2 py-1">
-              <Star
+              <IoStarOutline
                 className="size-3 text-star"
                 fill="currentColor"
                 aria-hidden="true"
@@ -163,7 +163,7 @@ export function ShopServiceCard({
                   "focus-visible:outline-none focus-visible:outline-focus",
                 )}
               >
-                <Minus className="size-4" aria-hidden="true" />
+                <IoRemoveOutline className="size-4" aria-hidden="true" />
               </button>
               <span
                 className="tabular w-4 text-center text-small font-semibold text-action"
@@ -181,7 +181,7 @@ export function ShopServiceCard({
                   "focus-visible:outline-none focus-visible:outline-focus",
                 )}
               >
-                <Plus className="size-4" aria-hidden="true" />
+                <IoAddOutline className="size-4" aria-hidden="true" />
               </button>
             </span>
           ) : (
@@ -210,7 +210,7 @@ export function ShopServiceCard({
                 "focus-visible:outline-none focus-visible:outline-focus",
               )}
             >
-              <Plus className="size-4" aria-hidden="true" />
+              <IoAddOutline className="size-4" aria-hidden="true" />
               Add
             </button>
           )}
@@ -220,7 +220,7 @@ export function ShopServiceCard({
       {/* A quiet confirmation, so the state is readable without counting. */}
       {inCart && (
         <p className="flex items-center gap-1 bg-action-subtle px-3 py-1 text-caption font-medium text-action">
-          <Check className="size-3" aria-hidden="true" />
+          <IoCheckmarkOutline className="size-3" aria-hidden="true" />
           Added
         </p>
       )}

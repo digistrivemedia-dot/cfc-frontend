@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { X } from "lucide-react";
+import { IoCloseOutline } from "react-icons/io5";
 import { cn } from "../lib/cn";
 
 export const Dialog = DialogPrimitive.Root;
@@ -34,7 +34,7 @@ export const DialogContent = React.forwardRef<
           className="absolute right-4 top-4 rounded-control p-1 text-ink-muted hover:bg-action-subtle hover:text-ink"
           aria-label="Close"
         >
-          <X className="size-5" />
+          <IoCloseOutline className="size-5" />
         </DialogPrimitive.Close>
       )}
     </DialogPrimitive.Content>

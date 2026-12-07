@@ -1,5 +1,5 @@
 import * as React from "react";
-import { ChevronRight } from "lucide-react";
+import { IoChevronForwardOutline } from "react-icons/io5";
 import { cn } from "../lib/cn";
 
 /**
@@ -70,7 +70,7 @@ export function PageHeader({
               return (
                 <li key={`${crumb.label}-${i}`} className="flex items-center gap-1">
                   {i > 0 && (
-                    <ChevronRight
+                    <IoChevronForwardOutline
                       className="size-3 text-ink-faint"
                       aria-hidden="true"
                     />

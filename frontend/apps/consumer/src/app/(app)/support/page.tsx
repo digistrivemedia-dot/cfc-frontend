@@ -3,7 +3,7 @@
 import * as React from "react";
 import { Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Bot, MessageSquare, Phone, Plus, Send, Sparkles } from "lucide-react";
+import { IoHardwareChipOutline, IoChatboxOutline, IoCallOutline, IoAddOutline, IoSendOutline, IoSparklesOutline } from "react-icons/io5";
 import {
   AI_ASSISTANT_IS_SHELL,
   SUPPORT_HOURS,
@@ -81,7 +81,7 @@ function SupportInner() {
         )}
       >
         <span className="flex size-tile-lg shrink-0 items-center justify-center rounded-control bg-action text-on-action">
-          <Phone className="size-5" aria-hidden="true" />
+          <IoCallOutline className="size-5" aria-hidden="true" />
         </span>
         <span className="min-w-0 flex-1">
           <span className="block text-body font-bold text-ink">
@@ -190,7 +190,7 @@ function HelpTab() {
           className="mt-3 w-full"
           onClick={() => setRaiseOpen(true)}
         >
-          <Plus />
+          <IoAddOutline />
           Raise a ticket
         </Button>
       </section>
@@ -229,7 +229,7 @@ function TicketsTab() {
       ) : rows.length === 0 ? (
         <div className="rounded-card bg-surface shadow-sm">
           <EmptyState
-            icon={<MessageSquare />}
+            icon={<IoChatboxOutline />}
             title="No tickets yet"
             description="Anything you raise with our team appears here."
           />
@@ -388,7 +388,7 @@ function TicketThreadSheet({
               disabled={reply.trim() === ""}
               aria-label="Send reply"
             >
-              <Send />
+              <IoSendOutline />
             </Button>
           </form>
         </SheetFooter>
@@ -539,7 +539,7 @@ function AssistantTab() {
                 )}
               >
                 {!m.mine && (
-                  <Bot
+                  <IoHardwareChipOutline
                     className="mt-px size-4 shrink-0 text-ink-muted"
                     aria-hidden="true"
                   />
@@ -551,7 +551,7 @@ function AssistantTab() {
           {busy && (
             <li className="flex justify-start">
               <div className="flex items-center gap-2 rounded-card border border-border bg-canvas p-3">
-                <Sparkles
+                <IoSparklesOutline
                   className="size-4 animate-pulse text-ink-muted"
                   aria-hidden="true"
                 />
@@ -581,7 +581,7 @@ function AssistantTab() {
             disabled={input.trim() === "" || busy}
             aria-label="Send"
           >
-            <Send />
+            <IoSendOutline />
           </Button>
         </form>
       </div>

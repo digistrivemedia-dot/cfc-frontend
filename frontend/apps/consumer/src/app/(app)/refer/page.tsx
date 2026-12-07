@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Check, Copy, Gift, Share2, Users } from "lucide-react";
+import { IoCheckmarkOutline, IoCopyOutline, IoGiftOutline, IoShareSocialOutline, IoPeopleOutline } from "react-icons/io5";
 import {
   REFERRAL_TERMS_ARE_PLACEHOLDER,
   getReferralProgramme,
@@ -152,7 +152,7 @@ function ReferPageInner() {
             className="flex-1"
             onClick={() => copy(programme.code, "Code")}
           >
-            {copied ? <Check /> : <Copy />}
+            {copied ? <IoCheckmarkOutline /> : <IoCopyOutline />}
             {copied ? "Copied" : "Copy code"}
           </Button>
 
@@ -162,7 +162,7 @@ function ReferPageInner() {
               className="flex-1"
               onClick={() => share(programme)}
             >
-              <Share2 />
+              <IoShareSocialOutline />
               Share
             </Button>
           ) : (
@@ -171,7 +171,7 @@ function ReferPageInner() {
               className="flex-1"
               onClick={() => copy(programme.shareUrl, "Link")}
             >
-              <Copy />
+              <IoCopyOutline />
               Copy link
             </Button>
           )}
@@ -210,17 +210,17 @@ function ReferPageInner() {
           <Tracker
             label="Invited"
             value={String(programme.invited)}
-            icon={<Users />}
+            icon={<IoPeopleOutline />}
           />
           <Tracker
             label="Booked"
             value={String(programme.converted)}
-            icon={<Check />}
+            icon={<IoCheckmarkOutline />}
           />
           <Tracker
             label="Earned"
             value={formatCurrency(programme.earnedPaise)}
-            icon={<Gift />}
+            icon={<IoGiftOutline />}
           />
         </dl>
 

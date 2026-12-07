@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import * as SelectPrimitive from "@radix-ui/react-select";
-import { Check, ChevronDown } from "lucide-react";
+import { IoCheckmarkOutline, IoChevronDownOutline } from "react-icons/io5";
 import { cn } from "../lib/cn";
 
 export const Select = SelectPrimitive.Root;
@@ -26,7 +26,7 @@ export const SelectTrigger = React.forwardRef<
   >
     {children}
     <SelectPrimitive.Icon asChild>
-      <ChevronDown className="size-4 shrink-0 text-ink-muted" />
+      <IoChevronDownOutline className="size-4 shrink-0 text-ink-muted" />
     </SelectPrimitive.Icon>
   </SelectPrimitive.Trigger>
 ));
@@ -73,7 +73,7 @@ export const SelectItem = React.forwardRef<
   >
     <span className="absolute left-2 flex size-4 items-center justify-center">
       <SelectPrimitive.ItemIndicator>
-        <Check className="size-4 text-action" />
+        <IoCheckmarkOutline className="size-4 text-action" />
       </SelectPrimitive.ItemIndicator>
     </span>
     <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>

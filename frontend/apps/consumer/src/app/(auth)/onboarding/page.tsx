@@ -2,18 +2,8 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import {
-  Shield,
-  CheckCircle2,
-  Star,
-  Wrench,
-  Home,
-  Sparkles,
-  HeartPulse,
-  Zap,
-  ChevronRight,
-  ChevronLeft,
-} from "lucide-react";
+import { Shield, CheckCircle2, HeartPulse, Zap, ChevronLeft } from "lucide-react";
+import { IoStarOutline, IoConstructOutline, IoHomeOutline, IoSparklesOutline, IoChevronForwardOutline } from "react-icons/io5";
 import { Button } from "@cfc/ui";
 
 /**
@@ -82,9 +72,9 @@ const SLIDES: SlideData[] = [
 /* ── Service grid for desktop hero ──────────────────────────────── */
 
 const SERVICES = [
-  { icon: Wrench, label: "AC Repair", price: "From \u20b9499" },
-  { icon: Home, label: "Home Cleaning", price: "From \u20b91,899" },
-  { icon: Sparkles, label: "Beauty & Salon", price: "From \u20b9599" },
+  { icon: IoConstructOutline, label: "AC Repair", price: "From \u20b9499" },
+  { icon: IoHomeOutline, label: "Home Cleaning", price: "From \u20b91,899" },
+  { icon: IoSparklesOutline, label: "Beauty & Salon", price: "From \u20b9599" },
   { icon: HeartPulse, label: "Nurse Care", price: "From \u20b91,299" },
 ];
 
@@ -188,14 +178,15 @@ export default function OnboardingPage() {
             Was `bg-structure` - a full-bleed dark navy band. That treatment was
             rejected twice by the client ("the page read as dark") and the
             approved design has no dark band anywhere: pale grounds, with the
-            colour carried by the objects sitting on them. bg-canvas is #F1FAFB,
-            the approved hero ground. */}
+            colour carried by the objects sitting on them. bg-canvas is white
+            now (matching cfc-consumer-mobile — see brand.css), separation
+            comes from the objects on it, not a tinted ground. */}
         <section className="bg-canvas px-panel py-panel-lg">
           <div className="mx-auto max-w-screen-lg">
             <div className="flex items-end justify-between gap-8">
               <div className="max-w-lg">
                 <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-action-subtle px-4 py-2">
-                  <Star className="size-4 text-action" />
+                  <IoStarOutline className="size-4 text-action" />
                   <span className="text-small font-medium text-action">
                     Verified professionals, fixed prices
                   </span>
@@ -218,7 +209,7 @@ export default function OnboardingPage() {
                     className="px-8"
                   >
                     Get started — it&apos;s free
-                    <ChevronRight className="size-5" />
+                    <IoChevronForwardOutline className="size-5" />
                   </Button>
                   <span className="text-small text-ink-muted">
                     No credit card required
@@ -319,7 +310,7 @@ export default function OnboardingPage() {
                 className="px-panel"
               >
                 Create your free account
-                <ChevronRight className="size-5" />
+                <IoChevronForwardOutline className="size-5" />
               </Button>
               <p className="mt-3 text-small text-ink-muted">
                 Already have an account?{" "}
@@ -414,7 +405,7 @@ export default function OnboardingPage() {
               onClick={advance}
             >
               {isLast ? "Get Started" : "Next"}
-              {!isLast && <ChevronRight className="size-5" />}
+              {!isLast && <IoChevronForwardOutline className="size-5" />}
             </Button>
           </div>
 

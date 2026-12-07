@@ -3,17 +3,8 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import {
-  ArrowRight,
-  Info,
-  Minus,
-  Plus,
-  IndianRupee,
-  Sparkles,
-  ShieldCheck,
-  ShoppingCart,
-  Trash2,
-} from "lucide-react";
+import { IndianRupee } from "lucide-react";
+import { IoArrowForwardOutline, IoInformationCircleOutline, IoRemoveOutline, IoAddOutline, IoSparklesOutline, IoShieldCheckmarkOutline, IoCartOutline, IoTrashOutline } from "react-icons/io5";
 import {
   Button,
   EmptyState,
@@ -95,7 +86,7 @@ export default function CartPage() {
           <h1 className="text-section text-ink">Your cart</h1>
           <div className="rounded-card bg-surface shadow-sm mt-5">
             <EmptyState
-              icon={<ShoppingCart />}
+              icon={<IoCartOutline />}
               title="Nothing to check out yet"
               description="Add a service and it will wait here until you are ready to book."
               action={{
@@ -140,11 +131,11 @@ export default function CartPage() {
           {lines.map((line) => (
             <li
               key={line.serviceId}
-              /* `--teal-wash` (#E2F7F7), the tint the client's mockup puts behind
-                 its cards. `bg-canvas` is #F1FAFB - within four points of the
-                 page itself, so the card had a border and nothing else
-                 separating it. This is a real step darker and reads as a
-                 surface rather than as a hairline on the page. */
+              /* `--teal-wash` (#D3F3F4, matching cfc-consumer-mobile's icon-well
+                 tint), the shade behind each card. `bg-canvas` is white now
+                 (see brand.css), so the card needs this wash rather than a
+                 border to read as a surface rather than a hairline on the
+                 page. */
               style={{ backgroundColor: "var(--teal-wash)" }}
               className="rounded-card bg-surface shadow-sm flex gap-3 border-action-line p-4 transition-all duration-base hover:border-action hover:shadow-md"
             >
@@ -161,12 +152,12 @@ export default function CartPage() {
                   square whether it holds a photo or a glyph. */}
               <Link
                 href={`/service/${line.serviceId}`}
-                /* `--panel-l` (#C3E9F2) is the exact colour the client's
-                   mockup uses behind its card media - the one sampled from
-                   the AC-repair screen's hero panel. `bg-clock-subtle` was a
-                   near-white blue that read as an empty box rather than as a
-                   panel holding something. Written as a CSS variable because
-                   the preset carries no colour key for it. */
+                /* `--panel-l` (#8ECCE4, matching cfc-consumer-mobile's
+                   Service Detail hero-panel colour) sits behind the card
+                   media. `bg-clock-subtle` was a near-white blue that read as
+                   an empty box rather than as a panel holding something.
+                   Written as a CSS variable because the preset carries no
+                   colour key for it. */
                 style={{ backgroundColor: "var(--panel-l)" }}
                 className="size-tile-lg shrink-0 overflow-hidden rounded-control focus-visible:outline-none focus-visible:outline-focus"
               >
@@ -188,7 +179,7 @@ export default function CartPage() {
                      tiles use - so it reads as artwork rather than as a fault. */
                   <span className="grid size-full place-items-center">
                     <span className="grid size-touch place-items-center rounded-full bg-surface text-clock">
-                      <Sparkles className="size-5" aria-hidden="true" />
+                      <IoSparklesOutline className="size-5" aria-hidden="true" />
                     </span>
                   </span>
                 )}
@@ -242,7 +233,7 @@ export default function CartPage() {
                         "focus-visible:outline-none focus-visible:outline-focus",
                       )}
                     >
-                      <Minus className="size-4" aria-hidden="true" />
+                      <IoRemoveOutline className="size-4" aria-hidden="true" />
                     </button>
                     <span
                       className="tabular w-5 text-center text-body font-bold text-ink"
@@ -262,7 +253,7 @@ export default function CartPage() {
                         "focus-visible:outline-none focus-visible:outline-focus",
                       )}
                     >
-                      <Plus className="size-4" aria-hidden="true" />
+                      <IoAddOutline className="size-4" aria-hidden="true" />
                     </button>
                   </span>
 
@@ -279,7 +270,7 @@ export default function CartPage() {
                       "focus-visible:outline-none focus-visible:outline-focus",
                     )}
                   >
-                    <Trash2 className="size-4" aria-hidden="true" />
+                    <IoTrashOutline className="size-4" aria-hidden="true" />
                     Remove
                   </button>
                 </div>
@@ -308,7 +299,7 @@ export default function CartPage() {
               )}
             >
               <span className="grid size-tile shrink-0 place-items-center rounded-control bg-action text-on-action">
-                <Plus className="size-5" aria-hidden="true" />
+                <IoAddOutline className="size-5" aria-hidden="true" />
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block text-body font-bold text-ink">
@@ -318,7 +309,7 @@ export default function CartPage() {
                   Book a deep clean and a plumbing visit in one go
                 </span>
               </span>
-              <ArrowRight
+              <IoArrowForwardOutline
                 className="size-4 shrink-0 text-action transition-transform duration-base group-hover:translate-x-0.5"
                 aria-hidden="true"
               />
@@ -386,7 +377,7 @@ export default function CartPage() {
               An info banner rather than grey text on a grey ground: it is the
               one caveat on the screen and it was the quietest thing on it. */}
           <p className="cfc-info mt-4">
-            <Info className="cfc-info-ic size-4" aria-hidden="true" />
+            <IoInformationCircleOutline className="cfc-info-ic size-4" aria-hidden="true" />
             <span>
               Visit charge, platform fee and GST are confirmed on the next step,
               before you pay.
@@ -400,7 +391,7 @@ export default function CartPage() {
             onClick={onCheckoutClick}
           >
             {signedIn ? "Continue to booking" : "Sign in to book"}
-            <ArrowRight className="size-4" />
+            <IoArrowForwardOutline className="size-4" />
           </Button>
 
           {lines.length > 1 && (
@@ -412,7 +403,7 @@ export default function CartPage() {
           )}
 
           <p className="mt-4 flex items-start gap-2 border-t border-border pt-4 text-caption text-ink-muted">
-            <ShieldCheck
+            <IoShieldCheckmarkOutline
               className="mt-px size-4 shrink-0 text-action"
               aria-hidden="true"
             />

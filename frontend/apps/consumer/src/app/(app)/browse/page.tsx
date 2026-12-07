@@ -2,19 +2,8 @@
 
 import * as React from "react";
 import Link from "next/link";
-import {
-  ArrowRight,
-  BadgeCheck,
-  CalendarCheck,
-  ChevronRight,
-  Quote,
-  RotateCcw,
-  ShieldCheck,
-  Sparkles,
-  Star,
-  Wallet,
-  X,
-} from "lucide-react";
+import { BadgeCheck, CalendarCheck, Quote, RotateCcw, Wallet } from "lucide-react";
+import { IoArrowForwardOutline, IoChevronForwardOutline, IoShieldCheckmarkOutline, IoSparklesOutline, IoStarOutline, IoCloseOutline } from "react-icons/io5";
 import {
   getActiveBooking,
   getBanners,
@@ -404,7 +393,7 @@ export default function HomePage() {
                   )}
                 >
                   {`View all ${browsable.length} categories`}
-                  <ChevronRight className="size-4" aria-hidden="true" />
+                  <IoChevronForwardOutline className="size-4" aria-hidden="true" />
                 </Link>
               )}
             </>
@@ -434,7 +423,7 @@ export default function HomePage() {
                 "focus-visible:outline-none focus-visible:outline-focus",
               )}
             >
-              <X className="size-3" aria-hidden="true" />
+              <IoCloseOutline className="size-3" aria-hidden="true" />
               Clear filter
             </button>
           </div>
@@ -613,7 +602,7 @@ function RebookCard({
           </span>
         </span>
       </span>
-      <ArrowRight
+      <IoArrowForwardOutline
         className="size-4 shrink-0 text-ink-faint transition-colors duration-fast group-hover:text-action"
         aria-hidden="true"
       />
@@ -759,7 +748,7 @@ function HowItWorks() {
 function WhyCfc() {
   const ITEMS = [
     {
-      icon: ShieldCheck,
+      icon: IoShieldCheckmarkOutline,
       title: "30-day warranty",
       body: "If the same problem returns within a month, we come back and fix it free.",
     },
@@ -858,7 +847,7 @@ function TestimonialCard({ review }: { review: Review }) {
 
       <div className="mt-3 flex items-center gap-1" aria-hidden="true">
         {Array.from({ length: 5 }, (_, i) => (
-          <Star
+          <IoStarOutline
             key={i}
             className={cn(
               "size-4",
@@ -895,14 +884,15 @@ function TestimonialCard({ review }: { review: Review }) {
 function JoinAsPro() {
   return (
     /* Pale panel, per the approved pro band - which was itself a saturated
-       teal slab until the client said it "breaks the flow", and is now
-       #EEF4FC with the colour carried by the objects on it. Dark navy plus a
-       radial gradient breaks both of that section's rules at once. */
+       teal slab until the client said it "breaks the flow", and is now a
+       pale blue wash (`bg-clock-subtle`, #D6E6F1) with the colour carried by
+       the objects on it. Dark navy plus a radial gradient breaks both of
+       that section's rules at once. */
     <section className="mt-20 overflow-hidden rounded-card bg-clock-subtle">
       <div className="flex flex-col items-start gap-6 p-6 md:flex-row md:items-center md:justify-between md:p-panel">
         <div className="min-w-0">
           <p className="flex items-center gap-1 text-caption font-bold uppercase tracking-wide text-promo">
-            <Sparkles className="size-4" aria-hidden="true" />
+            <IoSparklesOutline className="size-4" aria-hidden="true" />
             For professionals
           </p>
           <h2 className="mt-2 max-w-screen-sm text-title font-extrabold tracking-tight text-ink">
@@ -930,7 +920,7 @@ function JoinAsPro() {
           )}
         >
           Join as a professional
-          <ArrowRight className="size-4" aria-hidden="true" />
+          <IoArrowForwardOutline className="size-4" aria-hidden="true" />
         </a>
       </div>
     </section>

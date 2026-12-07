@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
-import { ArrowLeft, Printer } from "lucide-react";
+import { IoArrowBackOutline, IoPrintOutline } from "react-icons/io5";
 import { getMyBooking } from "@cfc/mocks";
 import type { ConsumerBooking } from "@cfc/types";
 import {
@@ -103,7 +103,7 @@ function InvoiceInner() {
           href={`/bookings/${booking.id}`}
           className="inline-flex items-center gap-1 text-caption text-ink-muted hover:text-action"
         >
-          <ArrowLeft className="size-3" aria-hidden="true" />
+          <IoArrowBackOutline className="size-3" aria-hidden="true" />
           Booking details
         </Link>
 
@@ -177,7 +177,7 @@ function InvoiceInner() {
         className="mt-4 w-full print:hidden"
         onClick={() => window.print()}
       >
-        <Printer />
+        <IoPrintOutline />
         {isTax ? "Print or save as PDF" : "Print receipt"}
       </Button>
 

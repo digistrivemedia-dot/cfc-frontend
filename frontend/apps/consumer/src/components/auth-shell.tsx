@@ -3,16 +3,8 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import {
-  ArrowLeft,
-  BadgeCheck,
-  Clock,
-  Headset,
-  IndianRupee,
-  MapPin,
-  ShieldCheck,
-  Wallet,
-} from "lucide-react";
+import { BadgeCheck, Headset, IndianRupee, Wallet } from "lucide-react";
+import { IoArrowBackOutline, IoTimeOutline, IoLocationOutline, IoShieldCheckmarkOutline } from "react-icons/io5";
 import { cn } from "@cfc/ui";
 import { Logo } from "@/components/logo";
 
@@ -90,7 +82,7 @@ const ASSURANCES = [
     body: "The price you see is the price you pay.",
   },
   {
-    icon: ShieldCheck,
+    icon: IoShieldCheckmarkOutline,
     title: "30-day warranty",
     body: "Covered for 30 days after the visit.",
   },
@@ -324,9 +316,9 @@ export function AuthShell({
               {showExtras && (
               <ul className="mt-6 grid max-w-detail grid-cols-2 gap-x-4 gap-y-3 px-1">
                 {[
-                  { icon: Clock, label: "Same-day slots" },
+                  { icon: IoTimeOutline, label: "Same-day slots" },
                   { icon: IndianRupee, label: "Pay after the job" },
-                  { icon: MapPin, label: "Live tracking" },
+                  { icon: IoLocationOutline, label: "Live tracking" },
                   { icon: Headset, label: "Support 7 AM – 11 PM" },
                 ].map(({ icon: Icon, label }) => (
                   <li
@@ -390,7 +382,7 @@ export function AuthShell({
                       "focus-visible:outline-none focus-visible:outline-focus",
                     )}
                   >
-                    <ArrowLeft className="size-4 shrink-0" aria-hidden="true" />
+                    <IoArrowBackOutline className="size-4 shrink-0" aria-hidden="true" />
                     {backLabel}
                   </button>
                 )}

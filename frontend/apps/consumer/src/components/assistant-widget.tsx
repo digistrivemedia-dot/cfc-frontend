@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { usePathname } from "next/navigation";
-import { Bot, MessageCircle, Send, Sparkles, X } from "lucide-react";
+import { IoHardwareChipOutline, IoChatbubbleOutline, IoSendOutline, IoSparklesOutline, IoCloseOutline } from "react-icons/io5";
 import { AI_ASSISTANT_IS_SHELL, askAssistant } from "@cfc/mocks";
 import { Button, Input, cn } from "@cfc/ui";
 import { useSession } from "@/lib/session";
@@ -88,9 +88,9 @@ export function AssistantWidget() {
         )}
       >
         {open ? (
-          <X className="size-6" aria-hidden="true" />
+          <IoCloseOutline className="size-6" aria-hidden="true" />
         ) : (
-          <MessageCircle className="size-6" aria-hidden="true" />
+          <IoChatbubbleOutline className="size-6" aria-hidden="true" />
         )}
       </button>
     </>
@@ -167,7 +167,7 @@ function AssistantPanel({
       )}
     >
       <header className="flex items-center gap-2 bg-action px-4 py-3 text-on-action">
-        <Bot className="size-5 shrink-0" aria-hidden="true" />
+        <IoHardwareChipOutline className="size-5 shrink-0" aria-hidden="true" />
         <div className="min-w-0 flex-1">
           <p className="text-body font-bold">Assistant</p>
           <p className="text-caption opacity-80">Answers in a few seconds</p>
@@ -178,7 +178,7 @@ function AssistantPanel({
           aria-label="Close assistant"
           className="grid size-8 shrink-0 place-items-center rounded-control transition-colors hover:bg-[rgba(255,255,255,0.15)]"
         >
-          <X className="size-4" aria-hidden="true" />
+          <IoCloseOutline className="size-4" aria-hidden="true" />
         </button>
       </header>
 
@@ -205,7 +205,7 @@ function AssistantPanel({
                 )}
               >
                 {!m.mine && (
-                  <Bot
+                  <IoHardwareChipOutline
                     className="mt-px size-4 shrink-0 text-action"
                     aria-hidden="true"
                   />
@@ -217,7 +217,7 @@ function AssistantPanel({
           {busy && (
             <li className="flex justify-start">
               <div className="flex items-center gap-2 rounded-card border border-border bg-canvas p-3">
-                <Sparkles
+                <IoSparklesOutline
                   className="size-4 animate-pulse text-action"
                   aria-hidden="true"
                 />
@@ -249,7 +249,7 @@ function AssistantPanel({
           disabled={input.trim() === "" || busy}
           aria-label="Send"
         >
-          <Send />
+          <IoSendOutline />
         </Button>
       </form>
     </div>

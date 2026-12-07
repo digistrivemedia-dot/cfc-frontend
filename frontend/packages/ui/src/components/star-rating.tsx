@@ -1,4 +1,4 @@
-import { Star } from "lucide-react";
+import { IoStarOutline } from "react-icons/io5";
 import { cn } from "../lib/cn";
 
 /**
@@ -21,6 +21,12 @@ export function StarRating({
   value,
   /** Shown in brackets after the rating, e.g. "128". Omit for none. */
   count,
+  /**
+   * Trailing context after the count — "· 1.2k bookings" rather than just
+   * the review count. Only rendered alongside `count`; on its own it has
+   * nothing to attach to.
+   */
+  suffix,
   size = "sm",
   /** Hides the numeric value, leaving only the stars. */
   starsOnly = false,
@@ -28,6 +34,7 @@ export function StarRating({
 }: {
   value: number;
   count?: number | undefined;
+  suffix?: string | undefined;
   size?: "sm" | "md";
   starsOnly?: boolean | undefined;
   className?: string | undefined;
@@ -48,7 +55,7 @@ export function StarRating({
       aria-label={
         count === undefined
           ? `Rated ${clamped.toFixed(1)} out of 5`
-          : `Rated ${clamped.toFixed(1)} out of 5 from ${count} reviews`
+          : `Rated ${clamped.toFixed(1)} out of 5 from ${count} reviews${suffix ? `, ${suffix}` : ""}`
       }
     >
       <span className="flex shrink-0 items-center gap-px" aria-hidden="true">
@@ -56,13 +63,13 @@ export function StarRating({
           const fill = Math.max(0, Math.min(1, clamped - i));
           return (
             <span key={i} className="relative inline-flex">
-              <Star className={cn(starClass, "text-border-strong")} />
+              <IoStarOutline className={cn(starClass, "text-border-strong")} />
               {fill > 0 && (
                 <span
                   className="absolute inset-y-0 left-0 overflow-hidden"
                   style={{ width: `${fill * 100}%` }}
                 >
-                  <Star className={cn(starClass, "fill-star text-star")} />
+                  <IoStarOutline className={cn(starClass, "fill-star text-star")} />
                 </span>
               )}
             </span>
@@ -77,7 +84,8 @@ export function StarRating({
       )}
       {!starsOnly && count !== undefined && (
         <span className="tabular text-ink-muted" aria-hidden="true">
-          ({count})
+          ({count}
+          {suffix ? ` · ${suffix}` : ""})
         </span>
       )}
     </span>
@@ -142,7 +150,7 @@ export function StarRatingInput({
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus",
               )}
             >
-              <Star
+              <IoStarOutline
                 className={cn(
                   "size-8 transition-colors duration-fast",
                   filled ? "fill-star text-star" : "text-border-strong",

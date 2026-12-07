@@ -3,15 +3,8 @@
 import * as React from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import {
-  ArrowLeft,
-  BadgeCheck,
-  Briefcase,
-  CalendarDays,
-  MapPin,
-  ShieldCheck,
-  Wrench,
-} from "lucide-react";
+import { BadgeCheck, Briefcase } from "lucide-react";
+import { IoArrowBackOutline, IoCalendarOutline, IoLocationOutline, IoShieldCheckmarkOutline, IoConstructOutline } from "react-icons/io5";
 import { REVIEWS_ARE_PLACEHOLDER, getProReviews, getPublicPro } from "@cfc/mocks";
 import type { PublicPro, Review } from "@cfc/types";
 import {
@@ -120,7 +113,7 @@ export default function ProProfilePage() {
           "focus-visible:outline-none focus-visible:outline-focus",
         )}
       >
-        <ArrowLeft className="size-3" aria-hidden="true" />
+        <IoArrowBackOutline className="size-3" aria-hidden="true" />
         Back
       </button>
 
@@ -237,7 +230,7 @@ function IdentityCard({ pro }: { pro: PublicPro }) {
         )}
 
         <p className="mt-2 flex items-center gap-1 text-small text-ink-muted">
-          <MapPin className="size-4 shrink-0 text-action" aria-hidden="true" />
+          <IoLocationOutline className="size-4 shrink-0 text-action" aria-hidden="true" />
           Works in {pro.area}
         </p>
 
@@ -253,12 +246,12 @@ function IdentityCard({ pro }: { pro: PublicPro }) {
           <Stat
             label={pro.experienceYears === 1 ? "Year of work" : "Years of work"}
             value={String(pro.experienceYears)}
-            icon={<Wrench />}
+            icon={<IoConstructOutline />}
           />
           <Stat
             label="With CFC since"
             value={formatDate(pro.joinedAt, "monthYear")}
-            icon={<CalendarDays />}
+            icon={<IoCalendarOutline />}
           />
         </dl>
 
@@ -268,7 +261,7 @@ function IdentityCard({ pro }: { pro: PublicPro }) {
             otherwise would fail every time it was pressed. */}
         <div className="mt-4 rounded-control border border-border bg-canvas p-3">
           <p className="flex items-start gap-2 text-small text-ink">
-            <ShieldCheck
+            <IoShieldCheckmarkOutline
               className="mt-px size-4 shrink-0 text-live-ink"
               aria-hidden="true"
             />

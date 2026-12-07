@@ -2,13 +2,14 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { Calendar, Shield, Tag } from "lucide-react";
+import { IoArrowBackOutline, IoArrowForwardOutline, IoCheckmarkOutline, IoTimeOutline, IoGiftOutline, IoChatbubbleOutline, IoSparklesOutline, IoStarOutline, IoTrendingUpOutline } from "react-icons/io5";
 import { getConsumerProfile } from '@cfc/mocks';
 import type { ConsumerProfile } from '@cfc/types';
 import { initCFCApp, type CFCAppHandle } from './interactions';
 import { useCatalogue, useRevealLateContent } from '../use-catalogue';
 import { SiteFooter } from '../site-footer';
 import { AppHeader } from '../app-header';
-import { CfcSprite } from '../cfc-sprite';
 import { useCart } from '@/lib/cart';
 import {
   addressLabel,
@@ -18,7 +19,7 @@ import {
 import { cn } from '@cfc/ui';
 
 export default function SignedInHomePage() {
-  // The header, its sprite and the footer are shared components now - see
+  // The header and the footer are shared components now - see
   // (home)/app-header.tsx. Logout lives there, so this screen no longer holds
   // a session handle of its own.
   // Cart, address capture, account menu, search and the services rail.
@@ -69,8 +70,6 @@ export default function SignedInHomePage() {
 
   return (
     <div className="cfc-page">
-      <CfcSprite />
-
       <a className="skip" href="#main">Skip to content</a>
 
       <AppHeader />
@@ -96,7 +95,7 @@ export default function SignedInHomePage() {
 
               <div className="setup">
                 <div className="setup-row done">
-                  <span className="setup-mark"><svg className="ic" aria-hidden="true"><use href="#i-check"></use></svg></span>
+                  <span className="setup-mark"><IoCheckmarkOutline className="ic" aria-hidden="true" /></span>
                   <div><b>Account created</b><small>{profile ? `Signed in with ${maskPhone(profile.phone)}` : "Signed in"}</small></div>
                 </div>
 
@@ -108,7 +107,7 @@ export default function SignedInHomePage() {
                   className={cn("setup-row", selected !== null && "done")}
                   id="setupAddr"
                 >
-                  <span className="setup-mark"><svg className="ic" aria-hidden="true"><use href="#i-check"></use></svg></span>
+                  <span className="setup-mark"><IoCheckmarkOutline className="ic" aria-hidden="true" /></span>
                   <div>
                     <b>{selected !== null ? "Address saved" : "Add your address"}</b>
                     <small id="setupAddrSub">
@@ -125,7 +124,7 @@ export default function SignedInHomePage() {
                 </div>
 
                 <div className="setup-row" id="setupBook">
-                  <span className="setup-mark"><svg className="ic" aria-hidden="true"><use href="#i-check"></use></svg></span>
+                  <span className="setup-mark"><IoCheckmarkOutline className="ic" aria-hidden="true" /></span>
                   <div><b>Book your first service</b><small id="setupBookSub">FIRST20 comes off at checkout</small></div>
                 </div>
               </div>
@@ -133,11 +132,11 @@ export default function SignedInHomePage() {
             </div>
 
             <aside className="offer-card">
-              <svg className="ic ic-deco" aria-hidden="true"><use href="#i-tag"></use></svg>
+              <Tag className="ic ic-deco" aria-hidden="true" />
               <h3>Your welcome offer is waiting</h3>
               <p>20% off your first booking, up to &#8377;300 back. It applies to anything in the catalogue.</p>
-              <span className="offer-code">FIRST20<svg className="ic" aria-hidden="true" style={{ width: '15px', height: '15px' }}><use href="#i-check"></use></svg></span>
-              <p className="offer-note"><svg className="ic" aria-hidden="true"><use href="#i-clock"></use></svg>Valid for 30 days from today</p>
+              <span className="offer-code">FIRST20<IoCheckmarkOutline className="ic" aria-hidden="true" style={{ width: '15px', height: '15px' }} /></span>
+              <p className="offer-note"><IoTimeOutline className="ic" aria-hidden="true" />Valid for 30 days from today</p>
             </aside>
           </div>
         </section>
@@ -150,7 +149,7 @@ export default function SignedInHomePage() {
                 {/* The eyebrow pills the marketing page puts above every
                     section heading. The signed-in home had none at all, which
                     is a large part of why it read flat beside it. */}
-                <span className="eyebrow"><svg className="ic" aria-hidden="true"><use href="#i-spark"></use></svg>Browse by category</span>
+                <span className="eyebrow"><IoSparklesOutline className="ic" aria-hidden="true" />Browse by category</span>
                 <h2>What do you need first?</h2>
                 <p>Every job has a fixed price. Add as many as you like and book them in one go.</p>
               </div>
@@ -171,7 +170,7 @@ export default function SignedInHomePage() {
               {tiles.map((t) => (
                 <Link className="cat" key={t.name} href={t.href}>
                   <span className="cat-ic">
-                    <svg className="ic" aria-hidden="true"><use href={`#${t.icon}`}></use></svg>
+                    <t.icon className="ic" aria-hidden="true" />
                   </span>
                   <h3>{t.label}</h3>
                   <p>{t.priceLabel}</p>
@@ -187,13 +186,13 @@ export default function SignedInHomePage() {
           <div className="wrap">
             <div className="sec-head">
               <div>
-                <span className="eyebrow eyebrow-on-teal"><svg className="ic" aria-hidden="true"><use href="#i-growth"></use></svg>Trending near you</span>
+                <span className="eyebrow eyebrow-on-teal"><IoTrendingUpOutline className="ic" aria-hidden="true" />Trending near you</span>
                 <h2>Popular in <span data-city>Bengaluru</span> this week</h2>
                 <p>What your neighbours booked most in the last seven days.</p>
               </div>
               <div className="rail-nav">
-                <button className="rail-btn" type="button" id="railPrev" aria-label="Previous services"><svg className="ic" aria-hidden="true"><use href="#i-arr-l"></use></svg></button>
-                <button className="rail-btn" type="button" id="railNext" aria-label="More services"><svg className="ic" aria-hidden="true"><use href="#i-arr-r"></use></svg></button>
+                <button className="rail-btn" type="button" id="railPrev" aria-label="Previous services"><IoArrowBackOutline className="ic" aria-hidden="true" /></button>
+                <button className="rail-btn" type="button" id="railNext" aria-label="More services"><IoArrowForwardOutline className="ic" aria-hidden="true" /></button>
               </div>
             </div>
 
@@ -219,11 +218,10 @@ export default function SignedInHomePage() {
                     data-id={b.id}
                     data-name={b.name}
                     data-price={b.pricePaise / 100}
-                    data-icon={b.icon}
                   >
                     <div className="bk-media">
                       <span className="bk-rank">#{i + 1} this week</span>
-                      <svg className="ic" aria-hidden="true"><use href={`#${b.icon}`}></use></svg>
+                      <b.icon className="ic" aria-hidden="true" />
                     </div>
                     <div className="bk-body">
                       <h3>{b.name}</h3>
@@ -232,7 +230,7 @@ export default function SignedInHomePage() {
                           <span>New</span>
                         ) : (
                           <span className="star">
-                            <svg className="ic ic-fill" aria-hidden="true"><use href="#i-star"></use></svg>
+                            <IoStarOutline className="ic ic-fill" aria-hidden="true" />
                             {b.rating.toFixed(1)}
                           </span>
                         )}
@@ -267,7 +265,7 @@ export default function SignedInHomePage() {
           <div className="wrap">
             <div className="sec-head">
               <div>
-                <span className="eyebrow"><svg className="ic" aria-hidden="true"><use href="#i-cal"></use></svg>Your activity</span>
+                <span className="eyebrow"><Calendar className="ic" aria-hidden="true" />Your activity</span>
                 <h2>Your bookings</h2>
                 <p>Everything you book lives here, from the slot you picked to the receipt afterwards.</p>
               </div>
@@ -305,25 +303,25 @@ export default function SignedInHomePage() {
                   is the real, documented promise instead - every term below is
                   in PLATFORM-FACTS.md. */}
               <aside className="side-card" id="care">
-                <span className="ic-box"><svg className="ic" aria-hidden="true"><use href="#i-shield"></use></svg></span>
+                <span className="ic-box"><Shield className="ic" aria-hidden="true" /></span>
                 <h3>Every job is covered</h3>
                 <p>The same promise on all 16 services, with nothing to join.</p>
                 <ul>
-                  <li><svg className="ic" aria-hidden="true"><use href="#i-check"></use></svg>30-day warranty on the work</li>
-                  <li><svg className="ic" aria-hidden="true"><use href="#i-check"></use></svg>Fixed price agreed before anyone arrives</li>
-                  <li><svg className="ic" aria-hidden="true"><use href="#i-check"></use></svg>Background-checked, ID-carrying professionals</li>
+                  <li><IoCheckmarkOutline className="ic" aria-hidden="true" />30-day warranty on the work</li>
+                  <li><IoCheckmarkOutline className="ic" aria-hidden="true" />Fixed price agreed before anyone arrives</li>
+                  <li><IoCheckmarkOutline className="ic" aria-hidden="true" />Background-checked, ID-carrying professionals</li>
                 </ul>
                 <a className="btn btn-ghost btn-sm" href="#faq">How it works</a>
               </aside>
             </div>
 
             <div className="refer" id="refer">
-              <span className="ic-box"><svg className="ic" aria-hidden="true"><use href="#i-gift"></use></svg></span>
+              <span className="ic-box"><IoGiftOutline className="ic" aria-hidden="true" /></span>
               <div>
                 <h3>Give &#8377;200, get &#8377;200</h3>
                 <p>Your friend gets &#8377;200 off their first booking. You get &#8377;200 in CFC Cash once they use it.</p>
               </div>
-              <button className="code-pill" type="button" id="referCode">AARTHI200<svg className="ic" aria-hidden="true" style={{ width: '15px', height: '15px' }}><use href="#i-arr-r"></use></svg></button>
+              <button className="code-pill" type="button" id="referCode">AARTHI200<IoArrowForwardOutline className="ic" aria-hidden="true" style={{ width: '15px', height: '15px' }} /></button>
             </div>
           </div>
         </section>
@@ -337,7 +335,7 @@ export default function SignedInHomePage() {
                 <p>Describe the problem and we will pick the right one for you. A person answers, 7 AM to 11 PM.</p>
               </div>
               <div className="help-cta">
-                <button className="btn btn-primary" type="button"><svg className="ic" aria-hidden="true" style={{ width: '17px', height: '17px' }}><use href="#i-chat"></use></svg>Chat with us</button>
+                <button className="btn btn-primary" type="button"><IoChatbubbleOutline className="ic" aria-hidden="true" style={{ width: '17px', height: '17px' }} />Chat with us</button>
                 {/* btn-clear is translucent-white-on-dark and would be
                     invisible now the strip is pale */}
                 <button className="btn btn-ghost" type="button">1800 XXX 4567</button>

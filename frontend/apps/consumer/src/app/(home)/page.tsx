@@ -3,6 +3,8 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { Award, Calendar, Headset, Menu, Shield, StarHalf, Wallet } from "lucide-react";
+import { IoArrowBackOutline, IoArrowForwardOutline, IoCheckmarkOutline, IoChevronDownOutline, IoTimeOutline, IoHomeOutline, IoLocationOutline, IoCallOutline, IoSparklesOutline, IoStarOutline, IoTrendingUpOutline, IoCloseOutline } from "react-icons/io5";
 import {
   useScrollState,
   useSheet,
@@ -18,7 +20,6 @@ import { HeroSearch } from './hero-search';
 import { useCatalogue } from './use-catalogue';
 import { useSession } from '@/lib/session';
 import { SiteFooter } from './site-footer';
-import { CfcSprite } from './cfc-sprite';
 import { PRO_APP_URL } from '@/lib/links';
 import SignedInHomePage from './home/page';
 
@@ -130,11 +131,8 @@ function Quote({ t, copy }: { t: (typeof TESTIMONIALS)[number]; copy?: boolean }
           // which is what the six cards had by hand.
           const full = t.stars >= i + 1;
           const half = !full && t.stars > i;
-          return (
-            <svg key={i} className={full || half ? 'ic ic-fill' : 'ic ic-empty'}>
-              <use href={half ? '#i-star-half' : '#i-star'}></use>
-            </svg>
-          );
+          const StarIcon = half ? StarHalf : IoStarOutline;
+          return <StarIcon key={i} className={full || half ? 'ic ic-fill' : 'ic ic-empty'} />;
         })}
       </div>
       <p>{t.quote}</p>
@@ -153,10 +151,6 @@ function MarketingHomePage() {
   // GATE 1 of the interactions.js port: the header shadow, the mobile action
   // bar and the menu sheet now come from React state rather than from
   // `classList.toggle` on elements React also renders.
-  //
-  // `initCFC()` still runs for the behaviours not yet ported. It binds by id
-  // and skips anything absent, so the two coexist during the port without
-  // fighting over the same element - each behaviour moves exactly once.
   const { stuck, barVisible } = useScrollState();
   const { open: sheetOpen, setOpen: setSheetOpen } = useSheet();
   const sheetRef = useFocusTrap<HTMLDivElement>(sheetOpen);
@@ -196,14 +190,12 @@ function MarketingHomePage() {
 
   return (
     <div className="cfc-page">
-      <CfcSprite />
-
       <a className="skip" href="#top">Skip to content</a>
 
       <header className={stuck ? "hdr stuck" : "hdr"} id="hdr">
         <div className="wrap hdr-in">
           <a className="logo" href="#top" aria-label="CityFamilyCare home">
-            <span className="logo-mark"><svg className="ic" aria-hidden="true"><use href="#i-home"></use></svg></span>
+            <span className="logo-mark"><IoHomeOutline className="ic" aria-hidden="true" /></span>
             {/* CFC as a true superscript tight to the wordmark, with the
                 tagline on its own line beneath - the approved lockup. */}
             <span className="logo-text">
@@ -221,9 +213,9 @@ function MarketingHomePage() {
               aria-expanded={locOpen}
               onClick={() => setLocOpen((v) => !v)}
             >
-              <svg className="ic" aria-hidden="true"><use href="#i-pin"></use></svg>
+              <IoLocationOutline className="ic" aria-hidden="true" />
               <span className="loc-city">{city}</span>
-              <svg className="ic ic-dn" aria-hidden="true"><use href="#i-chev"></use></svg>
+              <IoChevronDownOutline className="ic ic-dn" aria-hidden="true" />
             </button>
             <div
               className={locOpen ? "loc-pop open" : "loc-pop"}
@@ -250,7 +242,7 @@ function MarketingHomePage() {
                     }}
                   >
                     {c}
-                    <svg className="ic" aria-hidden="true"><use href="#i-check"></use></svg>
+                    <IoCheckmarkOutline className="ic" aria-hidden="true" />
                   </button>
                 ))}
               </div>
@@ -260,7 +252,7 @@ function MarketingHomePage() {
                 id="locDetect"
                 onClick={() => setLocOpen(false)}
               >
-                <svg className="ic" aria-hidden="true"><use href="#i-pin"></use></svg>Use my current location
+                <IoLocationOutline className="ic" aria-hidden="true" />Use my current location
               </button>
             </div>
           </div>
@@ -288,7 +280,7 @@ function MarketingHomePage() {
               aria-expanded={sheetOpen}
               onClick={() => setSheetOpen(true)}
             >
-              <svg className="ic" aria-hidden="true"><use href="#i-menu"></use></svg>
+              <Menu className="ic" aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -316,15 +308,15 @@ function MarketingHomePage() {
             aria-label="Close menu"
             onClick={() => setSheetOpen(false)}
           >
-            <svg className="ic" aria-hidden="true"><use href="#i-x"></use></svg>
+            <IoCloseOutline className="ic" aria-hidden="true" />
           </button>
         </div>
-        <a className="sheet-item" href="#services">Services <svg className="ic" aria-hidden="true"><use href="#i-arr-r"></use></svg></a>
-        <a className="sheet-item" href="#booked">Most booked <svg className="ic" aria-hidden="true"><use href="#i-arr-r"></use></svg></a>
-        <a className="sheet-item" href="#how">How it works <svg className="ic" aria-hidden="true"><use href="#i-arr-r"></use></svg></a>
-        <a className="sheet-item" href="#care">Offers <svg className="ic" aria-hidden="true"><use href="#i-arr-r"></use></svg></a>
-        <a className="sheet-item" href={PRO_APP_URL}>Join as Pro <svg className="ic" aria-hidden="true"><use href="#i-arr-r"></use></svg></a>
-        <a className="sheet-item" href="#faq">Common questions <svg className="ic" aria-hidden="true"><use href="#i-arr-r"></use></svg></a>
+        <a className="sheet-item" href="#services">Services <IoArrowForwardOutline className="ic" aria-hidden="true" /></a>
+        <a className="sheet-item" href="#booked">Most booked <IoArrowForwardOutline className="ic" aria-hidden="true" /></a>
+        <a className="sheet-item" href="#how">How it works <IoArrowForwardOutline className="ic" aria-hidden="true" /></a>
+        <a className="sheet-item" href="#care">Offers <IoArrowForwardOutline className="ic" aria-hidden="true" /></a>
+        <a className="sheet-item" href={PRO_APP_URL}>Join as Pro <IoArrowForwardOutline className="ic" aria-hidden="true" /></a>
+        <a className="sheet-item" href="#faq">Common questions <IoArrowForwardOutline className="ic" aria-hidden="true" /></a>
         <Link className="btn btn-primary" href="/categories">Book Now</Link>
         <Link className="btn btn-ghost" href="/login">Log in</Link>
       </div>
@@ -387,10 +379,10 @@ function MarketingHomePage() {
                   <div className="rail-pro-id">
                     <h5>Rajesh Kumar</h5>
                     <p className="rail-verified">
-                      <svg className="ic ic-fill" aria-hidden="true"><use href="#i-check"></use></svg>
+                      <IoCheckmarkOutline className="ic ic-fill" aria-hidden="true" />
                       Verified pro
                     </p>
-                    <p className="rail-rating"><svg className="ic ic-fill" aria-hidden="true"><use href="#i-star"></use></svg>4.8 &middot; 612 jobs</p>
+                    <p className="rail-rating"><IoStarOutline className="ic ic-fill" aria-hidden="true" />4.8 &middot; 612 jobs</p>
                   </div>
                 </div>
 
@@ -423,7 +415,7 @@ function MarketingHomePage() {
               </div>
 
               <div className="card-done">
-                <span className="done-mark"><svg className="ic" aria-hidden="true"><use href="#i-check"></use></svg></span>
+                <span className="done-mark"><IoCheckmarkOutline className="ic" aria-hidden="true" /></span>
                 <div>
                   <h4>Booking confirmed</h4>
                   <p>Tomorrow, 10:30 AM &nbsp;|&nbsp; 12th Main, Koramangala</p>
@@ -445,7 +437,7 @@ function MarketingHomePage() {
             </div>
             <Link className="offer-strip-code" href="/categories">
               FIRST20
-              <svg className="ic" aria-hidden="true"><use href="#i-arr-r"></use></svg>
+              <IoArrowForwardOutline className="ic" aria-hidden="true" />
             </Link>
           </div>
         </section>
@@ -455,7 +447,7 @@ function MarketingHomePage() {
           <div className="wrap">
             <div className="sec-head">
               <div>
-                <span className="eyebrow"><svg className="ic" aria-hidden="true"><use href="#i-home"></use></svg>Browse categories</span>
+                <span className="eyebrow"><IoHomeOutline className="ic" aria-hidden="true" />Browse categories</span>
                 <h2>What does your home need today?</h2>
                 <p>Every job inside a category has a fixed price you can see before booking.</p>
               </div>
@@ -489,7 +481,7 @@ function MarketingHomePage() {
                     <span className={`cat-tag cat-tag-${t.badge.tone}`}>{t.badge.label}</span>
                   )}
                   <span className="cat-ic">
-                    <svg className="ic" aria-hidden="true"><use href={`#${t.icon}`}></use></svg>
+                    <t.icon className="ic" aria-hidden="true" />
                   </span>
                   <h3>{t.label}</h3>
                   <p>{t.priceLabel}</p>
@@ -504,12 +496,12 @@ function MarketingHomePage() {
           <div className="wrap">
             <div className="promo-row">
               <article className="promo promo-a">
-                <svg className="ic ic-deco" aria-hidden="true"><use href="#i-spark"></use></svg>
+                <IoSparklesOutline className="ic ic-deco" aria-hidden="true" />
                 <div>
                   <h3>Your first booking is 20% off</h3>
                   <p>Up to &#8377;300 back on any service, for new CFC families.</p>
                 </div>
-                <button className="promo-code" type="button">FIRST20<svg className="ic" aria-hidden="true" style={{ width: '15px', height: '15px' }}><use href="#i-arr-r"></use></svg></button>
+                <button className="promo-code" type="button">FIRST20<IoArrowForwardOutline className="ic" aria-hidden="true" style={{ width: '15px', height: '15px' }} /></button>
               </article>
 
               {/* The referral programme, from packages/mocks/src/api/referral.ts:
@@ -521,21 +513,21 @@ function MarketingHomePage() {
                   = true, so these two figures still need the client's sign-off,
                   but they are at least the figures the app itself uses. */}
               <article className="promo promo-b">
-                <svg className="ic ic-deco" aria-hidden="true"><use href="#i-spark"></use></svg>
+                <IoSparklesOutline className="ic ic-deco" aria-hidden="true" />
                 <div>
                   <h3>Refer a friend, both of you gain</h3>
                   <p>&#8377;100 for every friend who books above &#8377;500.</p>
                 </div>
-                <Link className="promo-code" href="/refer">Invite a friend<svg className="ic" aria-hidden="true" style={{ width: '15px', height: '15px' }}><use href="#i-arr-r"></use></svg></Link>
+                <Link className="promo-code" href="/refer">Invite a friend<IoArrowForwardOutline className="ic" aria-hidden="true" style={{ width: '15px', height: '15px' }} /></Link>
               </article>
 
               <article className="promo promo-c">
-                <svg className="ic ic-deco" aria-hidden="true"><use href="#i-cal"></use></svg>
+                <Calendar className="ic ic-deco" aria-hidden="true" />
                 <div>
                   <h3>Mornings cost less</h3>
                   <p>Book any cleaning service before noon and save 15%.</p>
                 </div>
-                <button className="promo-code" type="button">See morning slots<svg className="ic" aria-hidden="true" style={{ width: '15px', height: '15px' }}><use href="#i-arr-r"></use></svg></button>
+                <button className="promo-code" type="button">See morning slots<IoArrowForwardOutline className="ic" aria-hidden="true" style={{ width: '15px', height: '15px' }} /></button>
               </article>
             </div>
           </div>
@@ -546,13 +538,13 @@ function MarketingHomePage() {
           <div className="wrap">
             <div className="sec-head">
               <div>
-                <span className="eyebrow"><svg className="ic" aria-hidden="true"><use href="#i-spark"></use></svg>Top services near you</span>
+                <span className="eyebrow"><IoSparklesOutline className="ic" aria-hidden="true" />Top services near you</span>
                 <h2>Most booked in <span data-city>{city}</span> this week</h2>
                 <p>Real prices, no surge. Same rate at 8 AM or 8 PM.</p>
               </div>
               <div className="rail-nav">
-                <button className="rail-btn" type="button" id="railPrev" aria-label="Previous services" disabled={rail.atStart} onClick={() => rail.scrollByStep(-1)}><svg className="ic" aria-hidden="true"><use href="#i-arr-l"></use></svg></button>
-                <button className="rail-btn" type="button" id="railNext" aria-label="More services" disabled={rail.atEnd} onClick={() => rail.scrollByStep(1)}><svg className="ic" aria-hidden="true"><use href="#i-arr-r"></use></svg></button>
+                <button className="rail-btn" type="button" id="railPrev" aria-label="Previous services" disabled={rail.atStart} onClick={() => rail.scrollByStep(-1)}><IoArrowBackOutline className="ic" aria-hidden="true" /></button>
+                <button className="rail-btn" type="button" id="railNext" aria-label="More services" disabled={rail.atEnd} onClick={() => rail.scrollByStep(1)}><IoArrowForwardOutline className="ic" aria-hidden="true" /></button>
               </div>
             </div>
 
@@ -581,7 +573,7 @@ function MarketingHomePage() {
                         noise rather than as a signal. */}
                     <div className="bk-media">
                       {i === 0 && <span className="bk-rank">MOST BOOKED</span>}
-                      <svg className="ic" aria-hidden="true"><use href={`#${b.icon}`}></use></svg>
+                      <b.icon className="ic" aria-hidden="true" />
                     </div>
                     <div className="bk-body">
                       <h3>{b.name}</h3>
@@ -590,7 +582,7 @@ function MarketingHomePage() {
                           <span>New</span>
                         ) : (
                           <span className="star">
-                            <svg className="ic ic-fill" aria-hidden="true"><use href="#i-star"></use></svg>
+                            <IoStarOutline className="ic ic-fill" aria-hidden="true" />
                             {b.rating.toFixed(1)}
                           </span>
                         )}
@@ -625,7 +617,7 @@ function MarketingHomePage() {
           <div className="wrap">
             <div className="sec-head">
               <div>
-                <span className="eyebrow"><svg className="ic" aria-hidden="true"><use href="#i-check"></use></svg>How it works</span>
+                <span className="eyebrow"><IoCheckmarkOutline className="ic" aria-hidden="true" />How it works</span>
                 <h2>Three steps, about a minute</h2>
                 <p>No calls, no haggling, no waiting at home all day for someone who may not turn up.</p>
               </div>
@@ -661,18 +653,18 @@ function MarketingHomePage() {
           <div className="wrap">
             <div className="sec-head">
               <div>
-                <span className="eyebrow"><svg className="ic" aria-hidden="true"><use href="#i-shield"></use></svg>Why CFC</span>
+                <span className="eyebrow"><Shield className="ic" aria-hidden="true" />Why CFC</span>
                 <h2>Why families keep calling us back</h2>
                 <p>Letting a stranger into your home is a big ask. Here is how we earn it, every single booking.</p>
               </div>
             </div>
             <div className="why-grid">
-              <div className="why-cell rv"><span className="ic-box"><svg className="ic" aria-hidden="true"><use href="#i-badge"></use></svg></span><h3>Every pro is verified</h3><p>Aadhaar check, police verification and an in-person skill test before anyone takes a CFC booking.</p></div>
-              <div className="why-cell rv rv-1"><span className="ic-box"><svg className="ic" aria-hidden="true"><use href="#i-wallet"></use></svg></span><h3>The price is fixed upfront</h3><p>You see the full cost before confirming. Spare parts are charged at MRP with the bill shown to you.</p></div>
-              <div className="why-cell rv rv-2"><span className="ic-box"><svg className="ic" aria-hidden="true"><use href="#i-shield"></use></svg></span><h3>30-day service warranty</h3><p>If the same problem comes back within a month, we send someone again at no cost.</p></div>
-              <div className="why-cell rv rv-3"><span className="ic-box"><svg className="ic" aria-hidden="true"><use href="#i-clock"></use></svg></span><h3>On time, or 100 off</h3><p>If your pro is more than 30 minutes late, we take &#8377;100 off the bill automatically.</p></div>
-              <div className="why-cell rv rv-4"><span className="ic-box"><svg className="ic" aria-hidden="true"><use href="#i-home"></use></svg></span><h3>Damage cover up to 10,000</h3><p>Every job is insured. If something breaks while we work, we repair or replace it.</p></div>
-              <div className="why-cell rv rv-5"><span className="ic-box"><svg className="ic" aria-hidden="true"><use href="#i-headset"></use></svg></span><h3>A person answers the phone</h3><p>Support in English, Tamil, Kannada, Telugu and Hindi, from 7 AM to 11 PM every day.</p></div>
+              <div className="why-cell rv"><span className="ic-box"><Award className="ic" aria-hidden="true" /></span><h3>Every pro is verified</h3><p>Aadhaar check, police verification and an in-person skill test before anyone takes a CFC booking.</p></div>
+              <div className="why-cell rv rv-1"><span className="ic-box"><Wallet className="ic" aria-hidden="true" /></span><h3>The price is fixed upfront</h3><p>You see the full cost before confirming. Spare parts are charged at MRP with the bill shown to you.</p></div>
+              <div className="why-cell rv rv-2"><span className="ic-box"><Shield className="ic" aria-hidden="true" /></span><h3>30-day service warranty</h3><p>If the same problem comes back within a month, we send someone again at no cost.</p></div>
+              <div className="why-cell rv rv-3"><span className="ic-box"><IoTimeOutline className="ic" aria-hidden="true" /></span><h3>On time, or 100 off</h3><p>If your pro is more than 30 minutes late, we take &#8377;100 off the bill automatically.</p></div>
+              <div className="why-cell rv rv-4"><span className="ic-box"><IoHomeOutline className="ic" aria-hidden="true" /></span><h3>Damage cover up to 10,000</h3><p>Every job is insured. If something breaks while we work, we repair or replace it.</p></div>
+              <div className="why-cell rv rv-5"><span className="ic-box"><Headset className="ic" aria-hidden="true" /></span><h3>A person answers the phone</h3><p>Support in English, Tamil, Kannada, Telugu and Hindi, from 7 AM to 11 PM every day.</p></div>
             </div>
           </div>
         </section>
@@ -681,7 +673,7 @@ function MarketingHomePage() {
         <section className="pro-band" id="pro">
           <div className="wrap pro-in">
             <div className="pro-copy">
-              <span className="eyebrow eyebrow-on-teal"><svg className="ic" aria-hidden="true"><use href="#i-badge"></use></svg>Join as a pro</span>
+              <span className="eyebrow eyebrow-on-teal"><Award className="ic" aria-hidden="true" />Join as a pro</span>
               <h2>Your skill. Your hours. Our customers.</h2>
               {/* Rewritten against PLATFORM-FACTS.md. The prototype said "over
                   6,400 pros" (nobody has signed up yet) and "payouts every
@@ -707,10 +699,10 @@ function MarketingHomePage() {
                   rather than a claim about how well it is going. An average
                   monthly earning cannot exist before launch, and publishing
                   one sets an expectation nobody can be held to. */}
-              <div className="pstat rv"><svg className="ic" aria-hidden="true"><use href="#i-spark"></use></svg><strong>0%</strong><span>commission on your first 20 jobs</span></div>
-              <div className="pstat rv rv-1"><svg className="ic" aria-hidden="true"><use href="#i-cal"></use></svg><strong ref={payout.ref}>{payout.text}</strong><span>hour payouts, to your bank or UPI</span></div>
-              <div className="pstat rv rv-2"><svg className="ic" aria-hidden="true"><use href="#i-growth"></use></svg><strong ref={commission.ref}>{commission.text}</strong><span>flat commission after that. No hidden cuts.</span></div>
-              <div className="pstat rv rv-3"><svg className="ic" aria-hidden="true"><use href="#i-wallet"></use></svg><strong>MRP</strong><span>on parts. You never fund a job yourself.</span></div>
+              <div className="pstat rv"><IoSparklesOutline className="ic" aria-hidden="true" /><strong>0%</strong><span>commission on your first 20 jobs</span></div>
+              <div className="pstat rv rv-1"><Calendar className="ic" aria-hidden="true" /><strong ref={payout.ref}>{payout.text}</strong><span>hour payouts, to your bank or UPI</span></div>
+              <div className="pstat rv rv-2"><IoTrendingUpOutline className="ic" aria-hidden="true" /><strong ref={commission.ref}>{commission.text}</strong><span>flat commission after that. No hidden cuts.</span></div>
+              <div className="pstat rv rv-3"><Wallet className="ic" aria-hidden="true" /><strong>MRP</strong><span>on parts. You never fund a job yourself.</span></div>
             </div>
           </div>
         </section>
@@ -720,7 +712,7 @@ function MarketingHomePage() {
           <div className="wrap">
             <div className="sec-head">
               <div>
-                <span className="eyebrow"><svg className="ic ic-fill" aria-hidden="true"><use href="#i-star"></use></svg>Sample reviews</span>
+                <span className="eyebrow"><IoStarOutline className="ic ic-fill" aria-hidden="true" />Sample reviews</span>
                 <h2>What people say after we leave</h2>
                 {/* The six quotes below are written copy, not customer
                     reviews - CFC has not completed a job yet. The rest of the
@@ -756,27 +748,27 @@ function MarketingHomePage() {
             </div>
             <div className="faq">
               <details open>
-                <summary>How do you check the people you send to my home?<svg className="ic" aria-hidden="true"><use href="#i-chev"></use></svg></summary>
+                <summary>How do you check the people you send to my home?<IoChevronDownOutline className="ic" aria-hidden="true" /></summary>
                 <p className="faq-a">Every professional goes through Aadhaar verification, a police background check and an in-person skill test before their first CFC job. You get their name, photo and rating in the app before they arrive, and they carry a CFC ID card in uniform. If anyone turns up without one, do not let them in and call us.</p>
               </details>
               <details>
-                <summary>Is the price on the app the final price?<svg className="ic" aria-hidden="true"><use href="#i-chev"></use></svg></summary>
+                <summary>Is the price on the app the final price?<IoChevronDownOutline className="ic" aria-hidden="true" /></summary>
                 <p className="faq-a">Yes, for the work you booked. There is no visiting charge and no separate labour fee. The only thing that can be added is a spare part, and that is charged at MRP with the bill shown to you before it is fitted. If extra work is needed, the pro raises it in the app and you approve the new price before anyone starts.</p>
               </details>
               <details>
-                <summary>What if the problem comes back after a few days?<svg className="ic" aria-hidden="true"><use href="#i-chev"></use></svg></summary>
+                <summary>What if the problem comes back after a few days?<IoChevronDownOutline className="ic" aria-hidden="true" /></summary>
                 <p className="faq-a">Every job carries a 30-day warranty. If the same issue returns within a month, message support and we send a professional again at no cost, usually the same one who did the original job.</p>
               </details>
               <details>
-                <summary>Can I reschedule or cancel?<svg className="ic" aria-hidden="true"><use href="#i-chev"></use></svg></summary>
+                <summary>Can I reschedule or cancel?<IoChevronDownOutline className="ic" aria-hidden="true" /></summary>
                 <p className="faq-a">Reschedule any time up to two hours before your slot, free. Cancel more than two hours ahead and you pay nothing. Inside two hours there is a small fee, because a professional has already blocked the slot and travelled out for it.</p>
               </details>
               <details>
-                <summary>Something got damaged during the job. What happens?<svg className="ic" aria-hidden="true"><use href="#i-chev"></use></svg></summary>
+                <summary>Something got damaged during the job. What happens?<IoChevronDownOutline className="ic" aria-hidden="true" /></summary>
                 <p className="faq-a">Every booking is insured up to &#8377;10,000. Report it within 48 hours with a photo and we repair or replace the item. You do not deal with the professional about it, you deal with us.</p>
               </details>
               <details>
-                <summary>Do you work on Sundays and holidays?<svg className="ic" aria-hidden="true"><use href="#i-chev"></use></svg></summary>
+                <summary>Do you work on Sundays and holidays?<IoChevronDownOutline className="ic" aria-hidden="true" /></summary>
                 <p className="faq-a">Yes, seven days a week from 7 AM to 9 PM, including most public holidays. The price does not change on a Sunday. Weekday mornings are actually the cheapest slots for cleaning services.</p>
               </details>
             </div>
@@ -787,17 +779,17 @@ function MarketingHomePage() {
         <section className="sec cities">
           <div className="wrap app-panel">
             <div className="app-copy">
-              <span className="eyebrow"><svg className="ic" aria-hidden="true"><use href="#i-phone"></use></svg>CFC on your phone</span>
+              <span className="eyebrow"><IoCallOutline className="ic" aria-hidden="true" />CFC on your phone</span>
               <h2>Book, track and pay from one app</h2>
               <p>Live tracking, saved addresses, wallet and instant rebooking. Works on the web too, no install needed.</p>
               {/* Inert by design: there is no published store listing yet, and a
                   guessed URL would be a dead link on a primary CTA. */}
               <div className="app-btns">
                 <button className="btn btn-android" type="button">
-                  <svg className="ic" aria-hidden="true"><use href="#i-phone"></use></svg>Get the Android app
+                  <IoCallOutline className="ic" aria-hidden="true" />Get the Android app
                 </button>
                 <button className="btn btn-ghost" type="button">
-                  <svg className="ic" aria-hidden="true"><use href="#i-phone"></use></svg>Get the iOS app
+                  <IoCallOutline className="ic" aria-hidden="true" />Get the iOS app
                 </button>
               </div>
             </div>
@@ -830,7 +822,7 @@ function MarketingHomePage() {
 
       <div className={barVisible ? "mbar show" : "mbar"} id="mbar">
         <Link className="btn btn-primary" href="/categories">Book Now</Link>
-        <button className="btn btn-ghost" type="button" aria-label="Call CFC support"><svg className="ic" aria-hidden="true"><use href="#i-headset"></use></svg></button>
+        <button className="btn btn-ghost" type="button" aria-label="Call CFC support"><Headset className="ic" aria-hidden="true" /></button>
       </div>
 
     </div>

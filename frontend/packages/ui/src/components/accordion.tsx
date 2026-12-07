@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ChevronDown } from "lucide-react";
+import { IoChevronDownOutline } from "react-icons/io5";
 import { cn } from "../lib/cn";
 
 /**
@@ -82,7 +82,7 @@ function AccordionRow({
           )}
         >
           <span className="min-w-0">{item.question}</span>
-          <ChevronDown
+          <IoChevronDownOutline
             className={cn(
               "size-4 shrink-0 text-ink-muted transition-transform duration-fast",
               open && "rotate-180",

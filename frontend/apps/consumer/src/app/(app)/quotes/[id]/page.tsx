@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { ArrowLeft, Check, HelpCircle, Info, Wrench } from "lucide-react";
+import { IoArrowBackOutline, IoCheckmarkOutline, IoHelpCircleOutline, IoInformationCircleOutline, IoConstructOutline } from "react-icons/io5";
 import {
   acceptQuotation,
   approveMaterialPriceProposal,
@@ -191,7 +191,7 @@ function QuotationPageInner() {
         href="/bookings"
         className="inline-flex items-center gap-1 text-caption text-ink-muted hover:text-action"
       >
-        <ArrowLeft className="size-3" aria-hidden="true" />
+        <IoArrowBackOutline className="size-3" aria-hidden="true" />
         My bookings
       </Link>
 
@@ -383,7 +383,7 @@ function QuotationPageInner() {
                 key={`${m.description}-${i}`}
                 className="flex items-start gap-3 px-4 py-3"
               >
-                <Wrench
+                <IoConstructOutline
                   className="mt-px size-4 shrink-0 text-ink-faint"
                   aria-hidden="true"
                 />
@@ -438,7 +438,7 @@ function QuotationPageInner() {
             </div>
 
             <p className="cfc-info mt-3">
-              <Info className="cfc-info-ic size-4" aria-hidden="true" />
+              <IoInformationCircleOutline className="cfc-info-ic size-4" aria-hidden="true" />
               <span>
                 Nothing is taken now, and nothing is taken when you approve.
                 This is added to your booking and paid once the professional has
@@ -465,7 +465,7 @@ function QuotationPageInner() {
             loading={busy}
             onClick={() => setConfirmAccept(true)}
           >
-            <Check />
+            <IoCheckmarkOutline />
             Review and confirm
           </Button>
 
@@ -475,7 +475,7 @@ function QuotationPageInner() {
               className="flex-1"
               onClick={() => setAskOpen(true)}
             >
-              <HelpCircle />
+              <IoHelpCircleOutline />
               Ask a question
             </Button>
             <Button
@@ -597,7 +597,7 @@ function ConfirmAcceptSheet({
           )}
 
           <p className="cfc-info mt-4">
-            <Info className="cfc-info-ic size-4" aria-hidden="true" />
+            <IoInformationCircleOutline className="cfc-info-ic size-4" aria-hidden="true" />
             <span>
               After you approve you will get a 4-digit code. The professional
               cannot start the extra work until you read it to them.
@@ -612,7 +612,7 @@ function ConfirmAcceptSheet({
             loading={busy}
             onClick={onConfirm}
           >
-            <Check />
+            <IoCheckmarkOutline />
             Approve {formatCurrency(quote.totalPaise)}
           </Button>
           <Button

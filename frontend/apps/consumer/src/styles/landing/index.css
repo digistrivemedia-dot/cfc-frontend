@@ -143,7 +143,7 @@
      against - but stopping short of the .92 it once carried, which flattened
      the shot into a dark band. */
   .cfc-page .art-scrim {
-    background: linear-gradient(to top, rgba(11, 34, 57, .74) 0%, rgba(11, 34, 57, .46) 36%, rgba(11, 34, 57, .1) 68%, rgba(11, 34, 57, 0) 88%);
+    background: linear-gradient(to top, rgba(0, 8, 24, .74) 0%, rgba(0, 8, 24, .46) 36%, rgba(0, 8, 24, .1) 68%, rgba(0, 8, 24, 0) 88%);
   }
   /* One narrow column: the cards go static and full width, stacked over the
      foot of the shot. Every card is listed, including the hidden one - a card
@@ -257,7 +257,7 @@
   position: sticky; top: 0; z-index: 60; background: #fff;
   border-bottom: 1px solid var(--line-soft); transition: box-shadow .3s, border-color .3s;
 }
-.cfc-page .appbar.stuck { border-bottom-color: var(--line); box-shadow: 0 10px 26px -24px rgba(11, 34, 57, .9); }
+.cfc-page .appbar.stuck { border-bottom-color: var(--line); box-shadow: 0 10px 26px -24px rgba(0, 8, 24, .9); }
 .cfc-page .appbar-in { display: flex; align-items: center; gap: 14px; height: 68px; }
 
 .cfc-page .addr-btn {
@@ -277,7 +277,7 @@
   border: 1.5px solid var(--line); border-radius: 999px; background: var(--paper);
   transition: border-color .2s, background .2s, box-shadow .2s;
 }
-.cfc-page .app-search:focus-within { background: #fff; border-color: var(--teal); box-shadow: 0 0 0 4px rgba(15, 179, 166, .12); }
+.cfc-page .app-search:focus-within { background: #fff; border-color: var(--teal); box-shadow: 0 0 0 4px rgba(9, 180, 180, .12); }
 .cfc-page .app-search > .ic { width: 18px; height: 18px; color: var(--muted); flex-shrink: 0; }
 .cfc-page .app-search input { flex: 1; min-width: 0; border: 0; background: transparent; height: 40px; font-size: .9375rem; }
 .cfc-page .app-search input:focus { outline: none; }
@@ -308,7 +308,7 @@
 }
 /* The hover state was `border-color: var(--line)` - the colour it already
    had - so the control looked inert under the cursor. */
-.cfc-page .acct-btn:hover { border-color: var(--teal); box-shadow: 0 4px 12px -6px rgba(16, 41, 76, .22); }
+.cfc-page .acct-btn:hover { border-color: var(--teal); box-shadow: 0 4px 12px -6px rgba(0, 8, 24, .22); }
 .cfc-page .acct-btn[aria-expanded="true"] { border-color: var(--teal); }
 .cfc-page .acct-btn .avatar {
   width: 32px; height: 32px; border-radius: 50%; font-size: .75rem;
@@ -459,7 +459,7 @@
    dashed grey box - a customer with nothing booked yet sees this first, and a
    grey placeholder is the dullest possible welcome. */
 .cfc-page .empty {
-  border: 1px solid rgba(2, 186, 188, .28); border-radius: var(--r-lg); background: #ECF9FA;
+  border: 1px solid rgba(9, 180, 180, .28); border-radius: var(--r-lg); background: var(--paper);
   padding: 38px 32px; display: flex; gap: 26px; align-items: center;
 }
 .cfc-page .empty-art { width: 120px; flex-shrink: 0; }
@@ -489,7 +489,7 @@
    with a teal glyph: the single dullest block on the screen. */
 .cfc-page .refer {
   display: flex; align-items: center; gap: 24px; padding: 24px 28px; border-radius: var(--r-lg);
-  background: #FDF0E6; border: 1px solid rgba(244, 123, 32, .3); margin-top: 20px; flex-wrap: wrap;
+  background: var(--orange-wash); border: 1px solid rgba(244, 112, 20, .3); margin-top: 20px; flex-wrap: wrap;
 }
 .cfc-page .refer .ic-box { width: 44px; height: 44px; border-radius: 13px; background: var(--orange); border: 0; color: #fff; display: grid; place-items: center; flex-shrink: 0; }
 .cfc-page .refer h3 { font-size: 1rem; }
@@ -526,7 +526,7 @@
    "need help?" moment without going dark. */
 .cfc-page .help-strip {
   display: flex; align-items: center; gap: 20px; padding: 26px 30px; flex-wrap: wrap;
-  border-radius: var(--r-lg); background: #ECF9FA;
+  border-radius: var(--r-lg); background: var(--paper);
   border-left: 4px solid var(--teal); color: var(--ink);
 }
 .cfc-page .help-strip h3 { font-size: 1.0625rem; color: var(--ink); }

@@ -1,40 +1,41 @@
 /*
-  Consumer brand override — the Figma teal.
+  Consumer brand override — now matched to cfc-consumer-mobile.
   ---------------------------------------------------------------------------
 
-  The client approved #00b8c4 in the Figma, and that is the teal the consumer
-  app ships. This file redefines the action token to it for the consumer app
-  ONLY: it is imported after `@cfc/ui/styles.css` in the consumer's root layout,
-  so the cascade lands on top of the shared palette without editing
-  `packages/tokens`.
+  This file redefines the shared design tokens for the consumer app ONLY: it
+  is imported after `@cfc/ui/styles.css` in the consumer's root layout, so the
+  cascade lands on top of the shared palette without editing `packages/tokens`.
 
-  Scoping it this way is the whole point. `--color-action` is a shared token, and
-  changing it in `packages/tokens/src/tokens.css` would silently repaint the Pro
-  and Admin apps too — neither of which was part of this decision.
+  Scoping it this way is the whole point. `--color-action` is a shared token,
+  and changing it in `packages/tokens/src/tokens.css` would silently repaint
+  the Pro and Admin apps too — neither of which is part of this redesign.
 
   WHAT THIS AFFECTS
 
   Every teal FILL in the consumer app resolves through `--color-action`:
-  buttons, the active category chip, and large teal blocks. 88 usages, all
-  through this one variable.
+  buttons, the active category chip, and large teal blocks — hundreds of
+  utility usages, all through this one variable. Changing the values here
+  repaints every consumer screen without touching a component.
 
-  A KNOWN TRADE-OFF, RECORDED HONESTLY
+  WHERE THESE VALUES COME FROM (2026-12)
+  ---------------------------------------------------------------------------
+  This file previously carried the web team's own Figma-derived palette.
+  It has been superseded: the client's separate native app
+  (`cfc-consumer-mobile`) carries the approved design language now, sampled
+  pixel-precisely from the client's reference image into that app's own
+  `src/theme/colors.ts` — multiple named shades per hue (a "primary CTA" teal,
+  a slightly different "badge" teal, a softened "tile" teal, etc.), not one
+  flat colour. The values below are those exact hexes, mapped onto this app's
+  existing token names. See `cfc-consumer-mobile/src/theme/` for the source of
+  truth; this file is the web translation of it, not a second decision.
 
-  White text on #00b8c4 measures 2.43:1. WCAG asks for 3.0:1 on large bold text
-  and 4.5:1 on ordinary text, so white button labels on this teal do not meet
-  either bar, and the labels will look washed out in bright daylight.
-
-  This was a deliberate, informed decision: the Figma colour is what the client
-  signed off, and matching it was judged to matter more than the contrast gap.
-  Both alternatives were built and compared before choosing — navy labels on the
-  same teal reach 6.75:1, and a slightly darker #009aa6 with white labels reaches
-  3.40:1.
-
-  If this is ever revisited, the cheapest fix is the label colour, not the teal:
-  swapping `--color-on-action` to the navy below takes the exact same background
-  from 2.43:1 to 6.75:1.
-
-  See CONSUMER-OPEN-ITEMS.md for the record.
+  A KNOWN TRADE-OFF, CARRIED FORWARD
+  White text on the new `--color-action` (#09B4B4) measures ~2.6:1. WCAG asks
+  for 3.0:1 on large bold text and 4.5:1 on ordinary text, so white button
+  labels still do not meet either bar in bright daylight — the same gap the
+  previous teal had (2.43:1). This is inherited from the mobile reference
+  exactly as sampled, not a web-side regression. If this is ever revisited,
+  the cheapest fix is the label colour (`--color-on-action`), not the teal.
 */
 
 /*
@@ -49,164 +50,102 @@
   specificity regardless of where the bundler puts it.
 */
 html:root {
-  /* NOTE ON THE EARLIER FIGMA TEAL (#00b8c4)
-     ----------------------------------------
-     This file previously set the action colour to #00b8c4, from an earlier
-     Figma. It has been superseded by #0fb3a6 below - the teal in the handoff
-     prototype the client signed off. The old declarations are removed rather
-     than left above the new ones: two values for one token in the same block
-     resolves only by source order, which silently breaks the moment anyone
-     reorders the file.
-
-     The contrast trade-off recorded above still applies, and is slightly
-     better now: white on #0fb3a6 measures 2.9:1 against #00b8c4's 2.43:1.
-     Both are below the 4.5:1 WCAG floor for body text. The cheapest fix
-     remains the label colour, not the teal. */
-
   /* ═══════════════════════════════════════════════════════════════════════
-     THE APPROVED DESIGN LANGUAGE
-     Ported from the two prototype pages the client signed off. That prototype
-     folder is no longer in the repo; the ported result IS this file plus
-     app/(home)/. See ARCHITECTURE.md §3.
-
+     THE APPROVED DESIGN LANGUAGE — ported from cfc-consumer-mobile/src/theme.
      CONSUMER ONLY. This file is imported by apps/consumer/src/app/layout.tsx
-     and by nothing else - Pro and Admin load `@cfc/ui/styles.css` alone, so
+     and by nothing else — Pro and Admin load `@cfc/ui/styles.css` alone, so
      they cannot be reached by anything below. That is a property of the
      import graph, not a convention, which is why no shared file is edited.
-
-     Every value here redefines a token the 42 existing screens ALREADY
-     resolve through - 908 utility classes across the app read these
-     variables. Changing them here repaints every consumer screen without
-     editing a single component.
      ═══════════════════════════════════════════════════════════════════════ */
 
   /* ── Colour ─────────────────────────────────────────────────────────────
-     Rationed, not few. The discipline is the point: a page built from a small
-     palette used with restraint reads expensive; ten hues read like a template.
+     Teal is the primary action colour. The mobile reference uses several
+     distinct teal shades for different jobs — a CTA fill, a slightly
+     brighter "secondary CTA" shade, a darker "badge" shade, a pale icon-well
+     tint, and a softened "deliberately muted tile" shade. That precision is
+     carried over rather than flattened to one teal. */
+  --color-action: #09B4B4;        /* mobile colors.teal.action — primary CTA fill */
+  --color-action-hover: #0FB7B6;  /* mobile colors.teal.actionAlt — secondary CTA, marginally lighter */
+  --color-action-press: #1BA4AA;  /* mobile colors.teal.badge — darker, doubles as the pressed state */
+  --color-action-subtle: #D3F3F4; /* mobile colors.surface.iconTeal — icon-well / light wash */
+  --color-action-line: #61D2CC;   /* mobile colors.teal.soft — the deliberately softened tile shade */
 
-     NOTE: this block used to end "No orange, per the client." That is no longer
-     true and was left over from the handoff prototype. The client subsequently
-     supplied a pixel-sampled palette (the client's own colour spec) that includes
-     orange, and the approved home page spends it in four places - HOT badges,
-     the "most booked" badge, the pro-band eyebrow and the live-ETA pill - plus
-     yellow for rating stars. Both are defined below. */
+  --color-brand: #09B4B4;
+  --color-brand-bright: #0FB7B6;
+  --color-brand-deep: #1BA4AA;
 
-  /* Teal is the brand and the only accent. */
-  /* UNIFIED WITH THE APPROVED HOME PAGE (2026-09-15).
-     ------------------------------------------------
-     These were #0fb3a6, the handoff prototype's teal. The client then supplied
-     a pixel-sampled palette (the client's own colour spec) and approved the home
-     page built from it, which uses #02BABC - a visibly different teal. The two
-     stylesheets were therefore rendering different brand colours: the home page
-     from home-pages.css, and the other 43 screens from this file.
+  /* Navy-black carries all text. Mobile samples its "heading" and "body"
+     text colours as the same near-black navy (#000009 vs #000A2D — a
+     difference of 6 in the blue channel, sampling noise per the mobile
+     app's own README, not a deliberate two-tier design), so one token
+     covers both here rather than inventing a distinction mobile doesn't
+     make. */
+  --color-ink: #000818;           /* mobile colors.text.heading / text.body */
+  --color-ink-muted: #5A6474;     /* mobile colors.text.muted */
+  --color-ink-faint: #8699AC;     /* derived — mobile has no third text tier; a lightened ink-muted */
+  --color-structure: #000818;
+  --color-structure-raised: #0A1F3D; /* derived — mobile has no dark navy UI panel of its own */
 
-     Changing this one variable repaints all 43 - 248 utility usages across 37
-     files resolve through it, with no component edits.
+  /* Mobile uses the SAME white for the page background and card surfaces —
+     separation comes from a hairline border plus a soft shadow, never a
+     background-colour difference. `--color-neutral-subtle` stays a light
+     grey, but now only for the small local things mobile actually uses grey
+     for (a search-field fill, an icon well, an unselected state) — not as a
+     page-wide wash underneath white cards. */
+  --color-canvas: #FFFFFF;        /* mobile colors.surface.canvas */
+  --color-surface: #FFFFFF;       /* mobile colors.surface.canvas */
+  --color-neutral-subtle: #EFEFEF; /* mobile colors.surface.field */
+  --color-border: #E4E4E4;        /* mobile colors.border.card */
+  --color-border-soft: #EDEDED;   /* derived — a touch lighter than border */
 
-     `hover` is now LIGHTER than the base, not darker. The approved design's
-     rule (cfccolors-spec.md spec 3) is that a coloured control lightens and
-     gains a coloured glow on hover; the old #07837a darkened it, which is the
-     one thing that spec forbids outright. */
-  --color-action: #02BABC;
-  --color-action-hover: #07D2CE;
-  --color-action-press: #01A09E;
-  --color-action-subtle: #E2F7F7;
-  --color-action-line: #B6E5E6;
-
-  --color-brand: #02BABC;
-  --color-brand-bright: #07D2CE;
-  --color-brand-deep: #01A09E;
-
-  /* Navy carries all text and every dark band. Warmer and slightly lighter
-     than the shared #0f1728. */
-  /* the approved page's navy: --ink / --ink-2 / --muted in home-pages.css */
-  --color-ink: #0E2A47;
-  /* DARKENED FOR LEGIBILITY (measured, not judged).
-
-     These were #6A83A0 and #8fa3b8, which against white measure 3.91:1 and
-     2.59:1. WCAG AA asks 4.5:1 for normal text, so both failed - and
-     `ink-faint` at 12px, which is where most of its 51 usages sit, is
-     genuinely hard to read for anyone over forty.
-
-     The whole app carries 96 places where a 12px caption is set in muted
-     grey, so this is systemic rather than one screen's problem, and a client
-     reviewing it reads the result as washed out rather than as quiet.
-
-     New values: 6.2:1 and 4.6:1. Both still sit visibly below --color-ink, so
-     the three-step hierarchy is intact; they are simply legible now. Changing
-     the variable reaches every usage without touching a single screen. */
-  --color-ink-muted: #4A6484;
-  --color-ink-faint: #64809E;
-  --color-structure: #0E2A47;
-  --color-structure-raised: #143252;
-
-  /* Paper separates sections; white is the card surface. The prototype
-     alternates the two down the page, which is what stops a long scroll
-     reading as one flat sheet. */
-  --color-canvas: #F1FAFB;
-  --color-surface: #ffffff;
-  --color-neutral-subtle: #f5f8fa;
-  --color-border: #E3ECF4;
-  --color-border-soft: #eef3f7;
-
-  /* Blue is a TINT, not a second brand: every third icon plate and one promo
-     card. It exists so a twelve-tile grid is not monotone. Nothing else. */
-  --color-clock: #2464D0;
-  --color-clock-subtle: #E9F0FC;
-  --color-clock-ink: #2464D0;
+  /* Blue is a tint, not a second brand: used alongside teal for tile rhythm
+     and trust badges on mobile, same restrained role here. */
+  --color-clock: #2264D3;         /* mobile colors.blue.core */
+  --color-clock-subtle: #D6E6F1; /* mobile colors.surface.notice */
+  --color-clock-ink: #2264D3;
 
   /* ── Promotional accent and rating stars ────────────────────────────────
-     Both come from the client's approved palette (the client's own colour spec)
-     and both are used on the finished home page. Neither existed as a
-     consumer value before, so badges and star ratings could not be built on
-     the other 43 screens without inventing a raw hex - which the house lint
-     rule rightly forbids.
-
-     ORANGE IS RATIONED. Four uses on the whole home page. It marks what must
-     not read as teal; spending it more widely destroys the signal.
+     Mobile's orange is the logo swoosh colour, extended per client direction
+     to promotional tags; ORANGE IS RATIONED there and the same restraint
+     carries over — it marks what must not read as teal, nothing more.
 
      `--color-star` is redefined here rather than in packages/tokens because
-     Pro and Admin use the shared #b98218 (8 usages between them) and must
-     keep it. This override reaches the consumer app alone. */
-  --color-promo: #F47B20;
-  --color-promo-bright: #FF9440;
-  --color-promo-subtle: #FDF0E6;
-  --color-star: #F5A623;
+     Pro and Admin use a different shared value and must keep it. This
+     override reaches the consumer app alone. */
+  --color-promo: #F47014;         /* mobile colors.accent.brand — the logo-orange swoosh */
+  --color-promo-bright: #FF8A3D;  /* derived — a lightened edge for hover/gradient use */
+  --color-promo-subtle: #FDEEE0;  /* derived — a light wash for promo badges/banners */
+  --color-star: #E4B028;          /* mobile colors.accent.star */
 
   /* ── Shape ──────────────────────────────────────────────────────────────
-     The shared scale is 5/6/8px - correct for an admin console, wrong for a
-     shopfront. `--radius-control` also drives the shared Button primitive,
-     so buttons become pill-shaped here without that component being touched.
-
-     Button HEIGHT deliberately stays at the shared 44px: the prototype's
-     46px is a 2px difference nobody perceives, 44px is the accessibility
-     floor for a touch target, and reaching it would mean editing the shared
-     preset. Not worth the risk to Pro and Admin. */
-  --radius-pill: 9999px;
-  --radius-control: 14px;
-  --radius-card: 20px;
+     Mobile's own radius scale, not the previous web-only values — a visible
+     change (cards are less rounded than before). `--radius-control` also
+     drives the shared Button primitive, so buttons pick this up without
+     that component being touched. */
+  --radius-pill: 9999px;          /* mobile radii.pill (999, functionally identical) */
+  --radius-control: 12px;         /* mobile radii.tile — was 14px */
+  --radius-card: 14px;            /* mobile radii.card — was 20px */
 
   /* ── Depth ──────────────────────────────────────────────────────────────
-     Two layers each - a tight contact shadow plus a wide ambient one. That
-     construction is what makes a card look placed on the page rather than
-     outlined on it. The shared 5%-alpha shadows are below the perceptual
-     threshold at these blurs. */
-  /* The approved page's three tiers, to the value. These were tuned against
-     the superseded navy rgba(11,34,57); the shipped palette's ink is #0E2A47,
-     i.e. rgba(16,41,76), so every shadow in the app was cast in a slightly
-     different colour from the home page's. Neutral at rest - colour appears
-     only in a hover glow (cfccolors-spec.md spec 3).
-
-     sm = --shadow-card  (resting cards)
-     md = --shadow-lift  (menus, popovers, raised surfaces)
-     lg = --shadow-float (drawers, dialogs, the floating hero card) */
-  --shadow-sm: 0 2px 10px rgba(16, 41, 76, .06);
-  --shadow-md: 0 10px 30px -14px rgba(16, 41, 76, .32);
-  --shadow-lg: 0 22px 48px -22px rgba(16, 41, 76, .38);
+     Mobile defines exactly two shadow presets (a resting-card shadow and an
+     upward-cast bar shadow for sticky bars) — both notably softer than this
+     app's previous three-tier shadow scale. `sm` is mobile's card shadow
+     directly; `md`/`lg` are desktop-only needs mobile has no opinion on
+     (dropdowns, dialogs, sheets), so they're toned down from the old values
+     to stay consistent with the new, more restrained feel rather than kept
+     at their previous, more dramatic floatiness. */
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, .06);          /* mobile shadows.card */
+  --shadow-md: 0 6px 20px -10px rgba(16, 41, 76, .22); /* derived, softened */
+  --shadow-lg: 0 14px 32px -16px rgba(16, 41, 76, .26); /* derived, softened */
 }
 
 /*
   The typeface.
+
+  Unchanged. The mobile reference deliberately leaves its font family unset
+  ("platform default... pending Figma handover" — its own README calls this a
+  non-decision on their side), so there is nothing to match here. Consumer
+  keeps its current webfont.
 
   `font-sans` in the shared preset is hardcoded to `var(--font-archivo)` - it
   is not routed through an overridable variable, so unlike every colour and
@@ -223,15 +162,13 @@ html:root body {
 }
 
 /*
-  Display type.
+  Display type — the landing page's fluid, clamp-scaled headline sizes.
 
-  `clamp()` is the prototype's own mechanism - the headline scales continuously
-  with the viewport instead of jumping at breakpoints, which is why its hero
-  never needs a `md:` variant. These are plain classes rather than preset
-  entries for the same reason as the font: the preset is shared.
-
-  Tracking tightens as size grows. At 60px the default letter-spacing looks
-  slack, and every premium marketplace sets its display type tight.
+  Left as-is: these already serve the "scale up on wide screens" role the
+  redesign keeps rather than replaces (see tailwind-preset.js's desktop-paired
+  tiers), and their mobile-width minimums (33.6px / 24px) already sit close to
+  the mobile reference's `hero` (27px) and `sectionTitle` (22px) — adjusting
+  the exact clamp endpoints is a fine-tune, not part of the token migration.
 */
 html:root .text-hero {
   font-size: clamp(2.1rem, 1.15rem + 3.1vw, 3.75rem);

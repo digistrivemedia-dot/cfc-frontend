@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { IoMicOutline, IoSearchOutline } from "react-icons/io5";
 import { useSuggestions, useVoiceSearch } from "./use-landing";
 
 /**
@@ -68,9 +69,7 @@ export function HeroSearch() {
     <div className="ask">
       <div className="ask-field">
         <div className={listening ? "ask-bar listening" : "ask-bar"} id="askBar">
-          <svg className="ic ic-search" aria-hidden="true">
-            <use href="#i-search"></use>
-          </svg>
+          <IoSearchOutline className="ic ic-search" aria-hidden="true" />
           <input
             ref={inputRef}
             id="askInput"
@@ -109,15 +108,11 @@ export function HeroSearch() {
             aria-pressed={listening}
             onClick={toggle}
           >
-            <svg className="ic" aria-hidden="true">
-              <use href="#i-mic"></use>
-            </svg>
+            <IoMicOutline className="ic" aria-hidden="true" />
           </button>
           <button className="btn btn-primary ask-go" type="button" id="askGo">
             <span>Search</span>
-            <svg className="ic" aria-hidden="true" style={{ width: "18px", height: "18px" }}>
-              <use href="#i-search"></use>
-            </svg>
+            <IoSearchOutline className="ic" aria-hidden="true" style={{ width: "18px", height: "18px" }} />
           </button>
         </div>
 
@@ -152,9 +147,7 @@ export function HeroSearch() {
                     }}
                   >
                     <span className="sug-ic">
-                      <svg className="ic" aria-hidden="true">
-                        <use href="#i-search"></use>
-                      </svg>
+                      <IoSearchOutline className="ic" aria-hidden="true" />
                     </span>
                     <span className="sug-main">
                       <b>

@@ -1,6 +1,8 @@
 'use client';
 
 import Link from 'next/link';
+import { Headset } from "lucide-react";
+import { IoHomeOutline, IoMicOutline, IoCallOutline } from "react-icons/io5";
 import type { CategoryTile } from './use-catalogue';
 import { PRO_APP_URL } from '@/lib/links';
 
@@ -29,14 +31,14 @@ export function SiteFooter({ tiles }: { tiles: CategoryTile[] }) {
         <div className="foot-grid">
           <div>
             <a className="logo" href="#top">
-              <span className="logo-mark"><svg className="ic" aria-hidden="true"><use href="#i-home"></use></svg></span>
+              <span className="logo-mark"><IoHomeOutline className="ic" aria-hidden="true" /></span>
               <span className="logo-text"><span className="logo-name">CityFamilyCare<sup>CFC</sup></span></span>
             </a>
             <p className="foot-about">Home services for Indian families, delivered by professionals we know by name. Verified, insured and warrantied.</p>
             <div className="foot-soc">
-              <a className="soc" href="#top" aria-label="Chat with support"><svg className="ic" aria-hidden="true"><use href="#i-headset"></use></svg></a>
-              <a className="soc" href="#top" aria-label="Call CFC"><svg className="ic" aria-hidden="true"><use href="#i-phone"></use></svg></a>
-              <a className="soc" href="#top" aria-label="Voice search"><svg className="ic" aria-hidden="true"><use href="#i-mic"></use></svg></a>
+              <a className="soc" href="#top" aria-label="Chat with support"><Headset className="ic" aria-hidden="true" /></a>
+              <a className="soc" href="#top" aria-label="Call CFC"><IoCallOutline className="ic" aria-hidden="true" /></a>
+              <a className="soc" href="#top" aria-label="Voice search"><IoMicOutline className="ic" aria-hidden="true" /></a>
             </div>
           </div>
           <div>

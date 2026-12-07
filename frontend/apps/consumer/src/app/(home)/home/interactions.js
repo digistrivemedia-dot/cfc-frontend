@@ -29,41 +29,17 @@ export function initCFCApp() {
     }, 4000);
   };
 
-  /* ---- sticky header ---- */
-  var appbar = $('appbar');
-  var onScroll = function () { if (appbar) appbar.classList.toggle('stuck', window.scrollY > 6); };
-  on(window, 'scroll', onScroll, { passive: true });
-  onScroll();
+  /* ---- sticky header + account menu: PORTED TO REACT (app-header.tsx) ----
+     Removed, not reduced. Both reached into the DOM by id - `#appbar`,
+     `#acctBtn`, `#acctMenu` - the same pattern the search block's own comment
+     below describes, and the same race applies: `#acctBtn` only exists once
+     `useSession()` resolves `signedIn` from null to true, which can happen
+     after this script's one-time setup runs, so a captured lookup sometimes
+     bound to nothing for the rest of the page's life.
 
-  /* ---- account menu ----
-     Looked up fresh on every event rather than captured once here. `#acctBtn`
-     only exists once `useSession()` resolves `signedIn` from null to true in
-     its own effect, and that can fire AFTER this setup runs - so capturing
-     `$('acctBtn')` at this point sometimes got `null` and the click handler
-     bound to nothing. Since this function only runs once per page load, that
-     race was permanent for the rest of the session on pages that lost it,
-     not something a later click or another page could recover from. */
-  var toggleMenu = function (open) {
-    var acctMenu = $('acctMenu');
-    var acctBtn = $('acctBtn');
-    if (!acctMenu) return;
-    acctMenu.classList.toggle('open', open);
-    if (acctBtn) acctBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-  };
-  on(document, 'click', function (e) {
-    var acctBtn = $('acctBtn');
-    var acctMenu = $('acctMenu');
-    if (acctBtn && acctBtn.contains(e.target)) {
-      e.stopPropagation();
-      toggleMenu(!acctMenu || !acctMenu.classList.contains('open'));
-      return;
-    }
-    if (acctMenu && !acctMenu.contains(e.target)) toggleMenu(false);
-  });
-  // `openCart(false)` was called here too. It is gone with the drawer, and
-  // leaving the call would have thrown a ReferenceError on every Escape press
-  // - killing the account menu's own close with it.
-  on(document, 'keydown', function (e) { if (e.key === 'Escape') { toggleMenu(false); } });
+     `AppHeader` now owns both with `useScrollState()` and `useDismissable()` -
+     the same two hooks the marketing header already used for its own sticky
+     shadow and city picker. One header, one way of doing this. */
 
   /* The address capture that lived here is gone.
 

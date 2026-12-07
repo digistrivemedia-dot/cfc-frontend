@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { CornerDownLeft, Search } from "lucide-react";
+import { IoReturnDownBackOutline, IoSearchOutline } from "react-icons/io5";
 import { cn } from "../lib/cn";
 
 /**
@@ -173,7 +173,7 @@ export function CommandPalette({
           </DialogPrimitive.Description>
 
           <div className="flex items-center gap-3 border-b border-border px-4">
-            <Search className="size-4 shrink-0 text-ink-faint" aria-hidden="true" />
+            <IoSearchOutline className="size-4 shrink-0 text-ink-faint" aria-hidden="true" />
             <input
               autoFocus
               value={query}
@@ -248,7 +248,7 @@ export function CommandPalette({
                           </span>
                         )}
                         {active && (
-                          <CornerDownLeft
+                          <IoReturnDownBackOutline
                             className="size-3 shrink-0 text-ink-faint"
                             aria-hidden="true"
                           />

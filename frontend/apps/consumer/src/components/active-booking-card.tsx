@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, MapPin, Phone, Star } from "lucide-react";
+import { IoArrowForwardOutline, IoLocationOutline, IoCallOutline, IoStarOutline } from "react-icons/io5";
 import type { ConsumerBooking } from "@cfc/types";
 import { cn } from "@cfc/ui";
 
@@ -69,7 +69,7 @@ export function ActiveBookingCard({ booking }: { booking: ConsumerBooking }) {
           <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-small text-ink-muted">
             <span className="tabular">{booking.reference}</span>
             <span className="flex items-center gap-1">
-              <MapPin className="size-3 shrink-0" aria-hidden="true" />
+              <IoLocationOutline className="size-3 shrink-0" aria-hidden="true" />
               {booking.address.area}
             </span>
             {booking.etaMinutes !== null && (
@@ -84,7 +84,7 @@ export function ActiveBookingCard({ booking }: { booking: ConsumerBooking }) {
               <span className="flex items-center gap-2 text-small text-ink">
                 <span className="font-medium">{pro.name}</span>
                 <span className="flex items-center gap-1 text-ink-muted">
-                  <Star
+                  <IoStarOutline
                     className="size-3 text-star"
                     fill="currentColor"
                     aria-hidden="true"
@@ -101,7 +101,7 @@ export function ActiveBookingCard({ booking }: { booking: ConsumerBooking }) {
                   "focus-visible:outline-none focus-visible:outline-focus",
                 )}
               >
-                <Phone className="size-3" aria-hidden="true" />
+                <IoCallOutline className="size-3" aria-hidden="true" />
                 Call
               </a>
             </div>
@@ -128,7 +128,7 @@ export function ActiveBookingCard({ booking }: { booking: ConsumerBooking }) {
           )}
         >
           {booking.status === "pending" ? "View booking" : "Track live"}
-          <ArrowRight className="size-4" aria-hidden="true" />
+          <IoArrowForwardOutline className="size-4" aria-hidden="true" />
         </Link>
       </div>
     </section>

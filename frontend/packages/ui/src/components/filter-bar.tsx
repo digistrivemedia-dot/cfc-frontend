@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Check, ChevronDown, Search } from "lucide-react";
+import { IoCheckmarkOutline, IoChevronDownOutline, IoSearchOutline } from "react-icons/io5";
 import { cn } from "../lib/cn";
 import { Popover, PopoverContent, PopoverTrigger } from "../primitives/popover";
 import { Input } from "../primitives/input";
@@ -75,7 +75,7 @@ export function FilterSelect({
               <span className="font-semibold">{selected.label}</span>
             </>
           )}
-          <ChevronDown className="size-3 opacity-60" aria-hidden="true" />
+          <IoChevronDownOutline className="size-3 opacity-60" aria-hidden="true" />
         </button>
       </PopoverTrigger>
       <PopoverContent className="w-menu p-1">
@@ -90,7 +90,7 @@ export function FilterSelect({
             "text-left text-small text-ink transition-colors duration-fast hover:bg-canvas",
           )}
         >
-          <Check
+          <IoCheckmarkOutline
             className={cn("size-4 text-action", value !== null && "invisible")}
             aria-hidden="true"
           />
@@ -109,7 +109,7 @@ export function FilterSelect({
               "text-left text-small text-ink transition-colors duration-fast hover:bg-canvas",
             )}
           >
-            <Check
+            <IoCheckmarkOutline
               className={cn(
                 "size-4 shrink-0 text-action",
                 o.value !== value && "invisible",
@@ -192,13 +192,13 @@ export function FilterMultiSelect({
               <span className="font-semibold">{summary}</span>
             </>
           )}
-          <ChevronDown className="size-3 opacity-60" aria-hidden="true" />
+          <IoChevronDownOutline className="size-3 opacity-60" aria-hidden="true" />
         </button>
       </PopoverTrigger>
       <PopoverContent className="w-menu-wide p-1">
         {searchable && (
           <div className="flex items-center gap-2 border-b border-border px-2 pb-1">
-            <Search className="size-4 shrink-0 text-ink-faint" aria-hidden="true" />
+            <IoSearchOutline className="size-4 shrink-0 text-ink-faint" aria-hidden="true" />
             <input
               autoFocus
               value={query}
@@ -239,7 +239,7 @@ export function FilterMultiSelect({
                     aria-hidden="true"
                   >
                     {on && (
-                      <Check className="size-3 text-on-action" strokeWidth={3} />
+                      <IoCheckmarkOutline className="size-3 text-on-action" />
                     )}
                   </span>
                   <span className="min-w-0 flex-1 truncate">{o.label}</span>
@@ -317,7 +317,7 @@ export function FilterBar({
           onClear={() => onSearchChange("")}
           placeholder={searchPlaceholder}
           aria-label={searchLabel}
-          icon={<Search />}
+          icon={<IoSearchOutline />}
           className="min-w-search flex-1"
         />
       )}

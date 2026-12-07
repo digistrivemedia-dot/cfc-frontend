@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ArrowRight, RefreshCw } from "lucide-react";
+import { IoArrowForwardOutline, IoRefreshOutline } from "react-icons/io5";
 import { sendOtp, verifyOtp } from "@cfc/mocks";
 import {
   Button,
@@ -160,7 +160,7 @@ function PhoneStep({ onSent }: { onSent: (digits: string) => void }) {
         disabled={!valid || busy}
       >
         {busy ? "Sending…" : "Send code"}
-        {!busy && <ArrowRight className="size-4" />}
+        {!busy && <IoArrowForwardOutline className="size-4" />}
       </Button>
 
       <p className="text-center text-caption text-ink-muted">
@@ -339,7 +339,7 @@ function CodeStep({
               "focus-visible:outline-none focus-visible:outline-focus",
             )}
           >
-            <RefreshCw className="size-4" aria-hidden="true" />
+            <IoRefreshOutline className="size-4" aria-hidden="true" />
             Resend code
           </button>
         )}

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { X } from "lucide-react";
+import { IoCloseOutline } from "react-icons/io5";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../lib/cn";
 
@@ -121,7 +121,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
               small ? "right-2 [&_svg]:size-4" : "right-3 [&_svg]:size-4",
             )}
           >
-            <X />
+            <IoCloseOutline />
           </button>
         ) : (
           trailing && (

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Store } from "lucide-react";
+import { IoStorefrontOutline } from "react-icons/io5";
 import type { QuotationMaterialSupplier } from "@cfc/types";
 import {
   Dialog,
@@ -51,11 +51,11 @@ export function MaterialSuppliersCard({
                 <img
                   src={supplier.logoUrl}
                   alt={`${supplier.shopName} logo`}
-                  className="size-10 shrink-0 rounded-control border border-border object-cover"
+                  className="size-tile shrink-0 rounded-control border border-border object-cover"
                 />
               ) : (
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-control bg-action-subtle text-action">
-                  <Store className="size-5" aria-hidden="true" />
+                <span className="flex size-tile shrink-0 items-center justify-center rounded-control bg-action-subtle text-action">
+                  <IoStorefrontOutline className="size-5" aria-hidden="true" />
                 </span>
               )}
 
@@ -79,7 +79,7 @@ export function MaterialSuppliersCard({
                   <img
                     src={supplier.qrCodeUrl}
                     alt={`Payment QR for ${supplier.shopName}`}
-                    className="size-20 rounded-control border border-border object-contain"
+                    className="size-tile-lg rounded-control border border-border object-contain"
                   />
                   <p className="mt-1 text-caption text-action underline">
                     Tap to enlarge
@@ -90,7 +90,7 @@ export function MaterialSuppliersCard({
 
             {!supplier.qrCodeUrl && (
               <p className="mt-3 rounded-control bg-neutral-subtle p-3 text-caption text-ink-muted">
-                This shop hasn't added a payment QR yet — pay them by cash or
+                This shop hasn&apos;t added a payment QR yet — pay them by cash or
                 UPI directly.
               </p>
             )}
@@ -109,7 +109,7 @@ export function MaterialSuppliersCard({
               <img
                 src={zoomed.qrCodeUrl ?? ""}
                 alt={`Payment QR for ${zoomed.shopName}`}
-                className="mx-auto size-64 rounded-control border border-border object-contain"
+                className="mx-auto size-qr-zoom rounded-control border border-border object-contain"
               />
               <p className="tabular mt-3 text-title font-extrabold tracking-tight text-ink">
                 {formatCurrency(zoomed.payablePaise)}

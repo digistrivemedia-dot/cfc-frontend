@@ -3,7 +3,7 @@
 import * as React from "react";
 import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
-import { Loader2 } from "lucide-react";
+import { IoReloadOutline } from "react-icons/io5";
 import { cn } from "../lib/cn";
 
 /**
@@ -143,7 +143,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       >
         {loading && (
           <span className="absolute inset-0 grid place-items-center">
-            <Loader2 className="animate-spin" aria-hidden="true" />
+            <IoReloadOutline className="animate-spin" aria-hidden="true" />
           </span>
         )}
         <span

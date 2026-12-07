@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Check, MapPin, Plus, TriangleAlert } from "lucide-react";
+import { IoCheckmarkOutline, IoChevronDownOutline, IoLocationOutline, IoAddOutline, IoWarningOutline } from "react-icons/io5";
 import { Popover, PopoverContent, PopoverTrigger, cn } from "@cfc/ui";
 import {
   addressLabel,
@@ -57,16 +57,12 @@ export function AddressMenu() {
           : "Add your address"
       }
     >
-      <svg className="ic" aria-hidden="true">
-        <use href="#i-pin"></use>
-      </svg>
+      <IoLocationOutline className="ic" aria-hidden="true" />
       <span className="addr-text">
         <b id="addrTitle">{title}</b>
         <span id="addrSub">{sub}</span>
       </span>
-      <svg className="ic ic-dn" aria-hidden="true">
-        <use href="#i-chev"></use>
-      </svg>
+      <IoChevronDownOutline className="ic ic-dn" aria-hidden="true" />
     </button>
   );
 
@@ -104,7 +100,7 @@ export function AddressMenu() {
                     "transition-colors duration-fast hover:bg-canvas",
                   )}
                 >
-                  <MapPin
+                  <IoLocationOutline
                     className="mt-px size-4 shrink-0 text-ink-muted"
                     aria-hidden="true"
                   />
@@ -118,7 +114,7 @@ export function AddressMenu() {
                           the surprise this prevents. */}
                       {a.serviceable === false && (
                         <span className="flex shrink-0 items-center gap-1 text-caption text-clock-ink">
-                          <TriangleAlert className="size-3" aria-hidden="true" />
+                          <IoWarningOutline className="size-3" aria-hidden="true" />
                           Not served
                         </span>
                       )}
@@ -128,7 +124,7 @@ export function AddressMenu() {
                     </span>
                   </span>
                   {active && (
-                    <Check
+                    <IoCheckmarkOutline
                       className="mt-px size-4 shrink-0 text-action"
                       aria-hidden="true"
                     />
@@ -147,7 +143,7 @@ export function AddressMenu() {
             "text-small font-semibold text-action hover:underline",
           )}
         >
-          <Plus className="size-4" aria-hidden="true" />
+          <IoAddOutline className="size-4" aria-hidden="true" />
           Add address
         </Link>
       </PopoverContent>

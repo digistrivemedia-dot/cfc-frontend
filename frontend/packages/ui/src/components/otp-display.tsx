@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Eye, EyeOff } from "lucide-react";
+import { IoEyeOutline, IoEyeOffOutline } from "react-icons/io5";
 import { cn } from "../lib/cn";
 
 /**
@@ -124,7 +124,7 @@ export function OtpDisplay({
                 "hover:bg-surface hover:text-ink",
               )}
             >
-              {visible ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+              {visible ? <IoEyeOffOutline className="size-4" /> : <IoEyeOutline className="size-4" />}
             </button>
           )}
         </div>

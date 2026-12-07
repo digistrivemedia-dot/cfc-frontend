@@ -8,7 +8,7 @@ import type {
 import { ApiError } from "@cfc/types";
 import { coupons, banners, tickets } from "../fixtures/promotions";
 import { applyScenario, latency } from "../control";
-import { fetchJson, isLive } from "../http";
+import { fetchJson, isAdminToken, isLive } from "../http";
 
 export async function getCoupons() {
   if (isLive("getCoupons")) {
@@ -20,7 +20,12 @@ export async function getCoupons() {
 
 export async function getBanners() {
   if (isLive("getBanners")) {
-    return fetchJson<Banner[]>("/admin/promotions/banners");
+    // Admin manages every banner, scheduled or not; the consumer app must only
+    // ever see the ones live right now — the same distinction `catalogBase()`
+    // makes for the catalogue.
+    return fetchJson<Banner[]>(
+      isAdminToken() ? "/admin/promotions/banners" : "/public/promotions/banners",
+    );
   }
   await latency();
   return applyScenario(banners, []);

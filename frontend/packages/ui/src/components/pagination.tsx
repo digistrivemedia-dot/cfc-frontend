@@ -1,11 +1,11 @@
 "use client";
 
 import {
-  ChevronLeft,
-  ChevronRight,
-  ChevronsLeft,
-  ChevronsRight,
-} from "lucide-react";
+  IoChevronBackOutline,
+  IoChevronForwardOutline,
+  IoPlaySkipBackOutline,
+  IoPlaySkipForwardOutline,
+} from "react-icons/io5";
 import { Button } from "../primitives/button";
 import { cn } from "../lib/cn";
 
@@ -97,7 +97,7 @@ export function Pagination({
           disabled={page <= 1}
           aria-label="First page"
         >
-          <ChevronsLeft />
+          <IoPlaySkipBackOutline />
         </Button>
         <Button
           variant="secondary"
@@ -106,7 +106,7 @@ export function Pagination({
           disabled={page <= 1}
           aria-label="Previous page"
         >
-          <ChevronLeft />
+          <IoChevronBackOutline />
           <span className="sr-only sm:not-sr-only">Previous</span>
         </Button>
         <span className="tabular px-2 text-small text-ink-muted">
@@ -120,7 +120,7 @@ export function Pagination({
           aria-label="Next page"
         >
           <span className="sr-only sm:not-sr-only">Next</span>
-          <ChevronRight />
+          <IoChevronForwardOutline />
         </Button>
         <Button
           variant="ghost"
@@ -129,7 +129,7 @@ export function Pagination({
           disabled={page >= pageCount}
           aria-label="Last page"
         >
-          <ChevronsRight />
+          <IoPlaySkipForwardOutline />
         </Button>
       </div>
 

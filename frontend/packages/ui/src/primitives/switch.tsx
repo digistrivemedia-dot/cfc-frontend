@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import * as SwitchPrimitive from "@radix-ui/react-switch";
-import { Check, X } from "lucide-react";
+import { IoCheckmarkOutline, IoCloseOutline } from "react-icons/io5";
 import { cn } from "../lib/cn";
 
 /**
@@ -44,14 +44,12 @@ export const Switch = React.forwardRef<
         "data-[state=checked]:translate-x-switch",
       )}
     >
-      <Check
+      <IoCheckmarkOutline
         className="hidden size-3 text-action group-data-[state=checked]:block"
-        strokeWidth={3}
         aria-hidden="true"
       />
-      <X
+      <IoCloseOutline
         className="size-3 text-neutral group-data-[state=checked]:hidden"
-        strokeWidth={3}
         aria-hidden="true"
       />
     </SwitchPrimitive.Thumb>

@@ -566,6 +566,7 @@ module.exports = {
         "ring-sm": "256px", // auth panel backdrop rings
         "ring-md": "384px",
         "ring-lg": "560px",
+        "qr-zoom": "256px", // enlarged payment QR dialog
       },
       // Backdrop washes sit outside their container on purpose. Positive
       // value; the utility carries the minus (-bottom-wash).

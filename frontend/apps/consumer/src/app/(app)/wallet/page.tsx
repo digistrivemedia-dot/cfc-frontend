@@ -4,14 +4,8 @@ import * as React from "react";
 import { Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import {
-  ArrowDownLeft,
-  ArrowUpRight,
-  Gift,
-  Plus,
-  RotateCcw,
-  Wallet as WalletIcon,
-} from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, RotateCcw, Wallet as WalletIcon } from "lucide-react";
+import { IoGiftOutline, IoAddOutline } from "react-icons/io5";
 import {
   addMoney,
   getWalletBalance,
@@ -62,11 +56,11 @@ const KIND_META: Record<
   WalletTransaction["kind"],
   { icon: React.ComponentType<{ className?: string }>; label: string }
 > = {
-  topup: { icon: Plus, label: "Added money" },
+  topup: { icon: IoAddOutline, label: "Added money" },
   booking: { icon: ArrowUpRight, label: "Booking" },
   refund: { icon: RotateCcw, label: "Refund" },
-  cashback: { icon: Gift, label: "Cashback" },
-  referral: { icon: Gift, label: "Referral" },
+  cashback: { icon: IoGiftOutline, label: "Cashback" },
+  referral: { icon: IoGiftOutline, label: "Referral" },
 };
 
 function WalletInner() {
@@ -127,7 +121,7 @@ function WalletInner() {
             className="flex-1"
             onClick={() => setAddOpen(true)}
           >
-            <Plus />
+            <IoAddOutline />
             Add money
           </Button>
           {/* ORANGE, and the only orange on this screen - but SOLID.
@@ -142,7 +136,7 @@ function WalletInner() {
             asChild
           >
             <Link href="/refer">
-              <Gift />
+              <IoGiftOutline />
               Earn by referring
             </Link>
           </Button>

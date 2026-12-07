@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ArrowRight, TrendingDown, TrendingUp } from "lucide-react";
+import { IoArrowForwardOutline, IoTrendingDownOutline, IoTrendingUpOutline } from "react-icons/io5";
 import { cn } from "../lib/cn";
 import { Skeleton } from "../primitives/skeleton";
 
@@ -119,10 +119,10 @@ export function StatCard({
                   )}
                 >
                   {delta.direction === "up" && (
-                    <TrendingUp className="size-3" aria-hidden="true" />
+                    <IoTrendingUpOutline className="size-3" aria-hidden="true" />
                   )}
                   {delta.direction === "down" && (
-                    <TrendingDown className="size-3" aria-hidden="true" />
+                    <IoTrendingDownOutline className="size-3" aria-hidden="true" />
                   )}
                   {delta.value}
                 </span>
@@ -166,7 +166,7 @@ export function StatCard({
         {inner}
         <span className="mt-2 inline-flex items-center gap-1 text-caption font-medium text-action">
           View
-          <ArrowRight
+          <IoArrowForwardOutline
             className="size-3 transition-transform duration-fast group-hover:translate-x-0.5"
             aria-hidden="true"
           />

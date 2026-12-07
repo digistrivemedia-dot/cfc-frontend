@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ImageOff, Play, X } from "lucide-react";
+import { IoImageOutline, IoPlayOutline, IoCloseOutline } from "react-icons/io5";
 import { cn } from "../lib/cn";
 import { Dialog, DialogContent } from "../primitives/dialog";
 
@@ -93,7 +93,7 @@ export function PhotoGrid({
                   aria-label="Close"
                   className="flex size-8 items-center justify-center rounded-full text-ink-muted hover:bg-canvas hover:text-ink"
                 >
-                  <X className="size-4" />
+                  <IoCloseOutline className="size-4" />
                 </button>
               </div>
             </>
@@ -134,7 +134,7 @@ function Photo({
         role="img"
         aria-label={`${alt} — not available`}
       >
-        <ImageOff className="size-5" aria-hidden="true" />
+        <IoImageOutline className="size-5" aria-hidden="true" />
         <span className="text-caption">No preview</span>
       </span>
     );
@@ -182,7 +182,7 @@ function Photo({
             aria-hidden="true"
           >
             <span className="flex size-8 items-center justify-center rounded-full bg-on-media">
-              <Play className="size-4 text-white" fill="currentColor" />
+              <IoPlayOutline className="size-4 text-white" fill="currentColor" />
             </span>
           </span>
         </span>

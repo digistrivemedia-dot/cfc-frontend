@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Home, MapPin, MoreVertical, Pencil, Plus, Star, Trash2 } from "lucide-react";
+import { IoHomeOutline, IoLocationOutline, IoEllipsisVerticalOutline, IoPencilOutline, IoAddOutline, IoStarOutline, IoTrashOutline } from "react-icons/io5";
 import {
   deleteAddress,
   getAddresses,
@@ -31,6 +31,7 @@ import {
 } from "@cfc/ui";
 import { RequireAccount } from "@/components/require-account";
 import { AddressSheet } from "@/components/address-sheet";
+import { useSelectedAddress } from "@/lib/selected-address";
 
 /**
  * Consumer Screen 35 - My Addresses, with Screen 17 (Add / Edit Address) as
@@ -138,11 +139,21 @@ function AddressesInner() {
     [me],
   );
 
+  const { refresh: refreshHeaderAddress } = useSelectedAddress();
+
   const load = React.useCallback(() => {
     setError(false);
     getAddresses()
       .then(setAddresses)
       .catch(() => setError(true));
+    void refreshHeaderAddress();
+  }, [refreshHeaderAddress]);
+
+  React.useEffect(() => {
+    load();
+    // Only on mount - `load` also changes whenever `refreshHeaderAddress`
+    // does, which would re-fetch on every render otherwise.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   /**
@@ -203,7 +214,7 @@ function AddressesInner() {
           </p>
         </div>
         <Button variant="primary" onClick={() => setDraft(newDraft())}>
-          <Plus className="size-4" />
+          <IoAddOutline className="size-4" />
           Add address
         </Button>
       </div>
@@ -216,7 +227,7 @@ function AddressesInner() {
       ) : addresses.length === 0 ? (
         <div className="mt-5">
           <EmptyState
-            icon={<MapPin />}
+            icon={<IoLocationOutline />}
             title="No addresses yet"
             description="Add the address we should come to. It takes about a minute, and you will not have to type it again."
             action={{
@@ -316,7 +327,7 @@ function AddressCard({
           address.isDefault ? "bg-action" : "bg-clock",
         )}
       >
-        <Home className="size-5" aria-hidden="true" />
+        <IoHomeOutline className="size-5" aria-hidden="true" />
       </span>
 
       <div className="min-w-0 flex-1">
@@ -345,22 +356,22 @@ function AddressCard({
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button variant="ghost" size="icon" aria-label="Address options">
-            <MoreVertical className="size-4" />
+            <IoEllipsisVerticalOutline className="size-4" />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuItem onSelect={onEdit}>
-            <Pencil className="size-4" />
+            <IoPencilOutline className="size-4" />
             Edit
           </DropdownMenuItem>
           {!address.isDefault && (
             <DropdownMenuItem onSelect={onMakeDefault}>
-              <Star className="size-4" />
+              <IoStarOutline className="size-4" />
               Make default
             </DropdownMenuItem>
           )}
           <DropdownMenuItem onSelect={onDelete} className="text-critical-ink">
-            <Trash2 className="size-4" />
+            <IoTrashOutline className="size-4" />
             Remove
           </DropdownMenuItem>
         </DropdownMenuContent>

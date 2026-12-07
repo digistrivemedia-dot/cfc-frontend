@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import type { DateRange } from "react-day-picker";
-import { CalendarDays, X } from "lucide-react";
+import { IoCalendarOutline, IoCloseOutline } from "react-icons/io5";
 import { Button } from "../primitives/button";
 import { Calendar } from "../primitives/calendar";
 import {
@@ -144,7 +144,7 @@ export function DateRangePicker({
             size="sm"
             className={cn(value?.from && "border-action text-action")}
           >
-            <CalendarDays />
+            <IoCalendarOutline />
             <span className="tabular">{labelFor(value, placeholder)}</span>
           </Button>
         </PopoverTrigger>
@@ -216,7 +216,7 @@ export function DateRangePicker({
           onClick={() => onChange(undefined)}
           aria-label="Clear date filter"
         >
-          <X />
+          <IoCloseOutline />
         </Button>
       )}
     </div>

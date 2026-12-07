@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight } from "lucide-react";
+import { IoArrowForwardOutline } from "react-icons/io5";
 import { Button, FormField, Input, toast } from "@cfc/ui";
 import { sendOtp } from "@cfc/mocks";
 import { AuthShell } from "@/components/auth-shell";
@@ -109,7 +109,7 @@ export default function ForgotPasswordPage() {
           ) : (
             <>
               Send verification code
-              <ArrowRight className="size-5" />
+              <IoArrowForwardOutline className="size-5" />
             </>
           )}
         </Button>

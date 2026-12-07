@@ -4,24 +4,8 @@ import * as React from "react";
 import { Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import {
-  AirVent,
-  ArrowRight,
-  Bath,
-  Brush,
-  Bug,
-  Check,
-  ChevronDown,
-  ChevronRight,
-  Droplets,
-  Hammer,
-  HeartPulse,
-  Home as HomeIcon,
-  Scissors,
-  Sparkles,
-  Star,
-  WashingMachine,
-} from "lucide-react";
+import { AirVent, Bath, Brush, Bug, Droplets, Hammer, HeartPulse, Home as HomeIcon, Scissors, Sparkles, WashingMachine } from "lucide-react";
+import { IoArrowForwardOutline, IoCheckmarkOutline, IoChevronDownOutline, IoChevronForwardOutline, IoStarOutline } from "react-icons/io5";
 import { getServices, getSubCategories } from "@cfc/mocks";
 import type { ServiceDetail, SubCategory } from "@cfc/types";
 import {
@@ -408,7 +392,7 @@ function CategoryTile({
           </span>
           <span className="flex shrink-0 items-center gap-1 text-caption font-bold text-action">
             Explore
-            <ArrowRight
+            <IoArrowForwardOutline
               className="size-3 transition-transform duration-base group-hover:translate-x-0.5"
               aria-hidden="true"
             />
@@ -467,7 +451,7 @@ function CategoryMenu({ names }: { names: string[] }) {
         )}
       >
         More categories
-        <ChevronDown
+        <IoChevronDownOutline
           className={cn(
             "size-4 shrink-0 transition-transform duration-fast",
             open && "rotate-180",
@@ -589,7 +573,7 @@ function SortMenu({
         )}
       >
         {current?.label}
-        <ChevronDown
+        <IoChevronDownOutline
           className={cn(
             "size-4 shrink-0 text-ink-muted transition-transform duration-fast",
             open && "rotate-180",
@@ -631,7 +615,7 @@ function SortMenu({
                 >
                   {s.label}
                   {selected && (
-                    <Check className="size-4 shrink-0" aria-hidden="true" />
+                    <IoCheckmarkOutline className="size-4 shrink-0" aria-hidden="true" />
                   )}
                 </Link>
               </li>
@@ -712,7 +696,7 @@ function SubCategoryView({
                 </Link>
               </li>
               <li aria-hidden="true">
-                <ChevronRight className="size-3" />
+                <IoChevronForwardOutline className="size-3" />
               </li>
               <li className="font-semibold text-ink">{subName}</li>
             </ol>
@@ -759,7 +743,7 @@ function SubCategoryView({
 
             {rating > 0 && (
               <span className="flex items-center gap-1 rounded-pill border border-border bg-surface px-3 py-1">
-                <Star
+                <IoStarOutline
                   className="size-3 shrink-0 fill-star text-star"
                   aria-hidden="true"
                 />

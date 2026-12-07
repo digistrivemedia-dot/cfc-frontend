@@ -2,21 +2,8 @@
 
 import * as React from "react";
 import Link from "next/link";
-import {
-  BadgeCheck,
-  Banknote,
-  Calendar as CalendarIcon,
-  Check,
-  CreditCard,
-  IndianRupee,
-  MapPin,
-  Minus,
-  Plus,
-  Smartphone,
-  Tag,
-  Wallet,
-  X,
-} from "lucide-react";
+import { BadgeCheck, Banknote, Calendar as CalendarIcon, CreditCard, IndianRupee, Smartphone, Tag, Wallet } from "lucide-react";
+import { IoCheckmarkOutline, IoLocationOutline, IoRemoveOutline, IoAddOutline, IoCloseOutline } from "react-icons/io5";
 import { applyCoupon, getAvailableCoupons } from "@cfc/mocks";
 import type {
   Address,
@@ -360,7 +347,7 @@ function QuantityPicker({
             disabled={value <= 1}
             aria-label="One fewer"
           >
-            <Minus />
+            <IoRemoveOutline />
           </Button>
           <span
             className="tabular w-6 text-center text-body font-semibold text-ink"
@@ -375,7 +362,7 @@ function QuantityPicker({
             disabled={value >= MAX_UNITS}
             aria-label="One more"
           >
-            <Plus />
+            <IoAddOutline />
           </Button>
         </div>
       </div>
@@ -458,7 +445,7 @@ export function SummaryStep({
           />
           {addOns.length > 0 && (
             <SummaryRow
-              icon={<Plus />}
+              icon={<IoAddOutline />}
               label="Add-ons"
               value={
                 <ul className="space-y-px">
@@ -487,7 +474,7 @@ export function SummaryStep({
           )}
           {address !== null && (
             <SummaryRow
-              icon={<MapPin />}
+              icon={<IoLocationOutline />}
               label="Address"
               value={
                 <>
@@ -525,7 +512,7 @@ export function SummaryStep({
         ) : (
           <div className="flex items-center gap-3">
             <span className="flex size-tile shrink-0 items-center justify-center rounded-control bg-live-subtle text-live-ink">
-              <Check className="size-4" aria-hidden="true" />
+              <IoCheckmarkOutline className="size-4" aria-hidden="true" />
             </span>
             <span className="min-w-0 flex-1">
               <span className="tabular block text-small font-medium text-ink">
@@ -536,7 +523,7 @@ export function SummaryStep({
               </span>
             </span>
             <Button variant="ghost" size="sm" onClick={onRemoveCoupon}>
-              <X />
+              <IoCloseOutline />
               Remove
             </Button>
           </div>

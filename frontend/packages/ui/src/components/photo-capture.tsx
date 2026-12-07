@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Camera, TriangleAlert, X } from "lucide-react";
+import { IoCameraOutline, IoWarningOutline, IoCloseOutline } from "react-icons/io5";
 import { cn } from "../lib/cn";
 
 /**
@@ -270,7 +270,7 @@ export function PhotoCapture({
                   "transition-colors duration-fast hover:bg-critical",
                 )}
               >
-                <X className="size-3" aria-hidden="true" />
+                <IoCloseOutline className="size-3" aria-hidden="true" />
               </button>
             )}
           </li>
@@ -289,7 +289,7 @@ export function PhotoCapture({
                 "transition-colors duration-fast hover:border-action-line hover:text-action",
               )}
             >
-              <Camera className="size-5" aria-hidden="true" />
+              <IoCameraOutline className="size-5" aria-hidden="true" />
               Add
             </button>
           </li>
@@ -317,7 +317,7 @@ export function PhotoCapture({
               key={problem}
               className="flex items-start gap-2 text-caption text-critical-ink"
             >
-              <TriangleAlert
+              <IoWarningOutline
                 className="mt-px size-4 shrink-0"
                 aria-hidden="true"
               />

@@ -3,16 +3,8 @@
 import * as React from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import {
-  ArrowLeft,
-  CalendarDays,
-  MapPin,
-  FileText,
-  Info,
-  MessageSquare,
-  Phone,
-  Star,
-} from "lucide-react";
+import { FileText } from "lucide-react";
+import { IoArrowBackOutline, IoCalendarOutline, IoLocationOutline, IoInformationCircleOutline, IoChatboxOutline, IoCallOutline, IoStarOutline } from "react-icons/io5";
 import {
   cancelBooking,
   getMyBooking,
@@ -152,7 +144,7 @@ function BookingDetailPageInner() {
         href="/bookings"
         className="inline-flex items-center gap-1 text-caption text-ink-muted hover:text-action"
       >
-        <ArrowLeft className="size-3" aria-hidden="true" />
+        <IoArrowBackOutline className="size-3" aria-hidden="true" />
         My bookings
       </Link>
 
@@ -263,7 +255,7 @@ function BookingDetailPageInner() {
               </Link>
               <p className="flex items-center gap-2 text-caption text-ink-muted">
                 <span className="flex items-center gap-1">
-                  <Star className="size-3 fill-star text-star" aria-hidden="true" />
+                  <IoStarOutline className="size-3 fill-star text-star" aria-hidden="true" />
                   <span className="tabular">{booking.pro.rating.toFixed(1)}</span>
                 </span>
                 <span aria-hidden="true">·</span>
@@ -275,7 +267,7 @@ function BookingDetailPageInner() {
               <div className="flex shrink-0 gap-2">
                 <Button variant="secondary" size="sm" asChild>
                   <a href={`tel:${booking.pro.phone}`}>
-                    <Phone />
+                    <IoCallOutline />
                     Call
                   </a>
                 </Button>
@@ -284,7 +276,7 @@ function BookingDetailPageInner() {
                     inventory. */}
                 <Button variant="ghost" size="sm" asChild>
                   <a href={`sms:${booking.pro.phone}`} aria-label="Message professional">
-                    <MessageSquare />
+                    <IoChatboxOutline />
                   </a>
                 </Button>
               </div>
@@ -300,7 +292,7 @@ function BookingDetailPageInner() {
         </h2>
         <dl className="divide-y divide-border-soft">
           <Row
-            icon={<CalendarDays />}
+            icon={<IoCalendarOutline />}
             label="Arrival window"
             value={
               <span className="tabular">
@@ -310,7 +302,7 @@ function BookingDetailPageInner() {
             }
           />
           <Row
-            icon={<MapPin />}
+            icon={<IoLocationOutline />}
             label="Address"
             value={
               <>
@@ -837,7 +829,7 @@ function PayNow({
         )}
 
         <p className="cfc-info mt-3">
-          <Info className="cfc-info-ic size-4" aria-hidden="true" />
+          <IoInformationCircleOutline className="cfc-info-ic size-4" aria-hidden="true" />
           <span>
             Card is not switched on in this deployment yet. Wallet is taken
             from your balance; cash and UPI are recorded as you confirm them.

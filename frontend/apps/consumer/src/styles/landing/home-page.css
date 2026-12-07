@@ -32,7 +32,7 @@
    costs nothing - if a texture is ever wanted, it belongs there. */
 /* spec 1: hero #F1FAFB. It was flat white, which is what made the top of the
    page read as empty - nothing separated the hero from the sections under it. */
-.cfc-page .hero { position: relative; z-index: 5; padding: 54px 0 64px; background: #F1FAFB; }
+.cfc-page .hero { position: relative; z-index: 5; padding: 54px 0 64px; background: var(--paper); }
 .cfc-page .hero-bg { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .cfc-page .hero-grid { position: relative; display: grid; grid-template-columns: 1.06fr .94fr; gap: 56px; align-items: center; }
 .cfc-page .hero-copy, .cfc-page .hero-art { min-width: 0; }
@@ -57,7 +57,7 @@
 .cfc-page .ask-bar {
   display: flex; align-items: center; gap: 10px; padding: 7px 7px 7px 18px;
   background: #fff; border: 2px solid var(--ink); border-radius: 999px;
-  box-shadow: 6px 6px 0 rgba(15, 179, 166, .18);
+  box-shadow: 6px 6px 0 rgba(9, 180, 180, .18);
   transition: box-shadow .25s var(--ease), border-color .25s;
 }
 .cfc-page .ask-bar:focus-within { box-shadow: 6px 6px 0 var(--teal); }
@@ -67,19 +67,19 @@
   flex: 1; min-width: 0; border: 0; background: transparent; height: 46px;
   font-size: 1rem; font-weight: 500;
 }
-.cfc-page .ask-bar input::placeholder { color: #9CB2CB; }
+.cfc-page .ask-bar input::placeholder { color: var(--muted); }
 .cfc-page .ask-bar input:focus { outline: none; }
 .cfc-page .mic {
   width: 44px; height: 44px; border-radius: 50%; border: 0; flex-shrink: 0;
   background: var(--teal-wash); color: var(--teal-deep); display: grid; place-items: center; cursor: pointer;
   transition: background .2s, color .2s;
 }
-.cfc-page .mic:hover { background: #fff; box-shadow: 0 0 0 1.5px var(--teal), 0 4px 12px -6px rgba(16, 41, 76, .22); }
+.cfc-page .mic:hover { background: #fff; box-shadow: 0 0 0 1.5px var(--teal), 0 4px 12px -6px rgba(0, 8, 24, .22); }
 .cfc-page .mic.on { background: var(--teal-deep); color: #fff; animation: micpulse 1.5s infinite; }
 @keyframes micpulse {
-  0% { box-shadow: 0 0 0 0 rgba(15, 179, 166, .55); }
-  70% { box-shadow: 0 0 0 14px rgba(15, 179, 166, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(15, 179, 166, 0); }
+  0% { box-shadow: 0 0 0 0 rgba(9, 180, 180, .55); }
+  70% { box-shadow: 0 0 0 14px rgba(9, 180, 180, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(9, 180, 180, 0); }
 }
 .cfc-page .ask-go { flex-shrink: 0; }
 .cfc-page .ask-go span { display: inline; }
@@ -103,7 +103,7 @@
   background: #fff; font-size: .8125rem; font-weight: 600; color: var(--ink-2); cursor: pointer;
   transition: border-color .18s, color .18s, background .18s;
 }
-.cfc-page .chip:hover { background: #fff; color: var(--teal-ink); box-shadow: 0 0 0 1.5px var(--teal), 0 4px 12px -6px rgba(16, 41, 76, .22); }
+.cfc-page .chip:hover { background: #fff; color: var(--teal-ink); box-shadow: 0 0 0 1.5px var(--teal), 0 4px 12px -6px rgba(0, 8, 24, .22); }
 
 /* hero visual */
 .cfc-page .hero-art { position: relative; min-height: 486px; }
@@ -115,7 +115,7 @@
   /* spec 2: "Photo fallback colour (behind the image) #DCEBF7". Flat, and light
      rather than the navy gradient that was here - spec 1 allows no gradient on
      a fill and spec 7 no dark ones. */
-  background: #DCEBF7;
+  background: var(--panel-l);
   overflow: hidden;
 }
 /* The photograph. object-position keeps the technician in frame: the source is
@@ -134,8 +134,8 @@
 .cfc-page .art-scrim {
   position: absolute; inset: 0; pointer-events: none;
   background:
-    linear-gradient(100deg, rgba(11, 34, 57, .66) 0%, rgba(11, 34, 57, .48) 34%, rgba(11, 34, 57, .12) 62%, rgba(11, 34, 57, 0) 82%),
-    linear-gradient(to top, rgba(11, 34, 57, .34) 0%, rgba(11, 34, 57, 0) 40%);
+    linear-gradient(100deg, rgba(0, 8, 24, .66) 0%, rgba(0, 8, 24, .48) 34%, rgba(0, 8, 24, .12) 62%, rgba(0, 8, 24, 0) 82%),
+    linear-gradient(to top, rgba(0, 8, 24, .34) 0%, rgba(0, 8, 24, 0) 40%);
 }
 /* One object on the panel now: the rail below. The floating pro card that used
    to sit here is gone - its content moved into the rail, and leaving it would
@@ -183,8 +183,8 @@
   animation: etaPulse 2.4s ease-in-out infinite;
 }
 @keyframes etaPulse {
-  0%, 100% { box-shadow: 0 0 0 3px rgba(244, 123, 32, .22); }
-  50% { box-shadow: 0 0 0 6px rgba(244, 123, 32, .07); }
+  0%, 100% { box-shadow: 0 0 0 3px rgba(244, 112, 20, .22); }
+  50% { box-shadow: 0 0 0 6px rgba(244, 112, 20, .07); }
 }
 .cfc-page .pro-steps em {
   display: block; font-style: normal; font-size: .6875rem; font-weight: 600;
@@ -207,7 +207,7 @@
   display: inline-block; margin-top: 4px; font-size: .9375rem; font-weight: 800;
   letter-spacing: -.02em; color: var(--orange); line-height: 1;
   font-variant-numeric: tabular-nums;
-  background: #FDF0E6; padding: 4px 9px; border-radius: 999px;
+  background: var(--orange-wash); padding: 4px 9px; border-radius: 999px;
 }
 .cfc-page .pro-cap {
   font-size: .625rem; color: var(--muted); font-weight: 500; line-height: 1.4;
@@ -312,9 +312,9 @@
 /* spec 1: Top Services #ECF9FA - the teal-tint section. #booked carries an
    inline paddingTop:0 and butts against #care above it, so both take the tint
    or the pair splits across two different grounds mid-block. */
-.cfc-page #care, .cfc-page #booked { background: #ECF9FA; }
+.cfc-page #care, .cfc-page #booked { background: var(--paper); }
 /* spec 1: Why CFC and Testimonials #F7FCFD */
-.cfc-page .why-sec, .cfc-page .tst-sec { background: #F7FCFD; }
+.cfc-page .why-sec, .cfc-page .tst-sec { background: var(--paper); }
 /* spec 1: app-download / cities panel #F1F7FC */
 /* White, per the reference: the PANEL is the tinted object and the page stays
    white behind it. It was #F1F7FC - a full-bleed tinted band, which put a hard
@@ -326,7 +326,7 @@
   padding: 20px 14px 16px; text-align: center; cursor: pointer; position: relative;
   transition: border-color .2s var(--ease), transform .2s var(--ease), box-shadow .2s var(--ease);
 }
-.cfc-page .cat:hover { border-color: rgba(2, 186, 188, .55); transform: translateY(-5px); background: #fff; box-shadow: 0 14px 30px -12px rgba(2, 186, 188, .45); }
+.cfc-page .cat:hover { border-color: rgba(9, 180, 180, .55); transform: translateY(-5px); background: #fff; box-shadow: 0 14px 30px -12px rgba(9, 180, 180, .45); }
 .cfc-page .cat:hover .cat-ic { filter: brightness(1.12) saturate(1.10); }
 /* spec 2: solid --cyan / --blue fills with WHITE icons. These were pale washes
    with tinted icons, which is exactly the "greyed-down, washed-out" treatment
@@ -383,7 +383,12 @@
   width: 46px; height: 46px; margin: 0 auto 12px; border-radius: 13px;
   display: grid; place-items: center; background: var(--teal); color: #fff;
 }
-.cfc-page .cat:nth-child(3n+2) .cat-ic { background: var(--blue); color: #fff; }
+/* Mobile's home grid varies tile colour per category (teal / blue / their
+   softer variants). A 4-tone cycle by position gives the grid that same
+   colourful feel without hand-tying a colour to each category name. */
+.cfc-page .cat:nth-child(4n+2) .cat-ic { background: var(--blue); color: #fff; }
+.cfc-page .cat:nth-child(4n+3) .cat-ic { background: var(--teal-soft); color: #fff; }
+.cfc-page .cat:nth-child(4n) .cat-ic { background: var(--blue-soft); color: #fff; }
 .cfc-page .cat-ic .ic { width: 24px; height: 24px; }
 .cfc-page .cat h3 { font-size: .8125rem; font-weight: 600; line-height: 1.3; }
 .cfc-page .cat p { font-size: .6875rem; color: var(--muted); margin-top: 4px; }
@@ -413,10 +418,13 @@
 }
 .cfc-page .promo .ic-deco { position: absolute; right: 20px; top: 20px; width: 40px; height: 40px; opacity: .32; }
 /* Flat solid fills, per spec 1 (no gradient on any fill) and spec 2's offers
-   row. promo-b was a dark navy gradient, which spec 7 forbids outright. */
+   row. promo-b was a dark navy gradient, which spec 7 forbids outright.
+   promo-c is the one deliberate exception: it's the mobile app's OfferBanner
+   gradient, ported here because this card is that component's web match
+   (rounded card, decorative low-opacity icon, white text on a colour fill). */
 .cfc-page .promo-a { background: var(--teal); }
 .cfc-page .promo-b { background: var(--blue); }
-.cfc-page .promo-c { background: #3C80F0; }
+.cfc-page .promo-c { background: linear-gradient(135deg, var(--banner-1), var(--banner-2), var(--banner-3)); }
 .cfc-page .promo h3 { font-size: 1.25rem; letter-spacing: -.028em; max-width: 15ch; position: relative; z-index: 1; }
 .cfc-page .promo p { font-size: .8125rem; opacity: .88; margin-top: 8px; max-width: 26ch; position: relative; z-index: 1; }
 /* Solid white, coloured text - spec 2's offers row ("white bg, --teal-ink
@@ -428,7 +436,7 @@
   background: #fff; border: 0;
   padding: 11px 18px; border-radius: 10px; font-size: .875rem; font-weight: 800; letter-spacing: .03em;
   align-self: flex-start; cursor: pointer;
-  box-shadow: 0 6px 16px -8px rgba(11, 34, 57, .45);
+  box-shadow: 0 6px 16px -8px rgba(0, 8, 24, .45);
   transition: transform .2s var(--ease), box-shadow .2s var(--ease);
 }
 /* each card tints its own label, so the text reads against the white pill */
@@ -471,9 +479,9 @@
   display: flex; flex-direction: column;
 }
 .cfc-page .bk:hover {
-  border-color: rgba(2, 186, 188, .32);
+  border-color: rgba(9, 180, 180, .32);
   transform: translateY(-4px);
-  box-shadow: 0 18px 38px -18px rgba(2, 186, 188, .42);
+  box-shadow: 0 18px 38px -18px rgba(9, 180, 180, .42);
 }
 .cfc-page .bk:hover .bk-media { filter: brightness(1.05) saturate(1.08); }
 .cfc-page .bk-media { position: relative; height: 152px; display: grid; place-items: center; background: var(--panel-l); color: var(--teal-ink); }
@@ -498,7 +506,7 @@
 .cfc-page .bk-meta { display: flex; align-items: center; gap: 8px; font-size: .75rem; color: var(--muted); font-weight: 500; }
 .cfc-page .bk-meta .star { display: flex; align-items: center; gap: 3px; color: var(--ink); font-weight: 700; }
 .cfc-page .bk-meta .star .ic { width: 13px; height: 13px; color: var(--teal); }
-.cfc-page .bk-meta em { font-style: normal; width: 3px; height: 3px; border-radius: 50%; background: #C6D5E6; }
+.cfc-page .bk-meta em { font-style: normal; width: 3px; height: 3px; border-radius: 50%; background: var(--line); }
 .cfc-page .bk-foot { display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding-top: 10px; border-top: 1px dashed var(--line); }
 /* the price block keeps its own line: without min-width:0 and a gap it was
    squeezed by the button and "onwards, taxes included" broke across two rows */
@@ -514,7 +522,7 @@
   width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: #fff;
   display: grid; place-items: center; cursor: pointer; color: var(--ink); transition: border-color .2s, background .2s;
 }
-.cfc-page .rail-btn:hover { background: #fff; color: var(--teal-ink); box-shadow: 0 0 0 1.5px var(--teal), 0 4px 12px -6px rgba(16, 41, 76, .22); }
+.cfc-page .rail-btn:hover { background: #fff; color: var(--teal-ink); box-shadow: 0 0 0 1.5px var(--teal), 0 4px 12px -6px rgba(0, 8, 24, .22); }
 
 /* ============================================================
    How it works — a real sequence, so numbers are earned
@@ -534,8 +542,8 @@
   transition: border-color .2s var(--ease), transform .2s var(--ease), box-shadow .2s var(--ease);
 }
 .cfc-page .step:hover {
-  border-color: rgba(2, 186, 188, .5); transform: translateY(-4px);
-  box-shadow: 0 14px 30px -12px rgba(2, 186, 188, .4);
+  border-color: rgba(9, 180, 180, .5); transform: translateY(-4px);
+  box-shadow: 0 14px 30px -12px rgba(9, 180, 180, .4);
 }
 /* filled rounded square with a white numeral, not an outlined circle */
 .cfc-page .step-n {
@@ -565,8 +573,8 @@
   transition: border-color .2s var(--ease), transform .2s var(--ease), box-shadow .2s var(--ease);
 }
 .cfc-page .why-cell:hover {
-  border-color: rgba(2, 186, 188, .5); transform: translateY(-4px);
-  box-shadow: 0 14px 30px -12px rgba(2, 186, 188, .4);
+  border-color: rgba(9, 180, 180, .5); transform: translateY(-4px);
+  box-shadow: 0 14px 30px -12px rgba(9, 180, 180, .4);
 }
 /* solid fills with white icons - the pale washes here were the same
    washed-out treatment the category tiles had */
@@ -599,7 +607,7 @@
    the four stat cards, which is where it does some work. */
 .cfc-page .pro-in {
   position: relative; display: grid; grid-template-columns: 1.05fr .95fr; gap: 60px; align-items: center;
-  background: #EEF4FC; border-radius: var(--r-xl); overflow: hidden;
+  background: var(--panel-l); border-radius: var(--r-xl); overflow: hidden;
   padding: 56px 52px;}
 .cfc-page .pro-copy, .cfc-page .pro-stats { min-width: 0; }
 .cfc-page .pro-band h2 { max-width: 17ch; }
@@ -665,8 +673,8 @@
   background: #fff; border: 1px solid var(--line); border-radius: var(--r-lg);
   padding: 2px 20px; transition: border-color .2s var(--ease), box-shadow .2s var(--ease);
 }
-.cfc-page .faq details:hover { border-color: rgba(2, 186, 188, .45); }
-.cfc-page .faq details[open] { border-color: rgba(2, 186, 188, .45); box-shadow: var(--shadow-card); }
+.cfc-page .faq details:hover { border-color: rgba(9, 180, 180, .45); }
+.cfc-page .faq details[open] { border-color: rgba(9, 180, 180, .45); box-shadow: var(--shadow-card); }
 .cfc-page .faq summary {
   display: flex; align-items: center; justify-content: space-between; gap: 20px;
   /* side padding is 0 now: the card supplies it. At 4px the question sat 24px

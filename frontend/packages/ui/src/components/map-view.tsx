@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { MapPin, Navigation } from "lucide-react";
+import { IoLocationOutline, IoNavigateOutline } from "react-icons/io5";
 import { cn } from "../lib/cn";
 
 /**
@@ -106,7 +106,7 @@ function MarkerPin({
       : kind === "self"
         ? "bg-go text-on-action"
         : "bg-action text-on-action";
-  const Icon = kind === "self" ? Navigation : MapPin;
+  const Icon = kind === "self" ? IoNavigateOutline : IoLocationOutline;
 
   return (
     <div className="flex flex-col items-center">

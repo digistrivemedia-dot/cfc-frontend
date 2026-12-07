@@ -3,15 +3,8 @@
 import * as React from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
-import {
-  ArrowLeft,
-  BadgeCheck,
-  Check,
-  Clock,
-  Image as ImageIcon,
-  Minus,
-  Plus,
-} from "lucide-react";
+import { BadgeCheck, Image as ImageIcon } from "lucide-react";
+import { IoArrowBackOutline, IoCheckmarkOutline, IoTimeOutline, IoRemoveOutline, IoAddOutline } from "react-icons/io5";
 import {
   REVIEWS_ARE_PLACEHOLDER,
   getService,
@@ -145,7 +138,7 @@ export default function ServiceDetailPage() {
         // M2 - measured 137x16. The only way back to the category.
         className="inline-flex items-center gap-1 text-caption text-ink-muted hover:text-action coarse:h-touch"
       >
-        <ArrowLeft className="size-3" aria-hidden="true" />
+        <IoArrowBackOutline className="size-3" aria-hidden="true" />
         {service.categoryName}
       </Link>
 
@@ -250,7 +243,7 @@ export default function ServiceDetailPage() {
               <ul className="mt-3 space-y-2">
                 {service.inclusions.map((line) => (
                   <li key={line} className="flex items-start gap-2 text-small text-ink">
-                    <Check
+                    <IoCheckmarkOutline
                       className="mt-px size-4 shrink-0 text-action"
                       aria-hidden="true"
                     />
@@ -382,7 +375,7 @@ function BookingCard({
       <p className="cfc-price-lg">{formatCurrency(totalPaise)}</p>
       {durationMinutes !== null && (
         <p className="mt-1 flex items-center gap-1 text-caption text-ink-muted">
-          <Clock className="size-3" aria-hidden="true" />
+          <IoTimeOutline className="size-3" aria-hidden="true" />
           about {formatDuration(durationMinutes)} on site
         </p>
       )}
@@ -469,7 +462,7 @@ function BookingCard({
                 "disabled:opacity-40",
               )}
             >
-              <Minus className="size-4" aria-hidden="true" />
+              <IoRemoveOutline className="size-4" aria-hidden="true" />
             </button>
             {/* The number only. What it means is said by the checkout bar. */}
             <span
@@ -488,7 +481,7 @@ function BookingCard({
                 "focus-visible:outline-none focus-visible:outline-focus",
               )}
             >
-              <Plus className="size-4" aria-hidden="true" />
+              <IoAddOutline className="size-4" aria-hidden="true" />
             </button>
           </div>
         )}
@@ -504,7 +497,7 @@ function BookingCard({
             onClick={onAdd}
             aria-label="Add to cart"
           >
-            <Plus className="size-4" />
+            <IoAddOutline className="size-4" />
             Add
           </Button>
         )}
@@ -545,7 +538,7 @@ function TrustRow() {
      reassuring. These are the two claims that are not stated anywhere else. */
   const items = [
     { icon: BadgeCheck, label: "Verified professional", solid: true },
-    { icon: Check, label: "Closed with your code", solid: false },
+    { icon: IoCheckmarkOutline, label: "Closed with your code", solid: false },
   ];
 
   return (

@@ -3,6 +3,8 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { Bell, CreditCard, Headset, Receipt, Settings, User } from "lucide-react";
+import { IoChevronDownOutline, IoGiftOutline, IoHomeOutline, IoLogOutOutline, IoLocationOutline, IoMicOutline, IoSearchOutline, IoCartOutline } from "react-icons/io5";
 import { getConsumerProfile } from "@cfc/mocks";
 import type { ConsumerProfile } from "@cfc/types";
 import { initials } from "@cfc/ui";
@@ -10,6 +12,7 @@ import { useSession } from "@/lib/session";
 import { useCart } from "@/lib/cart";
 import { AddressMenu } from "@/components/address-menu";
 import { HeaderSearch } from "./header-search";
+import { useDismissable, useScrollState } from "./use-landing";
 
 /**
  * The signed-in app bar — one component, rendered by every screen behind a
@@ -21,9 +24,11 @@ import { HeaderSearch } from "./header-search";
  * into a category visibly changed the product. The Tailwind one has been
  * deleted rather than left beside this, so there is nothing to drift from.
  *
- * Behaviour comes from `initCFCApp()` in `(home)/home/interactions.js`, which
- * binds by id — `#addrBtn`, `#askInput`, `#cartBtn`, `#acctBtn`. Any screen
- * rendering this header must call it, which `AppShell` does.
+ * The sticky-shadow and account-menu behaviour are React state now
+ * (`useScrollState`, `useDismissable`) rather than `initCFCApp()` binding by
+ * id — the same two hooks the marketing header already uses. `initCFCApp()`
+ * still runs (via `AppShell`) for the rail and referral-copy behaviour on the
+ * signed-in home page, which this header does not own.
  *
  * Styled by `styles/landing/` under `.cfc-page`, so it must sit inside that
  * wrapper — again, `AppShell` handles it.
@@ -32,6 +37,8 @@ export function AppHeader() {
   const router = useRouter();
   const { signedIn, signOut } = useSession();
   const { count } = useCart();
+  const { stuck } = useScrollState();
+  const { ref: acctRef, open: acctOpen, setOpen: setAcctOpen } = useDismissable<HTMLDivElement>();
 
   /* The account control shows the REAL customer.
 
@@ -65,10 +72,10 @@ export function AppHeader() {
   const avatar = profile ? initials(profile.name) : "";
 
   return (
-    <header className="appbar" id="appbar">
+    <header className={stuck ? "appbar stuck" : "appbar"} id="appbar">
       <div className="wrap appbar-in">
         <Link className="logo" href="/" aria-label="CityFamilyCare home">
-          <span className="logo-mark"><svg className="ic" aria-hidden="true"><use href="#i-home"></use></svg></span>
+          <span className="logo-mark"><IoHomeOutline className="ic" aria-hidden="true" /></span>
           <span className="logo-text">
             <span className="logo-name">CityFamilyCare<sup>CFC</sup></span>
             {/* The tagline the marketing header carries (`.logo-tag`). Without
@@ -113,7 +120,7 @@ export function AppHeader() {
               the address label - "Add your address" needs 111px and had 78. */}
           {signedIn === true && (
             <Link className="icon-btn" href="/notifications" aria-label="Notifications">
-              <svg className="ic" aria-hidden="true"><use href="#i-bell"></use></svg>
+              <Bell className="ic" aria-hidden="true" />
               <span className="pip dot" aria-hidden="true"></span>
             </Link>
           )}
@@ -122,7 +129,7 @@ export function AppHeader() {
               removed, so nothing was listening: the cart icon did nothing on
               every screen in the app. `/cart` is the real basket route. */}
           <Link className="icon-btn" href="/cart" id="cartBtn" aria-label="Open cart">
-            <svg className="ic" aria-hidden="true"><use href="#i-cart"></use></svg>
+            <IoCartOutline className="ic" aria-hidden="true" />
             {/* The real basket count. This was static markup - `0` with a
                 `hide` class - and interactions.js never touched it, so the
                 badge showed nothing however many services were added. */}
@@ -144,22 +151,23 @@ export function AppHeader() {
               window would flash "Sign in" at a customer who IS signed in, so
               the control is held back until the answer is known. */}
           {signedIn === true && (
-            <>
+            <div ref={acctRef} className="contents">
               <button
                 className="acct-btn"
                 type="button"
                 id="acctBtn"
                 aria-haspopup="menu"
-                aria-expanded="false"
+                aria-expanded={acctOpen}
                 aria-label={
                   profile ? `Account menu for ${profile.name}` : "Account menu"
                 }
+                onClick={() => setAcctOpen((v) => !v)}
               >
                 <span className="avatar">{avatar}</span>
-                <svg className="ic" aria-hidden="true"><use href="#i-chev"></use></svg>
+                <IoChevronDownOutline className="ic" aria-hidden="true" />
               </button>
 
-              <div className="menu" id="acctMenu" role="menu">
+              <div className={acctOpen ? "menu open" : "menu"} id="acctMenu" role="menu">
                 {/* The identity block doubles as the way INTO the profile.
 
                     There was no "My profile" entry anywhere in this menu, so
@@ -176,14 +184,14 @@ export function AppHeader() {
                   </div>
                 </Link>
                 <hr />
-                <Link href="/profile" role="menuitem"><svg className="ic" aria-hidden="true"><use href="#i-user"></use></svg>My profile</Link>
-                <Link href="/bookings" role="menuitem"><svg className="ic" aria-hidden="true"><use href="#i-receipt"></use></svg>My bookings</Link>
-                <Link href="/addresses" role="menuitem"><svg className="ic" aria-hidden="true"><use href="#i-pin"></use></svg>Saved addresses</Link>
-                <Link href="/wallet" role="menuitem"><svg className="ic" aria-hidden="true"><use href="#i-card"></use></svg>Wallet</Link>
-                <Link href="/refer" role="menuitem"><svg className="ic" aria-hidden="true"><use href="#i-gift"></use></svg>Refer and earn</Link>
+                <Link href="/profile" role="menuitem"><User className="ic" aria-hidden="true" />My profile</Link>
+                <Link href="/bookings" role="menuitem"><Receipt className="ic" aria-hidden="true" />My bookings</Link>
+                <Link href="/addresses" role="menuitem"><IoLocationOutline className="ic" aria-hidden="true" />Saved addresses</Link>
+                <Link href="/wallet" role="menuitem"><CreditCard className="ic" aria-hidden="true" />Wallet</Link>
+                <Link href="/refer" role="menuitem"><IoGiftOutline className="ic" aria-hidden="true" />Refer and earn</Link>
                 <hr />
-                <Link href="/support" role="menuitem"><svg className="ic" aria-hidden="true"><use href="#i-headset"></use></svg>Help centre</Link>
-                <Link href="/settings" role="menuitem"><svg className="ic" aria-hidden="true"><use href="#i-cog"></use></svg>Settings</Link>
+                <Link href="/support" role="menuitem"><Headset className="ic" aria-hidden="true" />Help centre</Link>
+                <Link href="/settings" role="menuitem"><Settings className="ic" aria-hidden="true" />Settings</Link>
                 <button
                   className="menu-item out"
                   type="button"
@@ -193,10 +201,10 @@ export function AppHeader() {
                     router.push("/");
                   }}
                 >
-                  <svg className="ic" aria-hidden="true"><use href="#i-logout"></use></svg>Log out
+                  <IoLogOutOutline className="ic" aria-hidden="true" />Log out
                 </button>
               </div>
-            </>
+            </div>
           )}
 
           {signedIn === false && (
@@ -209,10 +217,10 @@ export function AppHeader() {
 
       <div className="mobile-search-row">
         <div className="app-search mobile-row">
-          <svg className="ic" aria-hidden="true"><use href="#i-search"></use></svg>
+          <IoSearchOutline className="ic" aria-hidden="true" />
           <input id="askInputM" type="text" autoComplete="off" aria-label="Search for a home service" placeholder="Search for a service" />
           <button className="mic" type="button" id="micBtnM" aria-label="Search by voice">
-            <svg className="ic" aria-hidden="true"><use href="#i-mic"></use></svg>
+            <IoMicOutline className="ic" aria-hidden="true" />
           </button>
         </div>
       </div>

@@ -4,7 +4,7 @@ import * as React from "react";
 import { Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { CalendarDays, ChevronRight, MapPin, Star } from "lucide-react";
+import { IoCalendarOutline, IoChevronForwardOutline, IoLocationOutline, IoStarOutline } from "react-icons/io5";
 import { getMyBookingCounts, getMyBookings } from "@cfc/mocks";
 import type { ConsumerBooking } from "@cfc/types";
 import type { BookingTab } from "@cfc/mocks";
@@ -147,7 +147,7 @@ function BookingsInner() {
       ) : rows.length === 0 ? (
         <div className="mt-4 rounded-card bg-surface shadow-sm">
           <EmptyState
-            icon={<CalendarDays />}
+            icon={<IoCalendarOutline />}
             title={EMPTY[tab].title}
             description={EMPTY[tab].description}
             {...(tab === "upcoming"
@@ -235,7 +235,7 @@ function BookingCard({ booking }: { booking: ConsumerBooking }) {
           </p>
 
           <p className="mt-1 flex items-start gap-1 text-caption text-ink-faint">
-            <MapPin className="mt-px size-3 shrink-0" aria-hidden="true" />
+            <IoLocationOutline className="mt-px size-3 shrink-0" aria-hidden="true" />
             <span className="truncate">
               {booking.address.line1}, {booking.address.area}
             </span>
@@ -249,7 +249,7 @@ function BookingCard({ booking }: { booking: ConsumerBooking }) {
           <span className="tabular text-heading font-extrabold tracking-tight text-ink">
             {formatCurrency(booking.amountPayablePaise ?? booking.totalPaise)}
           </span>
-          <ChevronRight className="size-4 text-ink-faint" aria-hidden="true" />
+          <IoChevronForwardOutline className="size-4 text-ink-faint" aria-hidden="true" />
         </div>
       </div>
 
@@ -268,7 +268,7 @@ function BookingCard({ booking }: { booking: ConsumerBooking }) {
               {booking.pro.name}
             </p>
             <span className="flex shrink-0 items-center gap-1 text-caption text-ink-muted">
-              <Star className="size-3 fill-star text-star" aria-hidden="true" />
+              <IoStarOutline className="size-3 fill-star text-star" aria-hidden="true" />
               <span className="tabular">{booking.pro.rating.toFixed(1)}</span>
             </span>
             {booking.etaMinutes !== null && (

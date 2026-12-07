@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { LocateFixed, MapPin, Search, TriangleAlert } from "lucide-react";
+import { IoLocateOutline, IoLocationOutline, IoSearchOutline, IoWarningOutline } from "react-icons/io5";
 import { Button, Input, cn } from "@cfc/ui";
 import {
   FALLBACK_CENTRE,
@@ -223,7 +223,7 @@ export function OsmLocationPicker({
       {/* Search sits above the map, not over it: overlaying it means the
           suggestion list covers the thing you are trying to aim at. */}
       <div className="relative">
-        <Search
+        <IoSearchOutline
           className="pointer-events-none absolute left-3 top-3 size-4 text-ink-muted"
           aria-hidden="true"
         />
@@ -253,7 +253,7 @@ export function OsmLocationPicker({
                   onClick={() => goTo(s)}
                   className="flex w-full items-start gap-2 px-3 py-2 text-left hover:bg-canvas"
                 >
-                  <MapPin
+                  <IoLocationOutline
                     className="mt-px size-4 shrink-0 text-ink-muted"
                     aria-hidden="true"
                   />
@@ -284,12 +284,11 @@ export function OsmLocationPicker({
           className="pointer-events-none absolute inset-0 z-sticky flex items-center justify-center"
           aria-hidden="true"
         >
-          <MapPin
+          <IoLocationOutline
             className={cn(
               "size-8 -translate-y-4 text-action drop-shadow",
               busy && "animate-pulse",
             )}
-            strokeWidth={2.5}
           />
         </div>
 
@@ -301,7 +300,7 @@ export function OsmLocationPicker({
             onClick={locate}
             disabled={locating || !ready}
           >
-            <LocateFixed className={cn(locating && "animate-spin")} />
+            <IoLocateOutline className={cn(locating && "animate-spin")} />
             {locating ? "Locating…" : "Use my location"}
           </Button>
         </div>
@@ -313,7 +312,7 @@ export function OsmLocationPicker({
 
       {caption !== undefined && caption !== "" && (
         <p className="flex items-start gap-2 text-caption text-ink">
-          <MapPin
+          <IoLocationOutline
             className="mt-px size-4 shrink-0 text-action"
             aria-hidden="true"
           />
@@ -323,7 +322,7 @@ export function OsmLocationPicker({
 
       {warning !== undefined && warning !== "" && (
         <p className="flex items-start gap-2 text-caption text-clock-ink">
-          <TriangleAlert className="mt-px size-4 shrink-0" aria-hidden="true" />
+          <IoWarningOutline className="mt-px size-4 shrink-0" aria-hidden="true" />
           {warning}
         </p>
       )}

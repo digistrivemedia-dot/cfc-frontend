@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { ArrowLeft, MessageSquare, Phone, ShieldCheck, Star } from "lucide-react";
+import { IoArrowBackOutline, IoChatboxOutline, IoCallOutline, IoShieldCheckmarkOutline, IoStarOutline } from "react-icons/io5";
 import { getMyBooking } from "@cfc/mocks";
 import type { ConsumerBooking } from "@cfc/types";
 import {
@@ -107,7 +107,7 @@ function TrackPageInner() {
         href={`/bookings/${booking.id}`}
         className="inline-flex items-center gap-1 text-caption text-ink-muted hover:text-action"
       >
-        <ArrowLeft className="size-3" aria-hidden="true" />
+        <IoArrowBackOutline className="size-3" aria-hidden="true" />
         Booking details
       </Link>
 
@@ -187,13 +187,13 @@ function TrackPageInner() {
               </p>
               <p className="flex flex-wrap items-center gap-2 text-caption text-ink-muted">
                 <span className="flex items-center gap-1">
-                  <Star className="size-3 fill-star text-star" aria-hidden="true" />
+                  <IoStarOutline className="size-3 fill-star text-star" aria-hidden="true" />
                   <span className="tabular">{booking.pro.rating.toFixed(1)}</span>
                 </span>
                 <span aria-hidden="true">·</span>
                 <span className="tabular">{booking.pro.jobsCompleted} jobs</span>
                 <Badge tone="neutral" dot>
-                  <ShieldCheck className="size-3" aria-hidden="true" />
+                  <IoShieldCheckmarkOutline className="size-3" aria-hidden="true" />
                   Verified
                 </Badge>
               </p>
@@ -202,7 +202,7 @@ function TrackPageInner() {
             <div className="flex shrink-0 gap-2">
               <Button variant="secondary" size="sm" asChild>
                 <a href={`tel:${booking.pro.phone}`}>
-                  <Phone />
+                  <IoCallOutline />
                   Call
                 </a>
               </Button>
@@ -211,7 +211,7 @@ function TrackPageInner() {
                   href={`sms:${booking.pro.phone}`}
                   aria-label="Message professional"
                 >
-                  <MessageSquare />
+                  <IoChatboxOutline />
                 </a>
               </Button>
             </div>

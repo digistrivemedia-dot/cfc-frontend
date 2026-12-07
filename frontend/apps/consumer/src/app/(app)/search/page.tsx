@@ -4,7 +4,7 @@ import * as React from "react";
 import { Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, Clock, Loader2, Mic, Search, TrendingUp, X } from "lucide-react";
+import { IoArrowBackOutline, IoTimeOutline, IoReloadOutline, IoMicOutline, IoSearchOutline, IoTrendingUpOutline, IoCloseOutline } from "react-icons/io5";
 import { getTrendingSearches, searchServices, suggestServices } from "@cfc/mocks";
 import type { ServiceDetail, ServiceSuggestion } from "@cfc/types";
 import {
@@ -279,11 +279,11 @@ function SearchInner() {
             onClick={() => router.back()}
             aria-label="Go back"
           >
-            <ArrowLeft />
+            <IoArrowBackOutline />
           </Button>
 
           <div className="relative flex min-w-0 flex-1 items-center">
-            <Search
+            <IoSearchOutline
               className="pointer-events-none absolute left-3 size-4 text-ink-muted"
               aria-hidden="true"
             />
@@ -348,7 +348,7 @@ function SearchInner() {
                 aria-label="Clear search"
                 className="absolute right-2 flex size-6 items-center justify-center rounded-full text-ink-muted hover:text-ink"
               >
-                <X className="size-4" />
+                <IoCloseOutline className="size-4" />
               </button>
             )}
 
@@ -385,7 +385,7 @@ function SearchInner() {
                         i === activeSuggestion ? "bg-action-subtle text-action" : "text-ink",
                       )}
                     >
-                      <Search className="size-4 shrink-0 text-ink-faint" aria-hidden="true" />
+                      <IoSearchOutline className="size-4 shrink-0 text-ink-faint" aria-hidden="true" />
                       <span className="min-w-0 flex-1 truncate">{s.name}</span>
                       <span className="shrink-0 text-caption text-ink-faint">
                         {s.subCategoryName}
@@ -428,9 +428,9 @@ function SearchInner() {
               }
             >
               {listening ? (
-                <Loader2 className="animate-spin" aria-hidden="true" />
+                <IoReloadOutline className="animate-spin" aria-hidden="true" />
               ) : (
-                <Mic aria-hidden="true" />
+                <IoMicOutline aria-hidden="true" />
               )}
             </Button>
           )}
@@ -558,7 +558,7 @@ function Discovery({
           <ul className="flex flex-wrap gap-2">
             {recent.map((term) => (
               <li key={term}>
-                <TermChip icon={<Clock />} label={term} onClick={() => onPick(term)} />
+                <TermChip icon={<IoTimeOutline />} label={term} onClick={() => onPick(term)} />
               </li>
             ))}
           </ul>
@@ -583,7 +583,7 @@ function Discovery({
             {trending.map((term) => (
               <li key={term}>
                 <TermChip
-                  icon={<TrendingUp />}
+                  icon={<IoTrendingUpOutline />}
                   label={term}
                   onClick={() => onPick(term)}
                 />
@@ -703,7 +703,7 @@ function Results({
               {trending.map((term) => (
                 <li key={term}>
                   <TermChip
-                    icon={<TrendingUp />}
+                    icon={<IoTrendingUpOutline />}
                     label={term}
                     onClick={() => onPickTrending(term)}
                   />

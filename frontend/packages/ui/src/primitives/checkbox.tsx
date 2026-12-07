@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import * as CheckboxPrimitive from "@radix-ui/react-checkbox";
-import { Check, Minus } from "lucide-react";
+import { IoCheckmarkOutline, IoRemoveOutline } from "react-icons/io5";
 import { cn } from "../lib/cn";
 
 /**
@@ -36,9 +36,9 @@ export const Checkbox = React.forwardRef<
           box, so its colour is "foreground on an action fill", not "the colour
           a card happens to be". */}
       {props.checked === "indeterminate" ? (
-        <Minus className="size-4 text-on-action" strokeWidth={3} />
+        <IoRemoveOutline className="size-4 text-on-action" />
       ) : (
-        <Check className="size-4 text-on-action" strokeWidth={3} />
+        <IoCheckmarkOutline className="size-4 text-on-action" />
       )}
     </CheckboxPrimitive.Indicator>
   </CheckboxPrimitive.Root>

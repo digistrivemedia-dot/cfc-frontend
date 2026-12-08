@@ -51,10 +51,18 @@ const ROLES: { id: ManagedRole; label: string }[] = [
 
 type Grid = Record<ManagedRole, AdminSection[]>;
 
-/** Where each role starts. Everything is editable from here. */
+/**
+ * Where each role starts. Everything is editable from here.
+ *
+ * Sub admin and area admin now default to the full panel (2026-12) — only
+ * `settings.manage_admins` and `canCreateRole` still separate them from a
+ * super admin, and neither is a *section*, so there is nothing left to narrow
+ * by default here. The grid stays editable for whoever wants to narrow a
+ * role below that.
+ */
 const INITIAL: Grid = {
-  sub_admin: ["bookings", "quotations", "pros", "support"],
-  area_admin: ["bookings", "quotations", "pros"],
+  sub_admin: [...ADMIN_SECTIONS],
+  area_admin: [...ADMIN_SECTIONS],
   associate_partner: [],
   major_partner: [],
   pro: [],

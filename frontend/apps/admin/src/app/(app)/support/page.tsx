@@ -543,7 +543,7 @@ function AssignDialog({
           <Combobox
             options={agents.map((a) => ({
               value: a.id,
-              label: a.area ? `${a.name} · ${a.area}` : a.name,
+              label: a.pincodes && a.pincodes.length > 0 ? `${a.name} · ${a.pincodes.join(", ")}` : a.name,
             }))}
             value={agentId}
             onChange={setAgentId}

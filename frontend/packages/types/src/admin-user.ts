@@ -23,14 +23,27 @@ export const ADMIN_SECTIONS = [
 
 export type AdminSection = (typeof ADMIN_SECTIONS)[number];
 
-/** Admin 49 — sub admins and area admins delegated by a Super Admin. */
+/**
+ * Sub admins and area admins delegated by a Super Admin.
+ *
+ * Both roles now get the Super Admin's full feature set — every section, every
+ * permission — and differ only in two things: an area admin's data is confined
+ * to its `pincodes`, and neither role may create a login a Super Admin could
+ * (a sub admin may delegate an area admin; an area admin may delegate no one).
+ */
 export interface SubAdmin {
   id: Id;
   name: string;
+  /** The login identity. Never the password — that is write-only; see `UpdateSubAdminInput`. */
+  email: string;
   role: "sub_admin" | "area_admin";
-  /** Set for area_admin. */
-  area?: string | undefined;
-  /** Sections this admin may open. Admin 49 — "assign permissions". */
+  /**
+   * Set for area_admin — the pincodes whose bookings, quotations and jobs they
+   * may see. An array because one named locality can span more than one
+   * pincode (§ the request that introduced this field, 2026-12).
+   */
+  pincodes?: string[] | undefined;
+  /** Sections this admin may open. Narrows the role's own list, never widens it. */
   sections: AdminSection[];
   /** False once a Super Admin suspends them, without deleting the record. */
   active: boolean;

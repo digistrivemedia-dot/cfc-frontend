@@ -155,7 +155,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           pathname={pathname}
           actorName={actor.name}
           actorRoleLabel={ROLE_LABEL[actor.role]}
-          actorArea={actor.area}
+          actorPincodes={actor.pincodes}
           counts={counts}
         />
 
@@ -301,7 +301,7 @@ function AccountMenu({
           </p>
           <p className="text-caption text-ink-muted">
             {ROLE_LABEL[actor.role]}
-            {actor.area ? ` · ${actor.area}` : ""}
+            {actor.pincodes && actor.pincodes.length > 0 ? ` · ${actor.pincodes.join(", ")}` : ""}
           </p>
         </div>
 
@@ -409,7 +409,7 @@ function Sidebar({
   pathname,
   actorName,
   actorRoleLabel,
-  actorArea,
+  actorPincodes,
   counts,
   groups,
 }: {
@@ -418,7 +418,7 @@ function Sidebar({
   pathname: string;
   actorName: string;
   actorRoleLabel: string;
-  actorArea: string | undefined;
+  actorPincodes: string[] | undefined;
   counts: Partial<Record<NavBadge, number>>;
   /** Already filtered to what this admin may open. */
   groups: NavGroup[];
@@ -463,7 +463,7 @@ function Sidebar({
         </p>
         <p className="text-caption text-on-structure-muted">
           {actorRoleLabel}
-          {actorArea ? ` · ${actorArea}` : ""}
+          {actorPincodes && actorPincodes.length > 0 ? ` · ${actorPincodes.join(", ")}` : ""}
         </p>
       </div>
 

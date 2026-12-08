@@ -1,4 +1,4 @@
-import type { SubAdmin } from "@cfc/types";
+import { ADMIN_SECTIONS, type SubAdmin } from "@cfc/types";
 import { applyScenario, latency } from "../control";
 import { fetchJson, isLive } from "../http";
 
@@ -6,19 +6,21 @@ const subAdmins: SubAdmin[] = [
   {
     id: "adm_0002",
     name: "Meenakshi S.",
+    email: "meenakshi.s@cfcservice.in",
     role: "area_admin",
-    area: "Srirangam",
-    // "Local pro management and job oversight only" — the work queues in one
-    // area, nothing platform-wide.
-    sections: ["bookings", "quotations", "pros"],
+    // Srirangam's pincode (see fixtures/my-bookings.ts).
+    pincodes: ["620006"],
+    // Full panel, confined to this pincode by `pincodes` above.
+    sections: [...ADMIN_SECTIONS],
     active: true,
   },
   {
     id: "adm_0003",
     name: "Vignesh T.",
+    email: "vignesh.t@cfcservice.in",
     role: "sub_admin",
-    // "Bookings, support tickets, quotation queue, vendor approvals."
-    sections: ["bookings", "quotations", "pros", "support"],
+    // Full panel, same as a super admin, minus creating other logins.
+    sections: [...ADMIN_SECTIONS],
     active: true,
   },
 ];
@@ -43,15 +45,15 @@ export async function createSubAdmin(input: {
   email: string;
   password: string;
   role: "sub_admin" | "area_admin";
-  area?: string;
-  sections: string[];
+  pincodes?: string[];
+  sections?: string[];
 }): Promise<SubAdmin> {
   return fetchJson("/admin/users", { method: "POST", body: input });
 }
 
 export async function updateSubAdmin(
   id: string,
-  input: { name?: string; area?: string; sections?: string[] },
+  input: { name?: string; pincodes?: string[]; sections?: string[]; password?: string },
 ): Promise<SubAdmin> {
   return fetchJson(`/admin/users/${id}`, { method: "PATCH", body: input });
 }

@@ -6,13 +6,16 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { IoKeyOutline, IoAddOutline, IoSaveOutline, IoShieldCheckmarkOutline, IoTrashOutline, IoWarningOutline, IoPersonOutline, IoPeopleOutline } from "react-icons/io5";
 import {
+  createSubAdmin,
   getPlatformSettings,
-  getServiceAreas,
   getSubAdmins,
+  restoreSubAdmin,
+  revokeSubAdmin,
   savePlatformCoverage,
   savePlatformFeeBps,
+  updateSubAdmin,
 } from "@cfc/mocks";
-import { ADMIN_SECTIONS, can, type AdminSection, type SubAdmin } from "@cfc/types";
+import { ADMIN_SECTIONS, can, canCreateRole, type AdminSection, type SubAdmin } from "@cfc/types";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -28,7 +31,6 @@ import {
   ChipEditor,
   Button,
   Checkbox,
-  Combobox,
   DetailCard,
   DetailRow,
   Dialog,
@@ -1172,22 +1174,6 @@ const SECTION_LABEL: Record<AdminSection, string> = {
 };
 
 /**
- * What each role may be granted at all, from the agreement.
- *
- * Sub Admin: "bookings, support tickets, quotation queue, vendor approvals, as
- * delegated." Area Admin: "local pro management and job oversight only", with
- * no external or third-party access.
- *
- * Anything outside these lists cannot be delegated by a Super Admin either —
- * the checkbox is shown disabled rather than hidden, so it reads as a rule and
- * not as a missing feature.
- */
-const GRANTABLE: Record<SubAdmin["role"], AdminSection[]> = {
-  sub_admin: ["bookings", "quotations", "pros", "support"],
-  area_admin: ["bookings", "quotations", "pros"],
-};
-
-/**
  * Admin 49 — Sub admin management.
  *
  * Inventory: "Add/remove sub admins, assign permissions, area assignment for
@@ -1214,57 +1200,78 @@ function SubAdminsTab() {
   const [addOpen, setAddOpen] = React.useState(false);
   const [editing, setEditing] = React.useState<SubAdmin | null>(null);
   const [removing, setRemoving] = React.useState<SubAdmin | null>(null);
+  const [resetting, setResetting] = React.useState<SubAdmin | null>(null);
 
-  // No real backend to persist against — the list is updated locally, the
-  // visible effect a real invite would have.
   const handleAdd = (draft: {
     name: string;
+    email: string;
+    password: string;
     role: SubAdmin["role"];
-    area: string;
+    pincodes: string[];
     sections: AdminSection[];
   }) => {
-    setRows((rs) => [
-      ...(rs ?? []),
-      {
-        id: `adm_${Date.now()}`,
-        name: draft.name,
-        role: draft.role,
-        ...(draft.role === "area_admin" && draft.area ? { area: draft.area } : {}),
-        sections: draft.sections,
-        active: true,
-      },
-    ]);
-    toast.success(`${draft.name} added as ${ROLE_LABEL[draft.role].toLowerCase()}`);
-    setAddOpen(false);
+    createSubAdmin(draft)
+      .then((created) => {
+        setRows((rs) => [...(rs ?? []), created]);
+        toast.success(`${draft.name} added as ${ROLE_LABEL[draft.role].toLowerCase()}`);
+        setAddOpen(false);
+      })
+      .catch((e: unknown) =>
+        toast.error(e instanceof Error ? e.message : "Could not add that admin."),
+      );
   };
 
-  const handleSavePermissions = (id: string, sections: AdminSection[], area: string) => {
-    setRows((rs) =>
-      rs
-        ? rs.map((a) =>
-            a.id === id
-              ? { ...a, sections, ...(a.role === "area_admin" ? { area } : {}) }
-              : a,
-          )
-        : rs,
-    );
-    setEditing(null);
-    toast.success("Permissions saved");
+  const handleSavePermissions = (id: string, sections: AdminSection[], pincodes: string[]) => {
+    updateSubAdmin(id, { sections, pincodes })
+      .then((updated) => {
+        setRows((rs) => (rs ? rs.map((a) => (a.id === id ? updated : a)) : rs));
+        setEditing(null);
+        toast.success("Permissions saved");
+      })
+      .catch((e: unknown) =>
+        toast.error(e instanceof Error ? e.message : "Could not save that."),
+      );
   };
 
+  // Revoked, not deleted (the backend keeps no hard-delete, for the same
+  // reason suspend doesn't: an audit row's actor has to keep resolving to a
+  // person). "Remove" and "Suspend" both land here.
   const handleRemove = (admin: SubAdmin) => {
-    setRows((rs) => (rs ? rs.filter((a) => a.id !== admin.id) : rs));
-    setRemoving(null);
-    toast.success(`${admin.name} removed`);
+    revokeSubAdmin(admin.id)
+      .then((updated) => {
+        setRows((rs) => (rs ? rs.map((a) => (a.id === admin.id ? updated : a)) : rs));
+        setRemoving(null);
+        toast.success(`${admin.name} removed`);
+      })
+      .catch((e: unknown) =>
+        toast.error(e instanceof Error ? e.message : "Could not remove that admin."),
+      );
+  };
+
+  // The old password is a one-way hash and cannot be recovered — this sets a
+  // new one, same as creating the account, for the admin to hand over directly.
+  const handleResetPassword = (id: string, password: string) => {
+    updateSubAdmin(id, { password })
+      .then((updated) => {
+        setRows((rs) => (rs ? rs.map((a) => (a.id === id ? updated : a)) : rs));
+        setResetting(null);
+        toast.success(`Password reset for ${updated.name}`);
+      })
+      .catch((e: unknown) =>
+        toast.error(e instanceof Error ? e.message : "Could not reset that password."),
+      );
   };
 
   const handleToggleActive = (admin: SubAdmin) => {
-    setRows((rs) =>
-      rs ? rs.map((a) => (a.id === admin.id ? { ...a, active: !a.active } : a)) : rs,
-    );
-    toast.success(
-      admin.active ? `${admin.name} suspended` : `${admin.name} restored`,
-    );
+    const call = admin.active ? revokeSubAdmin : restoreSubAdmin;
+    call(admin.id)
+      .then((updated) => {
+        setRows((rs) => (rs ? rs.map((a) => (a.id === admin.id ? updated : a)) : rs));
+        toast.success(admin.active ? `${admin.name} suspended` : `${admin.name} restored`);
+      })
+      .catch((e: unknown) =>
+        toast.error(e instanceof Error ? e.message : "Could not change that."),
+      );
   };
 
   return (
@@ -1336,8 +1343,13 @@ function SubAdminsTab() {
                     </Badge>
                     {!a.active && <Badge tone="critical">Suspended</Badge>}
                   </div>
+                  <p className="text-small text-ink-muted">{a.email}</p>
                   <p className="text-small text-ink-muted">
-                    {a.role === "area_admin" ? (a.area ?? "No area set") : "All areas"}
+                    {a.role === "area_admin"
+                      ? a.pincodes && a.pincodes.length > 0
+                        ? a.pincodes.join(", ")
+                        : "No pincodes set"
+                      : "All areas"}
                     {" · "}
                     {a.sections.length} of {ADMIN_SECTIONS.length} sections
                   </p>
@@ -1356,6 +1368,10 @@ function SubAdminsTab() {
                 <div className="flex shrink-0 flex-wrap gap-2">
                   <Button variant="secondary" size="sm" onClick={() => setEditing(a)}>
                     Edit permissions
+                  </Button>
+                  <Button variant="secondary" size="sm" onClick={() => setResetting(a)}>
+                    <IoKeyOutline className="size-4" aria-hidden="true" />
+                    Reset password
                   </Button>
                   <Button
                     variant="ghost"
@@ -1385,6 +1401,14 @@ function SubAdminsTab() {
           if (!open) setEditing(null);
         }}
         onSave={handleSavePermissions}
+      />
+
+      <ResetPasswordDialog
+        admin={resetting}
+        onOpenChange={(open) => {
+          if (!open) setResetting(null);
+        }}
+        onSave={handleResetPassword}
       />
 
       <AlertDialog
@@ -1418,28 +1442,12 @@ function SubAdminsTab() {
   );
 }
 
-/** The sections a new admin of each role starts with. */
-const DEFAULT_SECTIONS: Record<SubAdmin["role"], AdminSection[]> = {
-  sub_admin: [...GRANTABLE.sub_admin],
-  area_admin: [...GRANTABLE.area_admin],
-};
-
 /**
- * The real service areas, for assigning an area admin.
- *
- * Both dialogs read `AREA_OPTIONS` before this — a fixture listing eight areas
- * while the platform served three. An admin scoped to an area the platform
- * does not serve sees nothing at all, with nothing on screen explaining why.
+ * The sections a new admin starts with — every section. Both roles get the
+ * full panel now; `sections` only exists to let a creator narrow a specific
+ * person below that default.
  */
-function useServiceAreas(): string[] {
-  const [areas, setAreas] = React.useState<string[]>([]);
-  React.useEffect(() => {
-    void getServiceAreas()
-      .then(setAreas)
-      .catch(() => setAreas([]));
-  }, []);
-  return areas;
-}
+const DEFAULT_SECTIONS: AdminSection[] = [...ADMIN_SECTIONS];
 
 function AddSubAdminDialog({
   open,
@@ -1450,38 +1458,52 @@ function AddSubAdminDialog({
   onOpenChange: (open: boolean) => void;
   onAdd: (draft: {
     name: string;
+    email: string;
+    password: string;
     role: SubAdmin["role"];
-    area: string;
+    pincodes: string[];
     sections: AdminSection[];
   }) => void;
 }) {
-  const [name, setName] = React.useState("");
-  const [role, setRole] = React.useState<SubAdmin["role"]>("sub_admin");
-  const areaOptions = useServiceAreas();
-  const [area, setArea] = React.useState<string | null>(null);
-  const [sections, setSections] = React.useState<AdminSection[]>(
-    DEFAULT_SECTIONS.sub_admin,
+  const actor = useActor();
+  // A sub admin may delegate an area admin and nothing wider — the radio
+  // below only offers what the signed-in actor can actually create.
+  const creatable = (["sub_admin", "area_admin"] as const).filter((r) =>
+    canCreateRole(actor, r),
   );
+  const defaultRole = creatable[0] ?? "area_admin";
+
+  const [name, setName] = React.useState("");
+  const [email, setEmail] = React.useState("");
+  const [password, setPassword] = React.useState("");
+  const [role, setRole] = React.useState<SubAdmin["role"]>(defaultRole);
+  const [pincodes, setPincodes] = React.useState<string[]>([]);
+  const [sections, setSections] = React.useState<AdminSection[]>(DEFAULT_SECTIONS);
 
   React.useEffect(() => {
     if (open) {
       setName("");
-      setRole("sub_admin");
-      setArea(null);
-      setSections(DEFAULT_SECTIONS.sub_admin);
+      setEmail("");
+      setPassword("");
+      setRole(defaultRole);
+      setPincodes([]);
+      setSections(DEFAULT_SECTIONS);
     }
-  }, [open]);
+  }, [open, defaultRole]);
 
-  const changeRole = (next: SubAdmin["role"]) => {
-    setRole(next);
-    // Switching to a narrower role drops anything that role cannot hold.
-    setSections((current) => current.filter((s) => GRANTABLE[next].includes(s)));
-  };
-
-  const canAdd =
-    name.trim() !== "" &&
-    sections.length > 0 &&
-    (role !== "area_admin" || area !== null);
+  // Named reasons rather than a bare boolean — a disabled submit button with
+  // no visible cause is the bug being fixed here.
+  const problems: string[] = [];
+  if (name.trim() === "") problems.push("a name");
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) problems.push("a valid email");
+  if (password.length < 10) problems.push("a password of at least 10 characters");
+  if (sections.length === 0) problems.push("at least one section");
+  if (role === "area_admin" && pincodes.length === 0) {
+    // The single most common miss: typing a pincode but never pressing
+    // Enter or "Add" to actually commit it to the list.
+    problems.push("at least one pincode — press Enter or \"Add\" after typing it");
+  }
+  const canAdd = problems.length === 0;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -1508,55 +1530,89 @@ function AddSubAdminDialog({
             />
           </FormField>
 
-          <FormField label="Role" required>
-            <RadioGroup
-              value={role}
-              onValueChange={(v) => changeRole(v as SubAdmin["role"])}
-              className="space-y-2"
-            >
-              <label className="flex items-start gap-2 rounded-control border border-border p-3 text-body text-ink has-[:checked]:border-action has-[:checked]:bg-action-subtle">
-                <RadioGroupItem value="sub_admin" className="mt-1" />
-                <span className="min-w-0">
-                  <span className="block font-medium">Sub admin</span>
-                  <span className="block text-caption text-ink-muted">
-                    Works across every area.
-                  </span>
-                </span>
-              </label>
-              <label className="flex items-start gap-2 rounded-control border border-border p-3 text-body text-ink has-[:checked]:border-action has-[:checked]:bg-action-subtle">
-                <RadioGroupItem value="area_admin" className="mt-1" />
-                <span className="min-w-0">
-                  <span className="block font-medium">Area admin</span>
-                  <span className="block text-caption text-ink-muted">
-                    Sees only bookings, pros and customers in one area.
-                  </span>
-                </span>
-              </label>
-            </RadioGroup>
+          <FormField label="Email" required>
+            <Input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="vignesh@cfc.example"
+            />
           </FormField>
 
-          {/* Spec: "area assignment for Area Admins". A picker, not free text —
-              a typed area that matches nothing is a scope that sees nothing. */}
+          <FormField label="Temporary password" required help="At least 10 characters. Share it with them directly.">
+            <Input
+              type="text"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="a one-time password to hand over"
+            />
+          </FormField>
+
+          {creatable.length > 1 && (
+            <FormField label="Role" required>
+              <RadioGroup
+                value={role}
+                onValueChange={(v) => setRole(v as SubAdmin["role"])}
+                className="space-y-2"
+              >
+                <label className="flex items-start gap-2 rounded-control border border-border p-3 text-body text-ink has-[:checked]:border-action has-[:checked]:bg-action-subtle">
+                  <RadioGroupItem value="sub_admin" className="mt-1" />
+                  <span className="min-w-0">
+                    <span className="block font-medium">Sub admin</span>
+                    <span className="block text-caption text-ink-muted">
+                      The full panel, every area. May delegate an area admin.
+                    </span>
+                  </span>
+                </label>
+                <label className="flex items-start gap-2 rounded-control border border-border p-3 text-body text-ink has-[:checked]:border-action has-[:checked]:bg-action-subtle">
+                  <RadioGroupItem value="area_admin" className="mt-1" />
+                  <span className="min-w-0">
+                    <span className="block font-medium">Area admin</span>
+                    <span className="block text-caption text-ink-muted">
+                      The full panel, confined to the pincodes below.
+                    </span>
+                  </span>
+                </label>
+              </RadioGroup>
+            </FormField>
+          )}
+
+          {/* A pincode, not a named area — a typo here matches no booking at
+              all rather than silently matching the wrong one. */}
           {role === "area_admin" && (
-            <FormField label="Area" required>
-              <Combobox
-                options={areaOptions.map((a) => ({ value: a, label: a }))}
-                value={area}
-                onChange={setArea}
-                placeholder="Choose an area"
-                aria-label="Area"
+            <FormField label="Pincodes" required>
+              <ChipEditor
+                values={pincodes}
+                onChange={setPincodes}
+                validate={validatePincode}
+                placeholder="620006"
+                label="Add a pincode"
+                emptyText="No pincodes yet — they will see nothing."
               />
             </FormField>
           )}
 
-          <SectionPicker role={role} value={sections} onChange={setSections} />
+          <SectionPicker value={sections} onChange={setSections} />
+
+          {problems.length > 0 && (
+            <p className="text-caption text-ink-muted">
+              Still needed: {problems.join(", ")}.
+            </p>
+          )}
         </div>
 
         <DialogFooter>
           <Button
             variant="primary"
             onClick={() =>
-              onAdd({ name: name.trim(), role, area: area ?? "", sections })
+              onAdd({
+                name: name.trim(),
+                email: email.trim(),
+                password,
+                role,
+                pincodes,
+                sections,
+              })
             }
             disabled={!canAdd}
           >
@@ -1568,7 +1624,7 @@ function AddSubAdminDialog({
   );
 }
 
-/** Editing an existing admin's permissions and, for area admins, their area. */
+/** Editing an existing admin's permissions and, for area admins, their pincodes. */
 function PermissionsDialog({
   admin,
   onOpenChange,
@@ -1576,21 +1632,24 @@ function PermissionsDialog({
 }: {
   admin: SubAdmin | null;
   onOpenChange: (open: boolean) => void;
-  onSave: (id: string, sections: AdminSection[], area: string) => void;
+  onSave: (id: string, sections: AdminSection[], pincodes: string[]) => void;
 }) {
   const [sections, setSections] = React.useState<AdminSection[]>([]);
-  const areaOptions = useServiceAreas();
-  const [area, setArea] = React.useState<string | null>(null);
+  const [pincodes, setPincodes] = React.useState<string[]>([]);
 
   React.useEffect(() => {
     if (admin) {
       setSections(admin.sections);
-      setArea(admin.area ?? null);
+      setPincodes(admin.pincodes ?? []);
     }
   }, [admin]);
 
-  const valid =
-    sections.length > 0 && (admin?.role !== "area_admin" || area !== null);
+  const problems: string[] = [];
+  if (sections.length === 0) problems.push("at least one section");
+  if (admin?.role === "area_admin" && pincodes.length === 0) {
+    problems.push("at least one pincode — press Enter or \"Add\" after typing it");
+  }
+  const valid = problems.length === 0;
 
   return (
     <Dialog open={admin !== null} onOpenChange={onOpenChange}>
@@ -1598,24 +1657,31 @@ function PermissionsDialog({
         <DialogHeader>
           <DialogTitle>{admin ? `${admin.name}'s access` : "Access"}</DialogTitle>
           <DialogDescription>
-            Which sections they can open, and the area they are scoped to.
+            Which sections they can open, and the pincodes they are scoped to.
           </DialogDescription>
         </DialogHeader>
 
         {admin && (
           <div className="space-y-3">
             {admin.role === "area_admin" && (
-              <FormField label="Area" required>
-                <Combobox
-                  options={areaOptions.map((a) => ({ value: a, label: a }))}
-                  value={area}
-                  onChange={setArea}
-                  placeholder="Choose an area"
-                  aria-label="Area"
+              <FormField label="Pincodes" required>
+                <ChipEditor
+                  values={pincodes}
+                  onChange={setPincodes}
+                  validate={validatePincode}
+                  placeholder="620006"
+                  label="Add a pincode"
+                  emptyText="No pincodes yet — they will see nothing."
                 />
               </FormField>
             )}
-            <SectionPicker role={admin.role} value={sections} onChange={setSections} />
+            <SectionPicker value={sections} onChange={setSections} />
+
+            {problems.length > 0 && (
+              <p className="text-caption text-ink-muted">
+                Still needed: {problems.join(", ")}.
+              </p>
+            )}
           </div>
         )}
 
@@ -1624,7 +1690,7 @@ function PermissionsDialog({
             variant="primary"
             disabled={!valid}
             onClick={() => {
-              if (admin) onSave(admin.id, sections, area ?? "");
+              if (admin) onSave(admin.id, sections, pincodes);
             }}
           >
             Save permissions
@@ -1636,17 +1702,80 @@ function PermissionsDialog({
 }
 
 /**
+ * Resets a delegated admin's password.
+ *
+ * There is no "forgot password" to recover from — the stored hash cannot be
+ * reversed (auth/password.ts) — so this is the one real fix: set a new
+ * temporary password and hand it over directly, same as at creation.
+ */
+function ResetPasswordDialog({
+  admin,
+  onOpenChange,
+  onSave,
+}: {
+  admin: SubAdmin | null;
+  onOpenChange: (open: boolean) => void;
+  onSave: (id: string, password: string) => void;
+}) {
+  const [password, setPassword] = React.useState("");
+
+  React.useEffect(() => {
+    if (admin) setPassword("");
+  }, [admin]);
+
+  const valid = password.length >= 10;
+
+  return (
+    <Dialog open={admin !== null} onOpenChange={onOpenChange}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Reset {admin?.name}&apos;s password</DialogTitle>
+          <DialogDescription>
+            {admin?.email} signs in with this from now on. Share it with them directly —
+            it is shown here once and not stored anywhere readable.
+          </DialogDescription>
+        </DialogHeader>
+
+        <FormField label="New temporary password" required>
+          <Input
+            type="text"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="a one-time password to hand over"
+          />
+        </FormField>
+        {!valid && password.length > 0 && (
+          <p className="text-caption text-ink-muted">
+            Still needed: at least 10 characters.
+          </p>
+        )}
+
+        <DialogFooter>
+          <Button
+            variant="primary"
+            disabled={!valid}
+            onClick={() => {
+              if (admin) onSave(admin.id, password);
+            }}
+          >
+            Reset password
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/**
  * The permission checkboxes.
  *
- * Sections an area admin cannot hold are shown disabled rather than hidden, so
- * it is clear the restriction is deliberate and not a missing feature.
+ * Both roles now open every section by default; this only narrows a specific
+ * person below that, so there is nothing left to show as blocked.
  */
 function SectionPicker({
-  role,
   value,
   onChange,
 }: {
-  role: SubAdmin["role"];
   value: AdminSection[];
   onChange: (next: AdminSection[]) => void;
 }) {
@@ -1659,27 +1788,18 @@ function SectionPicker({
     <FormField
       label="Sections"
       required
-      help={
-        role === "area_admin"
-          ? "Area admins are limited to local pro management and job oversight."
-          : "Sub admins cover bookings, quotations, vendor approvals and support."
-      }
+      help="Unchecking a section narrows this person below the role's default — the full panel."
     >
       <div className="grid gap-1 sm:grid-cols-2">
         {ADMIN_SECTIONS.map((section) => {
-          const blocked = !GRANTABLE[role].includes(section);
-          const checked = value.includes(section) && !blocked;
+          const checked = value.includes(section);
           return (
             <label
               key={section}
-              className={cn(
-                "flex items-center gap-2 rounded-control p-2 text-body",
-                blocked ? "text-ink-faint" : "text-ink hover:bg-canvas",
-              )}
+              className="flex items-center gap-2 rounded-control p-2 text-body text-ink hover:bg-canvas"
             >
               <Checkbox
                 checked={checked}
-                disabled={blocked}
                 onCheckedChange={(c) => toggle(section, c === true)}
                 aria-label={SECTION_LABEL[section]}
               />

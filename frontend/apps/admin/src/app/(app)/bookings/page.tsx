@@ -189,7 +189,9 @@ function BookingsAndJobsInner() {
 function AllBookingsTab({ onOpenDetail }: { onOpenDetail: (id: string) => void }) {
   const actor = useActor();
   const allowed = canViewBookings(actor);
-  const scopedArea = areaScope(actor);
+  // Enforced server-side from the token regardless of anything sent here —
+  // this is only read for the empty-state copy below.
+  const scopedPincodes = areaScope(actor);
 
   const [search, setSearch] = React.useState("");
   const [debouncedSearch, setDebouncedSearch] = React.useState("");
@@ -203,9 +205,9 @@ function AllBookingsTab({ onOpenDetail }: { onOpenDetail: (id: string) => void }
   const [sortDir, setSortDir] = React.useState<SortDir>("desc");
 
   // The operator's own state/city/area filter. This is SEPARATE from
-  // `scopedArea` below, which is a permission boundary: an area manager is
-  // locked to their area and this filter narrows WITHIN it. Overwriting
-  // `query.area` with this would let a scoped admin see other areas.
+  // `scopedPincodes` above, which is a permission boundary enforced by the
+  // server from the token: an area admin is locked to their pincodes and
+  // this filter narrows WITHIN that, client-side, same as any admin's.
   const { geo, setGeo, activeCount: geoCount, clear: clearGeo } = useGeoFilter();
 
   const [data, setData] = React.useState<Page<BookingListItem> | null>(null);
@@ -235,9 +237,8 @@ function AllBookingsTab({ onOpenDetail }: { onOpenDetail: (id: string) => void }
         | "totalPaise"
         | "reference",
       sortDir: sortBy === null ? ("desc" as const) : sortDir,
-      area: scopedArea,
     }),
-    [debouncedSearch, status, range, page, sortBy, sortDir, scopedArea],
+    [debouncedSearch, status, range, page, sortBy, sortDir],
   );
 
   const load = React.useCallback(() => {
@@ -432,7 +433,7 @@ function AllBookingsTab({ onOpenDetail }: { onOpenDetail: (id: string) => void }
                   <EmptyState
                     icon={<IoCalendarOutline />}
                     title="No bookings yet"
-                    description={scopedArea ? `Bookings placed in ${scopedArea} will appear here.` : "Bookings will appear here as customers place them."}
+                    description={scopedPincodes && scopedPincodes.length > 0 ? `Bookings placed in ${scopedPincodes.join(", ")} will appear here.` : "Bookings will appear here as customers place them."}
                   />
                 )
               }

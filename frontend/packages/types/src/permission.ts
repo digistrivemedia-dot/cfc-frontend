@@ -1,5 +1,7 @@
-import { ADMIN_SECTIONS, type AdminSection } from "./admin-user";
+import { ADMIN_SECTIONS, type AdminSection, type SubAdmin } from "./admin-user";
 import type { Role } from "./primitives";
+
+type SubAdminRole = SubAdmin["role"];
 
 /**
  * Permissions.
@@ -24,7 +26,6 @@ import type { Role } from "./primitives";
 
 export const PERMISSIONS = [
   "bookings.view_all",
-  "bookings.view_own_area",
   "bookings.export",
   "bookings.override_status",
   /** Approving a quotation commits CFC to a price. */
@@ -40,35 +41,29 @@ export const PERMISSIONS = [
   "services.edit_commission",
   /** Sending to every device at once. */
   "support.send_broadcast",
-  /** Platform configuration, and creating other admins. */
+  /** Platform configuration. */
   "settings.edit_platform",
+  /** Creating, editing or revoking a sub admin or area admin login. */
   "settings.manage_admins",
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number];
 
 /**
- * Which sections each role may open, taken from the agreement's own wording.
+ * Which sections each role may open.
  *
- * Super Admin (there is only one) has "full platform control: pro onboarding,
- * service and pricing, quotation approvals, commission settings, dispute
- * resolution, reports, analytics, all configuration" — everything.
- *
- * Sub Admin "supports the Super Admin day to day: bookings, support tickets,
- * quotation queue, vendor approvals, as delegated". That list is four things,
- * and it is exhaustive: service and pricing, reports and analytics are named
- * under the Super Admin's control, not delegated here. Vendor approvals are
- * why Pros is on the list.
- *
- * Area Admin is "operations within one assigned geographic area... local pro
- * management and job oversight only", with "no external tool or third-party
- * access at this level". Job oversight is bookings and the quotation queue;
- * local pro management is Pros.
+ * Revised 2026-12: a sub admin and an area admin now get the full panel, same
+ * as the Super Admin. What used to separate the three roles was *which*
+ * sections each could reach; now it is only two things — whether a login can
+ * delegate another one (`settings.manage_admins`, below), and whether an area
+ * admin's data is confined to its pincodes (`areaScope`, below). Both roles
+ * open every section; `settings.manage_admins` decides what they can do once
+ * Settings is open, not whether they can open it.
  */
 const ROLE_SECTIONS: Record<Role, readonly AdminSection[]> = {
   super_admin: ADMIN_SECTIONS,
-  sub_admin: ["bookings", "quotations", "pros", "support"],
-  area_admin: ["bookings", "quotations", "pros"],
+  sub_admin: ADMIN_SECTIONS,
+  area_admin: ADMIN_SECTIONS,
   customer: [],
   pro: [],
   associate_partner: [],
@@ -79,37 +74,40 @@ const ROLE_SECTIONS: Record<Role, readonly AdminSection[]> = {
 /**
  * Who can do what.
  *
- * Area Admin sees only their assigned area — that is the whole reason this
- * primitive exists on the first screen rather than the fortieth.
+ * A sub admin holds every permission a Super Admin does, full stop — "exactly
+ * like admin" was the request. An area admin holds the same list; its data is
+ * confined by `areaScope` instead, which is a narrower question than
+ * permission ("may you approve a payout at all") and applies on top of it.
+ *
+ * `settings.manage_admins` is the one permission that is **not** shared: it
+ * is what creates, edits and revokes a sub admin or area admin login, and
+ * `canCreateRole` below is the finer rule on top of it — holding this
+ * permission answers "may you reach the admin-management screen", not "which
+ * role may you create there".
  */
+const FULL_ADMIN_PERMISSIONS: readonly Permission[] = [
+  "bookings.view_all",
+  "bookings.export",
+  "bookings.override_status",
+  "quotations.approve",
+  "pros.approve_kyc",
+  "pros.block",
+  "payments.approve_payout",
+  "payments.issue_refund",
+  "services.edit_pricing",
+  "services.edit_commission",
+  "support.send_broadcast",
+  "settings.edit_platform",
+  "settings.manage_admins",
+];
+
 const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
-  super_admin: [
-    "bookings.view_all",
-    "bookings.export",
-    "bookings.override_status",
-    "quotations.approve",
-    "pros.approve_kyc",
-    "pros.block",
-    "payments.approve_payout",
-    "payments.issue_refund",
-    "services.edit_pricing",
-    "services.edit_commission",
-    "support.send_broadcast",
-    "settings.edit_platform",
-    "settings.manage_admins",
-  ],
-  sub_admin: [
-    "bookings.view_all",
-    "bookings.export",
-    "quotations.approve",
-    // "Vendor approvals, as delegated" — onboarding a pro is delegated;
-    // blocking one is not. Pricing and commission are named under the Super
-    // Admin's control, so they are absent here by the doc, not by preference.
-    "pros.approve_kyc",
-    "support.send_broadcast",
-  ],
-  // No export: "no external tool or third-party access at this level".
-  area_admin: ["bookings.view_own_area", "quotations.approve"],
+  super_admin: FULL_ADMIN_PERMISSIONS,
+  sub_admin: FULL_ADMIN_PERMISSIONS,
+  // Everything a sub admin has, minus the ability to delegate a login — an
+  // area admin creates no one. `settings.manage_admins` is the only line
+  // item this list drops relative to a sub admin's.
+  area_admin: FULL_ADMIN_PERMISSIONS.filter((p) => p !== "settings.manage_admins"),
   customer: [],
   pro: [],
   associate_partner: [],
@@ -117,13 +115,31 @@ const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
   merchant: [],
 };
 
+/**
+ * Which role a holder of `role` may create a login for.
+ *
+ * The Super Admin is not here — it is the one account that is never created
+ * through this flow (§0.2, it comes from `.env`). A sub admin may delegate an
+ * area admin and nothing wider than that; an area admin delegates no one, so
+ * it is simply absent from this table and `canCreateRole` returns `false` for
+ * every role it is asked about.
+ */
+const CREATABLE_ROLES: Partial<Record<Role, readonly SubAdminRole[]>> = {
+  super_admin: ["sub_admin", "area_admin"],
+  sub_admin: ["area_admin"],
+};
+
+export function canCreateRole(actor: Actor, role: SubAdminRole): boolean {
+  return (CREATABLE_ROLES[actor.role] ?? []).includes(role);
+}
+
 /** The signed-in user, as far as the UI is concerned. */
 export interface Actor {
   id: string;
   name: string;
   role: Role;
-  /** Set for area_admin. The area whose bookings they may see. */
-  area?: string;
+  /** Set for area_admin. The pincodes whose data they may see. */
+  pincodes?: string[];
   /**
    * Sections granted to this specific person in Admin 49.
    *
@@ -156,16 +172,17 @@ export function openableSections(actor: Actor): AdminSection[] {
 
 /** True if the actor may open the screen at all, in any form. */
 export function canViewBookings(actor: Actor): boolean {
-  return (
-    can(actor, "bookings.view_all") || can(actor, "bookings.view_own_area")
-  );
+  return can(actor, "bookings.view_all");
 }
 
 /**
- * The area filter the actor is locked to, or null for unrestricted.
+ * The pincodes the actor is confined to, or null for unrestricted.
  * A screen applies this to its query rather than filtering rows after fetch.
+ *
+ * Keyed on role alone, not on a permission: every role now holds
+ * `bookings.view_all` and the rest of the full permission list, so the thing
+ * that actually confines an area admin is this, applied on top.
  */
-export function areaScope(actor: Actor): string | null {
-  if (can(actor, "bookings.view_all")) return null;
-  return actor.area ?? null;
+export function areaScope(actor: Actor): string[] | null {
+  return actor.role === "area_admin" ? (actor.pincodes ?? []) : null;
 }

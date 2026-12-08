@@ -4,12 +4,12 @@ import * as React from "react";
 import { Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
-  Ban,
-  Phone,
-  ShieldCheck,
-  TriangleAlert,
-  UserX,
-} from "lucide-react";
+  IoBanOutline,
+  IoCallOutline,
+  IoShieldCheckmarkOutline,
+  IoWarningOutline,
+  IoPersonRemoveOutline,
+} from "react-icons/io5";
 import {
   getCustomer,
   getCustomerBookings,
@@ -246,7 +246,7 @@ function CustomerManagementInner() {
 
         {error ? (
           <ErrorState
-            icon={<TriangleAlert />}
+            icon={<IoWarningOutline />}
             title="The customers could not load"
             description="The connection may have dropped. Try again."
             action={{ label: "Try again", onClick: load }}
@@ -258,7 +258,7 @@ function CustomerManagementInner() {
             <NoResultsState onClearFilters={clearAll} />
           ) : (
             <EmptyState
-              icon={<UserX />}
+              icon={<IoPersonRemoveOutline />}
               title="No customers yet"
               description="Customers appear here as soon as they register in the app."
             />
@@ -439,7 +439,7 @@ function CustomerDetailPanel({ id }: { id: string }) {
     return (
       <SheetBody>
         <ErrorState
-          icon={<TriangleAlert />}
+          icon={<IoWarningOutline />}
           title="This customer could not be found"
           description={error}
           action={{ label: "Try again", onClick: load }}
@@ -545,7 +545,7 @@ function CustomerDetailPanel({ id }: { id: string }) {
           <TabsContent value="bookings">
             {bookings.length === 0 ? (
               <EmptyState
-                icon={<UserX />}
+                icon={<IoPersonRemoveOutline />}
                 title="No bookings yet"
                 description="This customer has registered but not booked anything."
               />
@@ -592,7 +592,7 @@ function CustomerDetailPanel({ id }: { id: string }) {
           <TabsContent value="complaints">
             {complaints.length === 0 ? (
               <EmptyState
-                icon={<ShieldCheck />}
+                icon={<IoShieldCheckmarkOutline />}
                 title="No complaints"
                 description="This customer has never raised one."
               />
@@ -667,7 +667,7 @@ function CustomerDetailPanel({ id }: { id: string }) {
       <div className="flex shrink-0 gap-2 border-t border-border p-4">
         <Button variant="secondary" className="flex-1" asChild>
           <a href={`tel:${customer.phone.replace(/\s/g, "")}`}>
-            <Phone />
+            <IoCallOutline />
             Call
           </a>
         </Button>
@@ -762,7 +762,7 @@ function BlockCustomerDialog({
       <AlertDialog>
         <AlertDialogTrigger asChild>
           <Button variant="secondary" className="flex-1">
-            <ShieldCheck />
+            <IoShieldCheckmarkOutline />
             Unblock
           </Button>
         </AlertDialogTrigger>
@@ -788,7 +788,7 @@ function BlockCustomerDialog({
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button variant="secondary" className="flex-1">
-          <Ban className="text-critical" />
+          <IoBanOutline className="text-critical" />
           Block
         </Button>
       </DialogTrigger>

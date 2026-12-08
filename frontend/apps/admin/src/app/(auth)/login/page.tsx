@@ -4,14 +4,14 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  ArrowLeft,
-  CheckCircle2,
-  Eye,
-  EyeOff,
-  KeyRound,
-  Lock,
-  Mail,
-} from "lucide-react";
+  IoArrowBackOutline,
+  IoCheckmarkCircleOutline,
+  IoEyeOutline,
+  IoEyeOffOutline,
+  IoKeyOutline,
+  IoLockClosedOutline,
+  IoMailOutline,
+} from "react-icons/io5";
 import { ApiError } from "@cfc/types";
 import { adminLogin } from "@cfc/mocks";
 import { Button, FormField, InlineAlert, Input, cn } from "@cfc/ui";
@@ -188,7 +188,7 @@ function CredentialsStep({
               clear();
             }}
             placeholder="you@cfcservice.in"
-            icon={<Mail />}
+            icon={<IoMailOutline />}
             autoComplete="email"
             autoFocus
           />
@@ -207,7 +207,7 @@ function CredentialsStep({
               clear();
             }}
             placeholder="••••••••"
-            icon={<Lock />}
+            icon={<IoLockClosedOutline />}
             autoComplete="current-password"
             trailing={
               <button
@@ -218,9 +218,9 @@ function CredentialsStep({
                 className="rounded-pill text-ink-faint transition-colors duration-fast hover:text-ink"
               >
                 {reveal ? (
-                  <EyeOff className="size-4" />
+                  <IoEyeOffOutline className="size-4" />
                 ) : (
-                  <Eye className="size-4" />
+                  <IoEyeOutline className="size-4" />
                 )}
               </button>
             }
@@ -427,7 +427,7 @@ function CodeStep({
         disabled={!complete}
         loading={busy}
       >
-        <KeyRound />
+        <IoKeyOutline />
         Verify and sign in
       </Button>
 
@@ -437,7 +437,7 @@ function CodeStep({
           onClick={onBack}
           className="inline-flex items-center gap-1 rounded-pill text-small text-ink-muted transition-colors duration-fast hover:text-ink"
         >
-          <ArrowLeft className="size-4" aria-hidden="true" />
+          <IoArrowBackOutline className="size-4" aria-hidden="true" />
           Use a different account
         </button>
       </p>
@@ -456,7 +456,7 @@ function VerifiedStep({ onContinue }: { onContinue: () => void }) {
   return (
     <div className="space-y-3 py-2 text-center" role="status">
       <span className="mx-auto flex size-12 items-center justify-center rounded-full bg-live-subtle text-live">
-        <CheckCircle2 className="size-6" aria-hidden="true" />
+        <IoCheckmarkCircleOutline className="size-6" aria-hidden="true" />
       </span>
       <p className="text-heading font-semibold text-ink">Signed in</p>
       <p className="text-body text-ink-muted">Taking you to the dashboard…</p>

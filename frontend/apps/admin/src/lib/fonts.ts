@@ -1,3 +1,4 @@
+import { Plus_Jakarta_Sans } from "next/font/google";
 import localFont from "next/font/local";
 
 /**
@@ -26,6 +27,21 @@ export const archivo = localFont({
     { path: "../fonts/archivo-latin-ext.woff2", weight: "100 900", style: "normal" },
   ],
   variable: "--font-archivo",
+  display: "swap",
+  fallback: ["system-ui", "sans-serif"],
+});
+
+/**
+ * Plus Jakarta Sans — matched to the consumer app's typeface, per the
+ * 2026-12 request to bring admin's theme in line with consumer's (colors,
+ * fonts, icons). See `apps/consumer/src/lib/fonts.ts` for the original
+ * rationale: it is the client-approved face, geometric with a real 800
+ * weight. Self-hosted at build time via `next/font/google`, same as there.
+ */
+export const jakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-jakarta",
   display: "swap",
   fallback: ["system-ui", "sans-serif"],
 });

@@ -1,0 +1,75 @@
+/*
+  Merchant brand override — matched to the consumer app's theme.
+  ---------------------------------------------------------------------------
+
+  Requested 2026-12: every web app should look like the client-approved
+  consumer mobile app, so the web products feel like one family rather than
+  four different apps. This file is consumer's `brand.css` re-pointed at
+  Merchant. Imported after `@cfc/ui/styles.css` in Merchant's root layout, so
+  the cascade lands on top of the shared palette without editing
+  `packages/tokens` (which would also repaint Pro/Admin).
+
+  WHERE THESE VALUES COME FROM
+
+  Identical to `apps/consumer/src/app/brand.css` — see that file for the full
+  provenance note (sampled from `cfc-consumer-mobile/src/theme/colors.ts`).
+*/
+
+html:root {
+  /* ── Colour ───────────────────────────────────────────────────────────── */
+  --color-action: #09B4B4;
+  --color-action-hover: #0FB7B6;
+  --color-action-press: #1BA4AA;
+  --color-action-subtle: #D3F3F4;
+  --color-action-line: #61D2CC;
+
+  --color-brand: #09B4B4;
+  --color-brand-bright: #0FB7B6;
+  --color-brand-deep: #1BA4AA;
+
+  --color-ink: #000818;
+  --color-ink-muted: #5A6474;
+  --color-ink-faint: #8699AC;
+  --color-structure: #000818;
+  --color-structure-raised: #0A1F3D;
+
+  --color-canvas: #FFFFFF;
+  --color-surface: #FFFFFF;
+  --color-neutral-subtle: #EFEFEF;
+  --color-border: #E4E4E4;
+  --color-border-soft: #EDEDED;
+
+  /* `--color-clock*` is deliberately NOT overridden here. Consumer repoints
+     it at a blue tint for an unrelated use (it has no pending/awaiting-state
+     concept); Merchant uses the shared amber value for the shop's own
+     "awaiting response" tile and the "pending approval" status badge, and a
+     shop owner reads amber as "time-sensitive". Copying consumer's value
+     would silently repaint those blue. Keeps the shared default:
+     --color-clock: #b8790f / -ink: #8a5410 / -subtle: #fdf6e9 / -line: #f2e1bd
+     (packages/tokens/src/tokens.css). */
+
+  --color-promo: #F47014;
+  --color-promo-bright: #FF8A3D;
+  --color-promo-subtle: #FDEEE0;
+  --color-star: #E4B028;
+
+  /* ── Shape ────────────────────────────────────────────────────────────── */
+  --radius-pill: 9999px;
+  --radius-control: 12px;
+  --radius-card: 14px;
+
+  /* ── Depth ────────────────────────────────────────────────────────────── */
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, .06);
+  --shadow-md: 0 6px 20px -10px rgba(16, 41, 76, .22);
+  --shadow-lg: 0 14px 32px -16px rgba(16, 41, 76, .26);
+}
+
+/*
+  The typeface — same override technique as consumer's file: `font-sans` in
+  the shared preset is hardcoded to `var(--font-archivo)`, so it cannot be
+  swapped by redefining a token; this overrides the resolved property
+  directly on `body` instead.
+*/
+html:root body {
+  font-family: var(--font-jakarta), var(--font-archivo), system-ui, sans-serif;
+}

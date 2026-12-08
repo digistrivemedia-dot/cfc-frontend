@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, CheckCircle2, Store } from "lucide-react";
+import { IoArrowBackOutline, IoCheckmarkCircleOutline, IoStorefrontOutline } from "react-icons/io5";
 import type { MerchantCategory } from "@cfc/types";
 import { Button, Checkbox, Input, Textarea } from "@cfc/ui";
 import { getMerchantCategories } from "@cfc/mocks";
@@ -74,7 +74,7 @@ export default function RegisterPage() {
       <main className="flex min-h-screen items-center justify-center p-6">
         <div className="w-full max-w-sm text-center">
           <span className="mx-auto inline-flex size-12 items-center justify-center rounded-full bg-live-subtle text-live-ink">
-            <CheckCircle2 className="size-6" aria-hidden="true" />
+            <IoCheckmarkCircleOutline className="size-6" aria-hidden="true" />
           </span>
 
           <h1 className="mt-5 text-xl font-semibold tracking-tight text-ink">
@@ -100,13 +100,13 @@ export default function RegisterPage() {
         href="/login"
         className="inline-flex items-center gap-2 text-sm text-action hover:underline"
       >
-        <ArrowLeft className="size-4" aria-hidden="true" />
+        <IoArrowBackOutline className="size-4" aria-hidden="true" />
         Back to sign in
       </Link>
 
       <header className="mt-6">
         <span className="inline-flex size-12 items-center justify-center rounded-lg bg-action text-on-action">
-          <Store className="size-5" aria-hidden="true" />
+          <IoStorefrontOutline className="size-5" aria-hidden="true" />
         </span>
         <h1 className="mt-4 text-xl font-semibold tracking-tight text-ink">
           Register your shop

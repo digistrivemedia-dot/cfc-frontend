@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Printer } from "lucide-react";
+import { IoPrintOutline } from "react-icons/io5";
 import { Button, formatDate } from "@cfc/ui";
 import { type GeoSelection, describeGeo } from "@/lib/geography";
 
@@ -50,7 +50,7 @@ export function PrintButton({
       disabled={disabled}
       onClick={() => window.print()}
     >
-      <Printer className="size-4" aria-hidden="true" />
+      <IoPrintOutline className="size-4" aria-hidden="true" />
       {label}
     </Button>
   );

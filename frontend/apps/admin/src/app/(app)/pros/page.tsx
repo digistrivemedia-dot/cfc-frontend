@@ -4,23 +4,22 @@ import * as React from "react";
 import { Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
-  Ban,
-  Check,
-  ChevronRight,
-  CircleDollarSign,
-  ClipboardCheck,
-  Download,
-  FileCheck,
-  FileText,
-  Maximize2,
-  ShieldAlert,
-  ShieldCheck,
-  Star,
-  TriangleAlert,
-  UserX,
-  Wallet,
-  X,
-} from "lucide-react";
+  IoBanOutline,
+  IoCheckmarkOutline,
+  IoChevronForwardOutline,
+  IoCashOutline,
+  IoClipboardOutline,
+  IoDownloadOutline,
+  IoDocumentTextOutline,
+  IoExpandOutline,
+  IoShieldOutline,
+  IoShieldCheckmarkOutline,
+  IoStarOutline,
+  IoWarningOutline,
+  IoPersonRemoveOutline,
+  IoWalletOutline,
+  IoCloseOutline,
+} from "react-icons/io5";
 import {
   SERVICE_NAMES,
   getPayouts,
@@ -416,7 +415,7 @@ function AllProsTab({ onOpenDetail }: { onOpenDetail: (id: string) => void }) {
 
         {error ? (
           <ErrorState
-            icon={<TriangleAlert />}
+            icon={<IoWarningOutline />}
             title="The pros could not load"
             description="The connection may have dropped. Try again."
             action={{ label: "Try again", onClick: load }}
@@ -428,7 +427,7 @@ function AllProsTab({ onOpenDetail }: { onOpenDetail: (id: string) => void }) {
             <NoResultsState onClearFilters={clearAll} />
           ) : (
             <EmptyState
-              icon={<UserX />}
+              icon={<IoPersonRemoveOutline />}
               title="No pros yet"
               description="Pros appear here as soon as they register from the Pro app."
             />
@@ -531,7 +530,7 @@ function ProRow({ pro, onOpen }: { pro: ProListItem; onOpen: () => void }) {
             <span className="tabular flex items-center gap-1 text-small text-ink">
               {pro.rating > 0 ? (
                 <>
-                  <Star className="size-3 fill-star text-star" aria-hidden="true" />
+                  <IoStarOutline className="size-3 fill-star text-star" aria-hidden="true" />
                   {pro.rating.toFixed(1)}
                 </>
               ) : (
@@ -551,7 +550,7 @@ function ProRow({ pro, onOpen }: { pro: ProListItem; onOpen: () => void }) {
           </span>
         </span>
 
-        <ChevronRight
+        <IoChevronForwardOutline
           className="size-4 shrink-0 text-ink-faint"
           aria-hidden="true"
         />
@@ -717,7 +716,7 @@ function ApprovalsTab() {
     return (
       <div className="rounded-card border border-border bg-surface">
         <ErrorState
-          icon={<TriangleAlert />}
+          icon={<IoWarningOutline />}
           title="The approval queue could not load"
           action={{ label: "Try again", onClick: load }}
         />
@@ -739,7 +738,7 @@ function ApprovalsTab() {
     return (
       <div className="rounded-card border border-border bg-surface">
         <EmptyState
-          icon={<ClipboardCheck />}
+          icon={<IoClipboardOutline />}
           title="Nobody waiting for approval"
           description="New pro registrations land here for KYC review as soon as they finish signing up."
         />
@@ -875,7 +874,7 @@ function ApprovalCard({
                 disabled={remark.trim() === ""}
                 onClick={() => onDecide(pro, "rejected", remark.trim())}
               >
-                <X className="text-critical" />
+                <IoCloseOutline className="text-critical" />
                 Reject
               </Button>
               <Button
@@ -884,7 +883,7 @@ function ApprovalCard({
                 disabled={!allChecked}
                 onClick={() => onDecide(pro, "approved", remark.trim())}
               >
-                <Check />
+                <IoCheckmarkOutline />
                 Approve pro
               </Button>
             </div>
@@ -993,7 +992,7 @@ function DocumentPreview({
             >
               {isPdf ? (
                 <span className="flex size-full flex-col items-center justify-center gap-1 text-ink-muted">
-                  <FileText className="size-6" aria-hidden="true" />
+                  <IoDocumentTextOutline className="size-6" aria-hidden="true" />
                   <span className="text-caption">PDF</span>
                 </span>
               ) : (
@@ -1011,23 +1010,23 @@ function DocumentPreview({
                 )}
                 aria-hidden="true"
               >
-                <Maximize2 className="size-5 text-white" />
+                <IoExpandOutline className="size-5 text-white" />
               </span>
             </button>
             {doc.status === "approved" && (
               <span className="absolute right-1 top-1 rounded-full bg-live p-1 text-white">
-                <Check className="size-3" aria-hidden="true" />
+                <IoCheckmarkOutline className="size-3" aria-hidden="true" />
               </span>
             )}
             {doc.status === "rejected" && (
               <span className="absolute right-1 top-1 rounded-full bg-critical p-1 text-white">
-                <X className="size-3" aria-hidden="true" />
+                <IoCloseOutline className="size-3" aria-hidden="true" />
               </span>
             )}
           </>
         ) : (
           <span className="flex flex-col items-center gap-1 text-center">
-            <FileText className="size-6" aria-hidden="true" />
+            <IoDocumentTextOutline className="size-6" aria-hidden="true" />
             <span className="text-caption">
               {!uploaded
                 ? "Not uploaded"
@@ -1096,7 +1095,7 @@ function DocumentTile({
             aria-label={`Reject ${DOCUMENT_TYPE_LABEL[doc.type]}`}
             onClick={onReject}
           >
-            <X className="text-critical" />
+            <IoCloseOutline className="text-critical" />
           </Button>
           <Button
             variant="primary"
@@ -1105,7 +1104,7 @@ function DocumentTile({
             aria-label={`Verify ${DOCUMENT_TYPE_LABEL[doc.type]}`}
             onClick={onApprove}
           >
-            <Check />
+            <IoCheckmarkOutline />
           </Button>
         </div>
       ) : (
@@ -1224,7 +1223,7 @@ function DocumentViewer({
           </Button>
           <Button asChild>
             <a href={src} download={`${filename}.${extension}`}>
-              <Download />
+              <IoDownloadOutline />
               Download
             </a>
           </Button>
@@ -1321,7 +1320,7 @@ function DocumentsTab() {
     return (
       <div className="rounded-card border border-border bg-surface">
         <ErrorState
-          icon={<TriangleAlert />}
+          icon={<IoWarningOutline />}
           title="The document queue could not load"
           action={{ label: "Try again", onClick: load }}
         />
@@ -1335,7 +1334,7 @@ function DocumentsTab() {
     return (
       <div className="rounded-card border border-border bg-surface">
         <EmptyState
-          icon={<FileCheck />}
+          icon={<IoDocumentTextOutline />}
           title="No documents waiting"
           description="Aadhaar, PAN and bank details from new registrations appear here for verification."
         />
@@ -1503,7 +1502,7 @@ function SettlementsTab({ onOpenWallet }: { onOpenWallet: (id: string) => void }
 
         {error ? (
           <ErrorState
-            icon={<TriangleAlert />}
+            icon={<IoWarningOutline />}
             title="The settlement queue could not load"
             action={{ label: "Try again", onClick: load }}
           />
@@ -1514,7 +1513,7 @@ function SettlementsTab({ onOpenWallet }: { onOpenWallet: (id: string) => void }
             <NoResultsState onClearFilters={() => setSearch("")} />
           ) : (
             <EmptyState
-              icon={<CircleDollarSign />}
+              icon={<IoCashOutline />}
               title="Nothing to settle"
               description="Every completed job has been released. New ones appear here as pros finish work."
             />
@@ -1641,7 +1640,7 @@ function TransferDialog({
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button variant="primary" size="sm">
-          <Wallet className="size-4" aria-hidden="true" />
+          <IoWalletOutline className="size-4" aria-hidden="true" />
           Transfer
         </Button>
       </DialogTrigger>
@@ -1856,7 +1855,7 @@ function WalletTab({ onOpenWallet }: { onOpenWallet: (id: string) => void }) {
 
         {error ? (
           <ErrorState
-            icon={<TriangleAlert />}
+            icon={<IoWarningOutline />}
             title="The wallets could not load"
             action={{ label: "Try again", onClick: load }}
           />
@@ -1867,7 +1866,7 @@ function WalletTab({ onOpenWallet }: { onOpenWallet: (id: string) => void }) {
             <NoResultsState onClearFilters={() => setSearch("")} />
           ) : (
             <EmptyState
-              icon={<Wallet />}
+              icon={<IoWalletOutline />}
               title="No approved pros yet"
               description="Wallets appear once a pro is verified and starts completing jobs."
             />
@@ -2009,7 +2008,7 @@ function WalletDetailPanel({ proId }: { proId: string }) {
     return (
       <SheetBody>
         <ErrorState
-          icon={<TriangleAlert />}
+          icon={<IoWarningOutline />}
           title="This wallet could not load"
           description={error}
           action={{ label: "Try again", onClick: load }}
@@ -2555,7 +2554,7 @@ function PayoutsTab({ onOpenDetail }: { onOpenDetail: (id: string) => void }) {
               approve([p.id]);
             }}
           >
-            <Check />
+            <IoCheckmarkOutline />
             Approve
           </Button>
         ) : p.status === "approved" ? (
@@ -2651,14 +2650,14 @@ function PayoutsTab({ onOpenDetail }: { onOpenDetail: (id: string) => void }) {
                   clear();
                 }}
               >
-                <Check />
+                <IoCheckmarkOutline />
                 Approve selected
               </Button>
             </>
           )}
           empty={
             <EmptyState
-              icon={<CircleDollarSign />}
+              icon={<IoCashOutline />}
               title="No payouts requested"
               description="Pros trigger a payout from the Pro app once CFC has released earnings into their wallet. Approve it, then send the transfer."
             />
@@ -2778,7 +2777,7 @@ function WarningsTab({ onOpenDetail }: { onOpenDetail: (id: string) => void }) {
       <div className="overflow-hidden rounded-card border border-border bg-surface shadow-sm">
         {error ? (
           <ErrorState
-            icon={<TriangleAlert />}
+            icon={<IoWarningOutline />}
             title="The discipline record could not load"
             action={{ label: "Try again", onClick: load }}
           />
@@ -2786,7 +2785,7 @@ function WarningsTab({ onOpenDetail }: { onOpenDetail: (id: string) => void }) {
           <ProListSkeleton />
         ) : rows.length === 0 ? (
           <EmptyState
-            icon={<ShieldCheck />}
+            icon={<IoShieldCheckmarkOutline />}
             title="No warnings issued"
             description="The discipline record is clean. Warnings and penalties appear here as they are issued."
           />
@@ -2887,7 +2886,7 @@ function IssueWarningDialog({
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button variant="primary">
-          <ShieldAlert />
+          <IoShieldOutline />
           Issue a warning
         </Button>
       </DialogTrigger>
@@ -3038,7 +3037,7 @@ function ProDetailPanel({ id }: { id: string }) {
     return (
       <SheetBody>
         <ErrorState
-          icon={<TriangleAlert />}
+          icon={<IoWarningOutline />}
           title="This pro could not be found"
           description={error ?? undefined}
           action={{ label: "Try again", onClick: load }}
@@ -3107,7 +3106,7 @@ function ProDetailPanel({ id }: { id: string }) {
             value={
               pro.rating > 0 ? (
                 <span className="flex items-center gap-1">
-                  <Star className="size-4 fill-star text-star" aria-hidden="true" />
+                  <IoStarOutline className="size-4 fill-star text-star" aria-hidden="true" />
                   {pro.rating.toFixed(1)}
                 </span>
               ) : (
@@ -3236,7 +3235,7 @@ function ProDetailPanel({ id }: { id: string }) {
           <TabsContent value="warnings">
             {warnings.length === 0 ? (
               <EmptyState
-                icon={<ShieldCheck />}
+                icon={<IoShieldCheckmarkOutline />}
                 title="Clean record"
                 description="No warnings or penalties have been issued to this pro."
               />
@@ -3342,7 +3341,7 @@ function BlockDialog({
       <AlertDialog>
         <AlertDialogTrigger asChild>
           <Button variant="secondary" className="w-full">
-            <ShieldCheck />
+            <IoShieldCheckmarkOutline />
             Unblock {pro.name}
           </Button>
         </AlertDialogTrigger>
@@ -3368,7 +3367,7 @@ function BlockDialog({
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button variant="secondary" className="w-full">
-          <Ban className="text-critical" />
+          <IoBanOutline className="text-critical" />
           Block {pro.name}
         </Button>
       </DialogTrigger>

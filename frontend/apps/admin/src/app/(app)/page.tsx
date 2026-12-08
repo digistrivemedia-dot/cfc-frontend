@@ -3,16 +3,16 @@
 import * as React from "react";
 import Link from "next/link";
 import {
-  Activity,
-  ArrowRight,
-  CalendarPlus,
-  CheckCheck,
-  ClipboardList,
-  Inbox,
-  IndianRupee,
-  TriangleAlert,
-  UserCheck,
-} from "lucide-react";
+  IoPulseOutline,
+  IoArrowForwardOutline,
+  IoCalendarOutline,
+  IoCheckmarkDoneOutline,
+  IoClipboardOutline,
+  IoFileTrayOutline,
+  IoCashOutline,
+  IoWarningOutline,
+  IoPersonOutline,
+} from "react-icons/io5";
 import {
   getBookings,
   getDashboardKpis,
@@ -128,7 +128,7 @@ export default function MainDashboardPage() {
         <PageHeader title="Dashboard" />
         <div className="rounded-card border border-border bg-surface">
           <ErrorState
-            icon={<TriangleAlert />}
+            icon={<IoWarningOutline />}
             title="The dashboard could not load"
             description="The connection may have dropped. Try again."
             action={{ label: "Try again", onClick: load }}
@@ -151,7 +151,7 @@ export default function MainDashboardPage() {
             <Button variant="secondary" size="sm" asChild>
               <Link href="/bookings">
                 All bookings
-                <ArrowRight />
+                <IoArrowForwardOutline />
               </Link>
             </Button>
             <PrintButton />
@@ -206,7 +206,7 @@ export default function MainDashboardPage() {
         </h2>
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <StatCard
-            icon={<CalendarPlus />}
+            icon={<IoCalendarOutline />}
             label="New bookings"
             value={kpis?.newBookingsToday ?? 0}
             loading={loading}
@@ -215,7 +215,7 @@ export default function MainDashboardPage() {
             series={[3, 5, 4, 6, 5, 4, 6]}
           />
           <StatCard
-            icon={<ClipboardList />}
+            icon={<IoClipboardOutline />}
             label="Pending quotes"
             value={kpis?.pendingQuotes ?? 0}
             loading={loading}
@@ -224,7 +224,7 @@ export default function MainDashboardPage() {
             linkAs={(p) => <Link {...p} />}
           />
           <StatCard
-            icon={<Activity />}
+            icon={<IoPulseOutline />}
             label="Active jobs"
             value={kpis?.activeJobs ?? 0}
             loading={loading}
@@ -232,7 +232,7 @@ export default function MainDashboardPage() {
             series={[9, 11, 10, 13, 12, 14, 14]}
           />
           <StatCard
-            icon={<IndianRupee />}
+            icon={<IoCashOutline />}
             label="Earned today"
             value={
               kpis ? formatCurrency(kpis.totalEarningTodayPaise) : "—"
@@ -350,7 +350,7 @@ function ApprovalQueue({
         </div>
       ) : visible.length === 0 ? (
         <EmptyState
-          icon={<CheckCheck />}
+          icon={<IoCheckmarkDoneOutline />}
           title="Queue is clear"
           description="Every quote submitted so far has been reviewed."
         />
@@ -371,7 +371,7 @@ function ApprovalQueue({
               )}
             >
               {remaining} more waiting
-              <ArrowRight className="size-4" aria-hidden="true" />
+              <IoArrowForwardOutline className="size-4" aria-hidden="true" />
             </Link>
           )}
         </>
@@ -567,7 +567,7 @@ function AttentionCard({
               className="mt-3 inline-flex items-center gap-1 rounded-pill text-small font-medium text-action hover:underline"
             >
               {cta}
-              <ArrowRight className="size-4" aria-hidden="true" />
+              <IoArrowForwardOutline className="size-4" aria-hidden="true" />
             </Link>
           )}
         </div>
@@ -586,7 +586,7 @@ function StalledCard({
   const count = rows?.length ?? 0;
   return (
     <AttentionCard
-      icon={<TriangleAlert />}
+      icon={<IoWarningOutline />}
       title="Stalled bookings"
       count={count}
       loading={loading}
@@ -612,7 +612,7 @@ function KycCard({
   const n = count ?? 0;
   return (
     <AttentionCard
-      icon={<UserCheck />}
+      icon={<IoPersonOutline />}
       title="Pros awaiting KYC"
       count={n}
       loading={loading}
@@ -659,7 +659,7 @@ function JobFeed({
         </div>
       ) : (rows?.length ?? 0) === 0 ? (
         <EmptyState
-          icon={<Inbox />}
+          icon={<IoFileTrayOutline />}
           title="No activity yet"
           description="Bookings will appear here as customers place them."
         />

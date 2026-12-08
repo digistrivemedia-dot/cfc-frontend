@@ -4,7 +4,7 @@ import * as React from "react";
 import { Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { KeyRound, Plus, Save, ShieldCheck, Trash2, TriangleAlert, UserCog, Users } from "lucide-react";
+import { IoKeyOutline, IoAddOutline, IoSaveOutline, IoShieldCheckmarkOutline, IoTrashOutline, IoWarningOutline, IoPersonOutline, IoPeopleOutline } from "react-icons/io5";
 import {
   getPlatformSettings,
   getServiceAreas,
@@ -373,7 +373,7 @@ function PlatformTab() {
             onClick={handleSaveFee}
             disabled={!feeDirty || !feeValid || feeBusy}
           >
-            <Save />
+            <IoSaveOutline />
             {feeBusy ? "Saving…" : "Save fee"}
           </Button>
         </div>
@@ -800,7 +800,7 @@ function PlatformTab() {
           onClick={handleSave}
           disabled={(!dirty && !coverageDirty) || coverageBusy}
         >
-          <Save />
+          <IoSaveOutline />
           {coverageBusy ? "Saving…" : "Save settings"}
         </Button>
       </div>
@@ -929,7 +929,7 @@ function ProfileTab() {
                 onClick={handleSaveProfile}
                 disabled={!profileDirty || name.trim() === ""}
               >
-                <Save />
+                <IoSaveOutline />
                 Save details
               </Button>
             </div>
@@ -968,7 +968,7 @@ function ProfileTab() {
             </div>
             <div className="mt-4 flex justify-end">
               <Button variant="primary" onClick={handleUpdatePassword} disabled={!canUpdate}>
-                <KeyRound />
+                <IoKeyOutline />
                 Update password
               </Button>
             </div>
@@ -1035,7 +1035,7 @@ function ProfileTab() {
             value={
               twoFactor ? (
                 <span className="inline-flex items-center gap-1 text-live-ink">
-                  <ShieldCheck className="size-4" aria-hidden="true" />
+                  <IoShieldCheckmarkOutline className="size-4" aria-hidden="true" />
                   On
                 </span>
               ) : (
@@ -1280,7 +1280,7 @@ function SubAdminsTab() {
               follows, including the next one hired. See settings/permissions. */}
           <Button variant="secondary" size="sm" asChild>
             <Link href="/settings/permissions">
-              <Users className="size-4" aria-hidden="true" />
+              <IoPeopleOutline className="size-4" aria-hidden="true" />
               Role permissions
             </Link>
           </Button>
@@ -1298,7 +1298,7 @@ function SubAdminsTab() {
 
       {error ? (
         <ErrorState
-          icon={<TriangleAlert />}
+          icon={<IoWarningOutline />}
           title="Could not load"
           action={{ label: "Try again", onClick: load }}
         />
@@ -1311,7 +1311,7 @@ function SubAdminsTab() {
       ) : rows.length === 0 ? (
         <div className="rounded-card border border-border bg-surface">
           <EmptyState
-            icon={<UserCog />}
+            icon={<IoPersonOutline />}
             title="No sub admins yet"
             description="Add a sub admin or area admin to delegate day-to-day operations."
             action={{ label: "Add sub admin", onClick: () => setAddOpen(true) }}
@@ -1370,7 +1370,7 @@ function SubAdminsTab() {
                     onClick={() => setRemoving(a)}
                     aria-label={`Remove ${a.name}`}
                   >
-                    <Trash2 />
+                    <IoTrashOutline />
                   </Button>
                 </div>
               </div>
@@ -1487,7 +1487,7 @@ function AddSubAdminDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogTrigger asChild>
         <Button variant="primary">
-          <Plus />
+          <IoAddOutline />
           Add sub admin
         </Button>
       </DialogTrigger>

@@ -4,15 +4,15 @@ import * as React from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import {
-  ArrowLeft,
-  CheckCircle2,
-  Download,
-  Hash,
-  MapPin,
-  PackageCheck,
-  Truck,
-  User,
-} from "lucide-react";
+  IoArrowBackOutline,
+  IoCheckmarkCircleOutline,
+  IoDownloadOutline,
+  IoPricetagOutline,
+  IoLocationOutline,
+  IoCubeOutline,
+  IoCarOutline,
+  IoPersonOutline,
+} from "react-icons/io5";
 import type { MaterialRequestDetail, MerchantProfile } from "@cfc/types";
 import {
   Button,
@@ -361,17 +361,17 @@ export default function RequestDetailPage() {
         <dl className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm text-ink-muted">
           <div className="flex items-center gap-2">
             <dt className="sr-only">Area</dt>
-            <MapPin className="size-4 shrink-0" aria-hidden="true" />
+            <IoLocationOutline className="size-4 shrink-0" aria-hidden="true" />
             <dd>{request.area}</dd>
           </div>
           <div className="flex items-center gap-2">
             <dt className="sr-only">Professional</dt>
-            <User className="size-4 shrink-0" aria-hidden="true" />
+            <IoPersonOutline className="size-4 shrink-0" aria-hidden="true" />
             <dd>{request.proName}</dd>
           </div>
           <div className="flex items-center gap-2">
             <dt className="sr-only">Customer</dt>
-            <User className="size-4 shrink-0" aria-hidden="true" />
+            <IoPersonOutline className="size-4 shrink-0" aria-hidden="true" />
             <dd>
               {request.customerName}
               <span className="ml-1 text-ink-faint">
@@ -381,7 +381,7 @@ export default function RequestDetailPage() {
           </div>
           <div className="flex items-center gap-2">
             <dt className="sr-only">Booking ID</dt>
-            <Hash className="size-4 shrink-0" aria-hidden="true" />
+            <IoPricetagOutline className="size-4 shrink-0" aria-hidden="true" />
             <dd>{request.bookingId}</dd>
           </div>
         </dl>
@@ -618,7 +618,7 @@ export default function RequestDetailPage() {
                 disabled={isBusy || !hasSelection}
                 onClick={() => void onAccept()}
               >
-                <CheckCircle2 className="size-4" aria-hidden="true" />
+                <IoCheckmarkCircleOutline className="size-4" aria-hidden="true" />
                 Claim {selectedIds.size} of {openLines.length}
               </Button>
             </>
@@ -628,7 +628,7 @@ export default function RequestDetailPage() {
               disabled={isBusy}
               onClick={() => void onMarkReady()}
             >
-              <PackageCheck className="size-4" aria-hidden="true" />
+              <IoCubeOutline className="size-4" aria-hidden="true" />
               Mark ready for pickup
             </Button>
           ) : (
@@ -637,7 +637,7 @@ export default function RequestDetailPage() {
               disabled={isBusy}
               onClick={() => void onMarkCollected()}
             >
-              <Truck className="size-4" aria-hidden="true" />
+              <IoCarOutline className="size-4" aria-hidden="true" />
               Mark collected
             </Button>
           )}
@@ -736,7 +736,7 @@ function InvoicePanel({
             disabled={!previewUrl || isDownloading}
             onClick={onDownload}
           >
-            <Download className="size-4" aria-hidden="true" />
+            <IoDownloadOutline className="size-4" aria-hidden="true" />
             {isDownloading ? "Downloading…" : "Download invoice"}
           </Button>
         </div>
@@ -751,7 +751,7 @@ function BackLink() {
       href="/requests"
       className="inline-flex items-center gap-2 text-sm text-action hover:underline"
     >
-      <ArrowLeft className="size-4" aria-hidden="true" />
+      <IoArrowBackOutline className="size-4" aria-hidden="true" />
       All requests
     </Link>
   );

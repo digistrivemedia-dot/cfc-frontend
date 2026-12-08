@@ -2,13 +2,13 @@
 
 import * as React from "react";
 import {
-  ClipboardCheck,
-  Lock,
-  MapPin,
-  ShieldCheck,
-  Zap,
-  type LucideIcon,
-} from "lucide-react";
+  IoClipboardOutline,
+  IoLockClosedOutline,
+  IoLocationOutline,
+  IoShieldCheckmarkOutline,
+  IoFlashOutline,
+} from "react-icons/io5";
+import type { IconType } from "react-icons";
 import { cn } from "@cfc/ui";
 
 /**
@@ -31,9 +31,9 @@ import { cn } from "@cfc/ui";
 
 /** How the console works, in three words. */
 const TRUST_MARKS = [
-  { icon: Lock, label: "Secure" },
-  { icon: Zap, label: "Real-time" },
-  { icon: ShieldCheck, label: "Role-based" },
+  { icon: IoLockClosedOutline, label: "Secure" },
+  { icon: IoFlashOutline, label: "Real-time" },
+  { icon: IoShieldCheckmarkOutline, label: "Role-based" },
 ] as const;
 
 export interface AuthRole {
@@ -44,7 +44,7 @@ export interface AuthRole {
   label: string;
   /** One line on what the role covers. */
   hint: string;
-  icon: LucideIcon;
+  icon: IconType;
 }
 
 /**
@@ -57,7 +57,7 @@ const SUPER_ADMIN: AuthRole = {
   short: "Super",
   label: "Super Admin",
   hint: "Full platform control",
-  icon: ShieldCheck,
+  icon: IoShieldCheckmarkOutline,
 };
 
 /** The three admin roles the agreement defines. */
@@ -68,14 +68,14 @@ export const AUTH_ROLES: readonly AuthRole[] = [
     short: "Sub",
     label: "Sub Admin",
     hint: "Day-to-day operations",
-    icon: ClipboardCheck,
+    icon: IoClipboardOutline,
   },
   {
     value: "area",
     short: "Area",
     label: "Area Admin",
     hint: "One assigned area",
-    icon: MapPin,
+    icon: IoLocationOutline,
   },
 ];
 

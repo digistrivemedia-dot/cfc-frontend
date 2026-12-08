@@ -4,16 +4,16 @@ import * as React from "react";
 import { Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
-  Check,
-  ChevronDown,
-  CreditCard,
-  Download,
-  Receipt,
-  Scale,
-  TriangleAlert,
-  Undo2,
-  X,
-} from "lucide-react";
+  IoCheckmarkOutline,
+  IoChevronDownOutline,
+  IoCardOutline,
+  IoDownloadOutline,
+  IoReceiptOutline,
+  IoWalletOutline,
+  IoWarningOutline,
+  IoArrowUndoOutline,
+  IoCloseOutline,
+} from "react-icons/io5";
 import {
   getGstReport,
   getRefunds,
@@ -317,7 +317,7 @@ function RevenueTab() {
 
         {error ? (
           <ErrorState
-            icon={<TriangleAlert />}
+            icon={<IoWarningOutline />}
             title="The revenue data could not load"
             action={{ label: "Try again", onClick: load }}
           />
@@ -547,7 +547,7 @@ function TransactionsTab() {
                 loading={exporting}
                 disabled={visible.length === 0}
               >
-                <Download />
+                <IoDownloadOutline />
                 Export
               </Button>
               <PrintButton disabled={visible.length === 0} />
@@ -593,7 +593,7 @@ function TransactionsTab() {
               <NoResultsState onClearFilters={clearAll} />
             ) : (
               <EmptyState
-                icon={<CreditCard />}
+                icon={<IoCardOutline />}
                 title="No payments yet"
                 description="Every payment a customer makes appears here."
               />
@@ -719,7 +719,7 @@ function SettlementTab() {
 
         {error ? (
           <ErrorState
-            icon={<TriangleAlert />}
+            icon={<IoWarningOutline />}
             title="The settlements could not load"
             action={{ label: "Try again", onClick: load }}
           />
@@ -730,7 +730,7 @@ function SettlementTab() {
             <NoResultsState onClearFilters={() => setSearch("")} />
           ) : (
             <EmptyState
-              icon={<Scale />}
+              icon={<IoWalletOutline />}
               title="Nothing settled yet"
               description="A booking settles once it is completed and paid."
             />
@@ -747,7 +747,7 @@ function SettlementTab() {
                     aria-expanded={open}
                     className="flex w-full items-center gap-3 p-4 text-left transition-colors duration-fast hover:bg-canvas"
                   >
-                    <ChevronDown
+                    <IoChevronDownOutline
                       className={cn(
                         "size-4 shrink-0 text-ink-faint transition-transform duration-fast",
                         !open && "-rotate-90",
@@ -959,7 +959,7 @@ function RefundsTab() {
 
         {error ? (
           <ErrorState
-            icon={<TriangleAlert />}
+            icon={<IoWarningOutline />}
             title="The refunds could not load"
             action={{ label: "Try again", onClick: load }}
           />
@@ -970,7 +970,7 @@ function RefundsTab() {
             <NoResultsState onClearFilters={() => setStatus(null)} />
           ) : (
             <EmptyState
-              icon={<Undo2 />}
+              icon={<IoArrowUndoOutline />}
               title="No refund requests"
               description="Customers raise these from a completed booking in the app."
             />
@@ -1027,7 +1027,7 @@ function ApproveRefundDialog({
     <AlertDialog>
       <AlertDialogTrigger asChild>
         <Button variant="primary" size="sm" className="flex-1 sm:flex-none">
-          <Check />
+          <IoCheckmarkOutline />
           Refund
         </Button>
       </AlertDialogTrigger>
@@ -1074,7 +1074,7 @@ function RejectRefundDialog({
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button variant="secondary" size="sm" className="flex-1 sm:flex-none">
-          <X />
+          <IoCloseOutline />
           Reject
         </Button>
       </DialogTrigger>
@@ -1229,14 +1229,14 @@ function GstTab() {
             loading={exporting}
             disabled={!rows || rows.length === 0}
           >
-            <Download />
+            <IoDownloadOutline />
             Export for filing
           </Button>
         </header>
 
         {error ? (
           <ErrorState
-            icon={<TriangleAlert />}
+            icon={<IoWarningOutline />}
             title="The GST report could not load"
             action={{ label: "Try again", onClick: load }}
           />
@@ -1244,7 +1244,7 @@ function GstTab() {
           <CatalogueSkeleton />
         ) : rows.length === 0 ? (
           <EmptyState
-            icon={<Receipt />}
+            icon={<IoReceiptOutline />}
             title="Nothing to report yet"
             description="GST appears here once bookings have been completed and settled."
           />

@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ArrowLeft, Mail, MailCheck } from "lucide-react";
+import { IoArrowBackOutline, IoMailOutline } from "react-icons/io5";
 import { Button, FormField, InlineAlert, Input } from "@cfc/ui";
 import { AuthShell } from "@/components/auth-shell";
 
@@ -43,7 +43,7 @@ export default function AdminForgotPasswordPage() {
           href="/login"
           className="inline-flex items-center gap-1 rounded-pill transition-colors duration-fast hover:text-ink"
         >
-          <ArrowLeft className="size-4" aria-hidden="true" />
+          <IoArrowBackOutline className="size-4" aria-hidden="true" />
           Back to sign in
         </Link>
       }
@@ -104,7 +104,7 @@ function RequestForm({
             if (error) setError(null);
           }}
           placeholder="admin@cityfamilycare.in"
-          icon={<Mail />}
+          icon={<IoMailOutline />}
           autoComplete="email"
           autoFocus
         />
@@ -143,7 +143,7 @@ function SentPanel({
     <div className="space-y-4">
       <div className="space-y-3 text-center" role="status">
         <span className="mx-auto flex size-12 items-center justify-center rounded-full bg-live-subtle text-live">
-          <MailCheck className="size-6" aria-hidden="true" />
+          <IoMailOutline className="size-6" aria-hidden="true" />
         </span>
         <p className="text-body text-ink">
           A reset link is on its way to{" "}

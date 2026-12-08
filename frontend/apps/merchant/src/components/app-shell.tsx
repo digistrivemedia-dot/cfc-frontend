@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LogOut, Menu, Store, X } from "lucide-react";
+import { IoLogOutOutline, IoMenuOutline, IoStorefrontOutline, IoCloseOutline } from "react-icons/io5";
 import { cn } from "@cfc/ui";
 import { getMerchantDashboard } from "@cfc/mocks";
 import { MERCHANT_NAV, type MerchantNavBadge } from "@/config/nav";
@@ -59,7 +59,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           aria-label="Open navigation"
           className="inline-flex size-8 items-center justify-center rounded-md text-ink hover:bg-border/40"
         >
-          <Menu className="size-5" aria-hidden="true" />
+          <IoMenuOutline className="size-5" aria-hidden="true" />
         </button>
         <BrandMark />
       </header>
@@ -94,7 +94,7 @@ function BrandMark() {
   return (
     <span className="flex items-center gap-2">
       <span className="inline-flex size-mark items-center justify-center rounded-md bg-action text-white">
-        <Store className="size-4" aria-hidden="true" />
+        <IoStorefrontOutline className="size-4" aria-hidden="true" />
       </span>
       <span className="text-sm font-semibold tracking-tight text-ink">
         CFC Merchant
@@ -126,7 +126,7 @@ function Rail({
       <div className="flex h-bar shrink-0 items-center justify-between px-4">
         <span className="flex items-center gap-2">
           <span className="inline-flex size-mark items-center justify-center rounded-md bg-action text-on-action">
-            <Store className="size-4" aria-hidden="true" />
+            <IoStorefrontOutline className="size-4" aria-hidden="true" />
           </span>
           <span className="text-sm font-semibold tracking-tight text-on-structure">
             CFC Merchant
@@ -139,7 +139,7 @@ function Rail({
           aria-label="Close navigation"
           className="inline-flex size-8 items-center justify-center rounded-md text-on-structure-muted hover:bg-structure-raised lg:hidden"
         >
-          <X className="size-4" aria-hidden="true" />
+          <IoCloseOutline className="size-4" aria-hidden="true" />
         </button>
       </div>
 
@@ -187,7 +187,7 @@ function Rail({
           href="/login"
           className="flex items-center gap-3 rounded-md px-3 py-3 text-sm text-on-structure-muted transition-colors hover:bg-structure-raised hover:text-on-structure"
         >
-          <LogOut className="size-4 shrink-0" aria-hidden="true" />
+          <IoLogOutOutline className="size-4 shrink-0" aria-hidden="true" />
           Sign out
         </Link>
       </div>

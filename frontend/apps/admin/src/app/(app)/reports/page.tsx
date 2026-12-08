@@ -3,7 +3,7 @@
 import * as React from "react";
 import { Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Download, MapPin, Star, TriangleAlert } from "lucide-react";
+import { IoDownloadOutline, IoLocationOutline, IoStarOutline, IoWarningOutline } from "react-icons/io5";
 import {
   getActiveUsers,
   getBookingsSeries,
@@ -172,7 +172,7 @@ function ReportSection({
             setExporting(false);
           }}
         >
-          <Download />
+          <IoDownloadOutline />
           Export
         </Button>
       </header>
@@ -208,7 +208,7 @@ function exportRows<T>(name: string, rows: T[], columns: CsvColumn<T>[]) {
 function ReportError({ onRetry }: { onRetry: () => void }) {
   return (
     <ErrorState
-      icon={<TriangleAlert />}
+      icon={<IoWarningOutline />}
       title="This report could not load"
       description="The connection may have dropped. Try again."
       action={{ label: "Try again", onClick: onRetry }}
@@ -816,7 +816,7 @@ function ProPerformanceReport() {
               r.avgRating < 3 ? "text-critical-ink" : "text-ink",
             )}
           >
-            <Star className="size-3 fill-star text-star" aria-hidden="true" />
+            <IoStarOutline className="size-3 fill-star text-star" aria-hidden="true" />
             {r.avgRating.toFixed(1)}
           </span>
         ) : (
@@ -924,7 +924,7 @@ function ProPerformanceReport() {
           selectionNoun="pro"
           empty={
             <EmptyState
-              icon={<Star />}
+              icon={<IoStarOutline />}
               title="No performance data yet"
               description="Figures appear once pros start completing jobs."
             />
@@ -1128,7 +1128,7 @@ function ServiceDemandReport() {
           <Skeleton className="h-panel rounded-card" />
         ) : byService.length === 0 ? (
           <EmptyState
-            icon={<MapPin />}
+            icon={<IoLocationOutline />}
             title="No demand data yet"
             description="Figures appear as customers place bookings."
           />

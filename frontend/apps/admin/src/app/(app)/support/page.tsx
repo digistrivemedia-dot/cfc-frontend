@@ -3,7 +3,7 @@
 import * as React from "react";
 import { Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Bell, CheckCircle2, Inbox, Send, TriangleAlert, UserPlus } from "lucide-react";
+import { IoNotificationsOutline, IoCheckmarkCircleOutline, IoFileTrayOutline, IoSendOutline, IoWarningOutline, IoPersonAddOutline } from "react-icons/io5";
 import { getSubAdmins, getTicket, getTickets } from "@cfc/mocks";
 import {
   TICKET_PRIORITIES,
@@ -324,7 +324,7 @@ function TicketsTab({ onOpenDetail }: { onOpenDetail: (id: string) => void }) {
               setAssigning(t);
             }}
           >
-            <UserPlus />
+            <IoPersonAddOutline />
             Assign
           </Button>
         ),
@@ -398,7 +398,7 @@ function TicketsTab({ onOpenDetail }: { onOpenDetail: (id: string) => void }) {
 
       <div className="rounded-card border border-border bg-surface">
         {error ? (
-          <ErrorState icon={<TriangleAlert />} title="Could not load" action={{ label: "Try again", onClick: load }} />
+          <ErrorState icon={<IoWarningOutline />} title="Could not load" action={{ label: "Try again", onClick: load }} />
         ) : (
           <DataTable
             columns={columns}
@@ -434,7 +434,7 @@ function TicketsTab({ onOpenDetail }: { onOpenDetail: (id: string) => void }) {
                   onClearFilters={clearAll}
                 />
               ) : (
-                <EmptyState icon={<Inbox />} title="No tickets" description="Support requests will appear here." />
+                <EmptyState icon={<IoFileTrayOutline />} title="No tickets" description="Support requests will appear here." />
               )
             }
           />
@@ -603,7 +603,7 @@ function TicketDetailPanel({ id }: { id: string }) {
   if (error || !ticket) {
     return (
       <SheetBody>
-        <ErrorState icon={<TriangleAlert />} title="This ticket could not be found" description={error ?? undefined} />
+        <ErrorState icon={<IoWarningOutline />} title="This ticket could not be found" description={error ?? undefined} />
       </SheetBody>
     );
   }
@@ -699,7 +699,7 @@ function TicketDetailPanel({ id }: { id: string }) {
                   className="w-full"
                   onClick={() => setStatus("resolved")}
                 >
-                  <CheckCircle2 />
+                  <IoCheckmarkCircleOutline />
                   Mark resolved
                 </Button>
               )}
@@ -742,7 +742,7 @@ function TicketDetailPanel({ id }: { id: string }) {
                 {isInternal ? "Switch to public reply" : "Switch to internal note"}
               </button>
               <Button variant="primary" size="sm" onClick={handleSend} disabled={replyText.trim() === ""}>
-                <Send />Send
+                <IoSendOutline />Send
               </Button>
             </div>
           </div>
@@ -995,7 +995,7 @@ function PushNotificationsTab() {
             <div className="rounded-control bg-surface p-3 shadow-sm">
               <div className="flex items-center gap-2">
                 <span className="flex size-4 items-center justify-center rounded-control bg-brand text-on-action">
-                  <Bell className="size-3" aria-hidden="true" />
+                  <IoNotificationsOutline className="size-3" aria-hidden="true" />
                 </span>
                 <span className="text-caption font-medium text-ink-muted">
                   City Family Care
@@ -1038,7 +1038,7 @@ function PushNotificationsTab() {
             onClick={handleSend}
             disabled={!canSend}
           >
-            <Send />
+            <IoSendOutline />
             {schedule === "later" ? "Schedule notification" : "Send notification"}
           </Button>
 

@@ -4,14 +4,14 @@ import * as React from "react";
 import { Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
-  ChevronDown,
-  ChevronUp,
-  GripVertical,
-  Image as ImageIcon,
-  Plus,
-  Tag,
-  TriangleAlert,
-} from "lucide-react";
+  IoChevronDownOutline,
+  IoChevronUpOutline,
+  IoReorderFourOutline,
+  IoImageOutline as ImageIcon,
+  IoAddOutline,
+  IoPricetagOutline,
+  IoWarningOutline,
+} from "react-icons/io5";
 import {
   getBanners,
   getCategories,
@@ -272,7 +272,7 @@ function CouponsTab() {
 
         {error ? (
           <ErrorState
-            icon={<TriangleAlert />}
+            icon={<IoWarningOutline />}
             title="The coupons could not load"
             action={{ label: "Try again", onClick: load }}
           />
@@ -283,7 +283,7 @@ function CouponsTab() {
             <NoResultsState onClearFilters={clearAll} />
           ) : (
             <EmptyState
-              icon={<Tag />}
+              icon={<IoPricetagOutline />}
               title="No coupons yet"
               description="Create a code and customers can redeem it at checkout."
             />
@@ -564,7 +564,7 @@ function CouponDialog({
           </Button>
         ) : (
           <Button variant="primary">
-            <Plus />
+            <IoAddOutline />
             New coupon
           </Button>
         )}
@@ -921,7 +921,7 @@ function BannersTab() {
       <div className="overflow-hidden rounded-card border border-border bg-surface shadow-sm">
         {error ? (
           <ErrorState
-            icon={<TriangleAlert />}
+            icon={<IoWarningOutline />}
             title="The banners could not load"
             action={{ label: "Try again", onClick: load }}
           />
@@ -952,7 +952,7 @@ function BannersTab() {
                   )}
                 >
                   <span className="flex shrink-0 items-center gap-2">
-                    <GripVertical
+                    <IoReorderFourOutline
                       className="size-4 cursor-grab text-ink-faint active:cursor-grabbing"
                       aria-hidden="true"
                     />
@@ -964,7 +964,7 @@ function BannersTab() {
                         aria-label={`Move ${b.title} up`}
                         className="grid size-6 place-items-center border-r border-border-strong text-ink-muted transition-colors duration-fast hover:bg-canvas hover:text-ink disabled:bg-disabled disabled:text-disabled-ink relative coarse:after:absolute coarse:after:left-1/2 coarse:after:top-1/2 coarse:after:size-touch coarse:after:-translate-x-1/2 coarse:after:-translate-y-1/2 coarse:after:content-['']"
                       >
-                        <ChevronUp className="size-4" />
+                        <IoChevronUpOutline className="size-4" />
                       </button>
                       <button
                         type="button"
@@ -973,7 +973,7 @@ function BannersTab() {
                         aria-label={`Move ${b.title} down`}
                         className="grid size-6 place-items-center text-ink-muted transition-colors duration-fast hover:bg-canvas hover:text-ink disabled:bg-disabled disabled:text-disabled-ink relative coarse:after:absolute coarse:after:left-1/2 coarse:after:top-1/2 coarse:after:size-touch coarse:after:-translate-x-1/2 coarse:after:-translate-y-1/2 coarse:after:content-['']"
                       >
-                        <ChevronDown className="size-4" />
+                        <IoChevronDownOutline className="size-4" />
                       </button>
                     </span>
                   </span>
@@ -1166,7 +1166,7 @@ function BannerDialog({
           </Button>
         ) : (
           <Button variant="primary">
-            <Plus />
+            <IoAddOutline />
             New banner
           </Button>
         )}

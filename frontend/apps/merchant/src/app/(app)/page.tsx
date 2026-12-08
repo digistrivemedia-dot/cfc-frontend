@@ -4,12 +4,12 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  CheckCircle2,
-  ClipboardList,
-  PackageCheck,
-  Truck,
-  type LucideIcon,
-} from "lucide-react";
+  IoCheckmarkCircleOutline,
+  IoClipboardOutline,
+  IoCubeOutline,
+  IoCarOutline,
+} from "react-icons/io5";
+import type { IconType } from "react-icons";
 import type {
   MaterialRequestDetail,
   MerchantDashboardSummary,
@@ -29,7 +29,7 @@ import { StatusBadge } from "@/components/request-list";
 interface Tile {
   key: keyof MerchantDashboardSummary;
   label: string;
-  icon: LucideIcon;
+  icon: IconType;
   href: string;
   tone: "action" | "clock" | "live" | "neutral";
 }
@@ -38,28 +38,28 @@ const TILES: Tile[] = [
   {
     key: "pending",
     label: "Awaiting response",
-    icon: ClipboardList,
+    icon: IoClipboardOutline,
     href: "/requests",
     tone: "clock",
   },
   {
     key: "preparing",
     label: "Preparing",
-    icon: PackageCheck,
+    icon: IoCubeOutline,
     href: "/preparing",
     tone: "action",
   },
   {
     key: "ready",
     label: "Ready for pickup",
-    icon: CheckCircle2,
+    icon: IoCheckmarkCircleOutline,
     href: "/ready",
     tone: "live",
   },
   {
     key: "collectedToday",
     label: "Collected",
-    icon: Truck,
+    icon: IoCarOutline,
     href: "/completed",
     tone: "neutral",
   },

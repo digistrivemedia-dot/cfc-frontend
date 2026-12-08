@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Bell, ChevronDown, LogOut, Menu, Search, UserRound, X } from "lucide-react";
+import { IoNotificationsOutline, IoChevronDownOutline, IoLogOutOutline, IoMenuOutline, IoSearchOutline, IoPersonOutline, IoCloseOutline } from "react-icons/io5";
 import { canOpen, type Actor, type Role } from "@cfc/types";
 import {
   Avatar,
@@ -103,7 +103,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           onClick={() => setDrawerOpen(true)}
           aria-label="Open menu"
         >
-          <Menu />
+          <IoMenuOutline />
         </Button>
 
         {/* Names the current section, which is what the desktop breadcrumb
@@ -119,7 +119,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           onClick={() => palette.setOpen(true)}
           aria-label="Search"
         >
-          <Search />
+          <IoSearchOutline />
         </Button>
 
         {/* Both were desktop-only, so a phone had no sign-out and no view of
@@ -189,7 +189,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 "text-ink-faint transition-colors duration-fast hover:bg-canvas",
               )}
             >
-              <Search className="size-4 shrink-0" aria-hidden="true" />
+              <IoSearchOutline className="size-4 shrink-0" aria-hidden="true" />
               <span className="truncate">Search or jump to…</span>
               <Kbd>{modKey}K</Kbd>
             </button>
@@ -284,7 +284,7 @@ function AccountMenu({
             <AvatarFallback>{initials(actor.name)}</AvatarFallback>
           </Avatar>
           {showName && (
-            <ChevronDown
+            <IoChevronDownOutline
               className="size-4 shrink-0 text-ink-faint"
               aria-hidden="true"
             />
@@ -306,12 +306,12 @@ function AccountMenu({
         </div>
 
         <DropdownMenuItem onSelect={onProfile}>
-          <UserRound />
+          <IoPersonOutline />
           My profile
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={onSignOut}>
-          <LogOut />
+          <IoLogOutOutline />
           Sign out
         </DropdownMenuItem>
       </DropdownMenuContent>
@@ -371,7 +371,7 @@ function NotificationBell({
             total > 0 ? `Notifications, ${total} waiting` : "Notifications"
           }
         >
-          <Bell className="size-4" aria-hidden="true" />
+          <IoNotificationsOutline className="size-4" aria-hidden="true" />
           {total > 0 && (
             <span
               className="absolute right-1 top-1 size-2 rounded-full bg-critical"
@@ -453,7 +453,7 @@ function Sidebar({
           className="text-on-structure hover:bg-structure-raised lg:hidden"
           aria-label="Close menu"
         >
-          <X />
+          <IoCloseOutline />
         </Button>
       </div>
 

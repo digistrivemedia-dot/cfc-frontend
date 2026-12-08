@@ -4,18 +4,18 @@ import * as React from "react";
 import { Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
-  ChevronDown,
-  ChevronUp,
-  GripVertical,
-  Layers,
-  Pencil,
-  Plus,
-  Trash2,
-  Search,
-  Tags,
-  TriangleAlert,
-  Wrench,
-} from "lucide-react";
+  IoChevronDownOutline,
+  IoChevronUpOutline,
+  IoReorderFourOutline,
+  IoLayersOutline,
+  IoPencilOutline,
+  IoAddOutline,
+  IoTrashOutline,
+  IoSearchOutline,
+  IoPricetagsOutline,
+  IoWarningOutline,
+  IoConstructOutline,
+} from "react-icons/io5";
 import {
   getCategories,
   getCommissionRules,
@@ -211,7 +211,7 @@ function ImagePicker({
                 "opacity-0 group-hover:opacity-100 focus-visible:opacity-100 coarse:opacity-100",
               )}
             >
-              <Trash2 className="size-4" aria-hidden="true" />
+              <IoTrashOutline className="size-4" aria-hidden="true" />
             </button>
           </div>
         ))}
@@ -229,7 +229,7 @@ function ImagePicker({
               "disabled:cursor-not-allowed disabled:opacity-60",
             )}
           >
-            <Plus className="size-4" aria-hidden="true" />
+            <IoAddOutline className="size-4" aria-hidden="true" />
             {busy ? "Uploading…" : "Upload"}
           </button>
         )}
@@ -406,7 +406,7 @@ function CategoriesTab() {
       <div className="overflow-hidden rounded-card border border-border bg-surface shadow-sm">
         {error ? (
           <ErrorState
-            icon={<TriangleAlert />}
+            icon={<IoWarningOutline />}
             title="The categories could not load"
             action={{ label: "Try again", onClick: load }}
           />
@@ -414,7 +414,7 @@ function CategoriesTab() {
           <CatalogueSkeleton />
         ) : rows.length === 0 ? (
           <EmptyState
-            icon={<Layers />}
+            icon={<IoLayersOutline />}
             title="No categories yet"
             description="Categories are the top level of the service catalogue. Add one to get started."
           />
@@ -439,7 +439,7 @@ function CategoriesTab() {
                 {/* The grip says the row is draggable; the arrows are the
                     keyboard and touch path to the same thing. */}
                 <span className="flex shrink-0 items-center gap-2">
-                  <GripVertical
+                  <IoReorderFourOutline
                     className="size-4 cursor-grab text-ink-faint active:cursor-grabbing"
                     aria-hidden="true"
                   />
@@ -469,7 +469,7 @@ function CategoriesTab() {
                         TOUCH_TARGET,
                       )}
                     >
-                      <ChevronUp className="size-4" />
+                      <IoChevronUpOutline className="size-4" />
                     </button>
                     <button
                       type="button"
@@ -484,7 +484,7 @@ function CategoriesTab() {
                         TOUCH_TARGET,
                       )}
                     >
-                      <ChevronDown className="size-4" />
+                      <IoChevronDownOutline className="size-4" />
                     </button>
                   </span>
                 </span>
@@ -632,11 +632,11 @@ function CategoryDialog({
       <DialogTrigger asChild>
         {editing ? (
           <Button variant="ghost" size="sm" aria-label={`Edit ${category.name}`}>
-            <Pencil />
+            <IoPencilOutline />
           </Button>
         ) : (
           <Button variant="primary">
-            <Plus />
+            <IoAddOutline />
             Add category
           </Button>
         )}
@@ -789,7 +789,7 @@ function SubCategoriesTab() {
     return (
       <div className="rounded-card border border-border bg-surface">
         <ErrorState
-          icon={<TriangleAlert />}
+          icon={<IoWarningOutline />}
           title="The sub-categories could not load"
           action={{ label: "Try again", onClick: load }}
         />
@@ -982,11 +982,11 @@ function SubCategoryDialog({
             size="sm"
             aria-label={`Edit ${subCategory.name}`}
           >
-            <Pencil />
+            <IoPencilOutline />
           </Button>
         ) : (
           <Button variant="primary">
-            <Plus />
+            <IoAddOutline />
             Add sub-category
           </Button>
         )}
@@ -1193,7 +1193,7 @@ function PricingSection() {
 
         {error ? (
           <ErrorState
-            icon={<TriangleAlert />}
+            icon={<IoWarningOutline />}
             title="The pricing could not load"
             action={{ label: "Try again", onClick: load }}
           />
@@ -1204,7 +1204,7 @@ function PricingSection() {
             <NoResultsState onClearFilters={() => setSearch("")} />
           ) : (
             <EmptyState
-              icon={<Tags />}
+              icon={<IoPricetagsOutline />}
               title="Nothing priced yet"
               description="Add a service first, then set what it costs."
             />
@@ -1537,7 +1537,7 @@ function CommissionSection() {
     return (
       <div className="rounded-card border border-border bg-surface">
         <ErrorState
-          icon={<TriangleAlert />}
+          icon={<IoWarningOutline />}
           title="The commission rules could not load"
           action={{ label: "Try again", onClick: load }}
         />
@@ -1736,7 +1736,7 @@ function ServicesTab() {
             onClick={() => setDeleting(s)}
             aria-label={`Delete ${s.name}`}
           >
-            <Trash2 />
+            <IoTrashOutline />
           </Button>
         </span>
       ),
@@ -1752,7 +1752,7 @@ function ServicesTab() {
           onClick={() => setEditing(s)}
           aria-label={`Edit ${s.name}`}
         >
-          <Pencil />
+          <IoPencilOutline />
         </Button>
       ),
     },
@@ -1773,15 +1773,15 @@ function ServicesTab() {
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-2">
         <p className="text-small text-ink-muted">Every service customers can book.</p>
-        <Button variant="primary" onClick={() => setEditing("new")}><Plus />Add service</Button>
+        <Button variant="primary" onClick={() => setEditing("new")}><IoAddOutline />Add service</Button>
       </div>
 
       <div className="rounded-card border border-border bg-surface">
         <div className="flex items-center gap-2 border-b border-border p-3">
-          <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search services" icon={<Search />} className="h-8 min-w-search flex-1 text-small" aria-label="Search services" />
+          <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search services" icon={<IoSearchOutline />} className="h-8 min-w-search flex-1 text-small" aria-label="Search services" />
         </div>
         {error ? (
-          <ErrorState icon={<TriangleAlert />} title="Could not load" action={{ label: "Try again", onClick: () => load(search || undefined) }} />
+          <ErrorState icon={<IoWarningOutline />} title="Could not load" action={{ label: "Try again", onClick: () => load(search || undefined) }} />
         ) : (
           <DataTable
             columns={columns}
@@ -1789,7 +1789,7 @@ function ServicesTab() {
             rowKey={(s) => s.id}
             card={card}
             loading={!rows}
-            empty={<EmptyState icon={<Wrench />} title={search ? "No services match" : "No services yet"} />}
+            empty={<EmptyState icon={<IoConstructOutline />} title={search ? "No services match" : "No services yet"} />}
           />
         )}
       </div>
@@ -2151,7 +2151,7 @@ function ServiceDialog({
                       disabled={variants.length === 1}
                       aria-label={`Remove ${v.name || "this variant"}`}
                     >
-                      <Trash2 />
+                      <IoTrashOutline />
                     </Button>
                   </div>
 
@@ -2222,7 +2222,7 @@ function ServiceDialog({
               ))}
 
               <Button variant="secondary" size="sm" onClick={addVariant}>
-                <Plus />
+                <IoAddOutline />
                 Add variant
               </Button>
             </div>
@@ -2264,7 +2264,7 @@ function ServiceDialog({
                       }
                       aria-label={`Remove ${a.name || "this add-on"}`}
                     >
-                      <Trash2 />
+                      <IoTrashOutline />
                     </Button>
                   </div>
 
@@ -2365,7 +2365,7 @@ function ServiceDialog({
                   ])
                 }
               >
-                <Plus />
+                <IoAddOutline />
                 Add an add-on
               </Button>
             </div>

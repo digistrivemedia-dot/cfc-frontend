@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ArrowLeft, ShieldOff } from "lucide-react";
+import { IoArrowBackOutline, IoShieldOutline } from "react-icons/io5";
 import { ADMIN_SECTIONS, can, type AdminSection, type Role } from "@cfc/types";
 import { Button, ErrorState, PageHeader, Switch, toast } from "@cfc/ui";
 import { useActor } from "@/lib/actor";
@@ -120,7 +120,7 @@ export default function PermissionsPage() {
     return (
       <div className="rounded-card border border-border bg-surface">
         <ErrorState
-          icon={<ShieldOff />}
+          icon={<IoShieldOutline />}
           title="You do not have access to role permissions"
           description="Only a super admin can change what a role may open."
         />
@@ -137,7 +137,7 @@ export default function PermissionsPage() {
           <>
             <Button variant="ghost" size="sm" asChild>
               <Link href="/settings?tab=sub-admins">
-                <ArrowLeft className="size-4" aria-hidden="true" />
+                <IoArrowBackOutline className="size-4" aria-hidden="true" />
                 Back
               </Link>
             </Button>

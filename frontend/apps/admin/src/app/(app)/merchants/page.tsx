@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Plus, Store, TriangleAlert } from "lucide-react";
+import { IoAddOutline, IoStorefrontOutline, IoWarningOutline } from "react-icons/io5";
 import {
   createMerchant,
   getMerchantCategories,
@@ -121,7 +121,7 @@ export default function MerchantsPage() {
 
         {error ? (
           <ErrorState
-            icon={<TriangleAlert />}
+            icon={<IoWarningOutline />}
             title="Merchants could not load"
             action={{ label: "Try again", onClick: load }}
           />
@@ -142,7 +142,7 @@ export default function MerchantsPage() {
             <NoResultsState onClearFilters={() => setSearch("")} />
           ) : (
             <EmptyState
-              icon={<Store />}
+              icon={<IoStorefrontOutline />}
               title="No merchants yet"
               description="Add a shop so pros can collect materials for an accepted quotation."
             />
@@ -264,7 +264,7 @@ function MerchantDialog({
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button variant="primary">
-          <Plus />
+          <IoAddOutline />
           Add merchant
         </Button>
       </DialogTrigger>

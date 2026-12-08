@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { Lock, Package, ShieldCheck, Store, Truck } from "lucide-react";
+import { IoLockClosedOutline, IoCubeOutline, IoShieldCheckmarkOutline, IoStorefrontOutline, IoCarOutline } from "react-icons/io5";
 import { ApiError } from "@cfc/types";
 import { Button, Input, toast } from "@cfc/ui";
 import { MERCHANT_OTP_LENGTH, sendMerchantOtp, verifyMerchantOtp } from "@cfc/mocks";
@@ -21,9 +21,9 @@ import { MERCHANT_OTP_LENGTH, sendMerchantOtp, verifyMerchantOtp } from "@cfc/mo
  */
 
 const TRUST_MARKS = [
-  { icon: Package, label: "Material requests" },
-  { icon: Truck, label: "Pickup ready" },
-  { icon: ShieldCheck, label: "Verified shops" },
+  { icon: IoCubeOutline, label: "Material requests" },
+  { icon: IoCarOutline, label: "Pickup ready" },
+  { icon: IoShieldCheckmarkOutline, label: "Verified shops" },
 ] as const;
 
 const OTP_LENGTH = MERCHANT_OTP_LENGTH;
@@ -85,7 +85,7 @@ export default function LoginPage() {
       <aside className="hidden bg-structure p-8 lg:flex lg:w-2/5 lg:flex-col lg:justify-between">
         <span className="flex items-center gap-3">
           <span className="inline-flex size-12 items-center justify-center rounded-lg bg-action text-on-action">
-            <Store className="size-5" aria-hidden="true" />
+            <IoStorefrontOutline className="size-5" aria-hidden="true" />
           </span>
           <span className="text-lg font-semibold tracking-tight text-on-structure">
             CFC Merchant
@@ -122,7 +122,7 @@ export default function LoginPage() {
           {/* Mobile-only mark, since the brand panel is hidden there. */}
           <span className="mb-8 flex items-center gap-2 lg:hidden">
             <span className="inline-flex size-8 items-center justify-center rounded-lg bg-action text-on-action">
-              <Store className="size-5" aria-hidden="true" />
+              <IoStorefrontOutline className="size-5" aria-hidden="true" />
             </span>
             <span className="text-base font-semibold tracking-tight text-ink">
               CFC Merchant
@@ -228,7 +228,7 @@ export default function LoginPage() {
           )}
 
           <p className="mt-8 flex items-start gap-2 text-xs leading-relaxed text-ink-muted">
-            <Lock className="mt-px size-4 shrink-0" aria-hidden="true" />
+            <IoLockClosedOutline className="mt-px size-4 shrink-0" aria-hidden="true" />
             Shops are added by CFC — contact your CFC coordinator to be
             registered.
           </p>

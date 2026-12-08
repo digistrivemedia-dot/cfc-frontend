@@ -1,19 +1,19 @@
 import { canOpen, type Actor, type AdminSection } from "@cfc/types";
-import type { LucideIcon } from "lucide-react";
+import type { IconType } from "react-icons";
 import {
-  BadgePercent,
-  BarChart3,
-  CalendarCheck,
-  CreditCard,
-  FileText,
-  LayoutDashboard,
-  LifeBuoy,
-  Settings,
-  Store,
-  Tags,
-  Users,
-  Wrench,
-} from "lucide-react";
+  IoPricetagOutline,
+  IoBarChartOutline,
+  IoCalendarOutline,
+  IoCardOutline,
+  IoDocumentTextOutline,
+  IoGridOutline,
+  IoHelpBuoyOutline,
+  IoSettingsOutline,
+  IoStorefrontOutline,
+  IoPricetagsOutline,
+  IoPeopleOutline,
+  IoConstructOutline,
+} from "react-icons/io5";
 
 /**
  * Admin navigation — one item per Section 4.3 heading in the doc (11 total),
@@ -45,7 +45,7 @@ export type NavBadge = "pendingQuotes" | "pendingPros" | "openTickets";
 export interface NavItem {
   label: string;
   href: string;
-  icon: LucideIcon;
+  icon: IconType;
   /**
    * The permission section this item belongs to.
    *
@@ -71,14 +71,14 @@ export const NAV: NavGroup[] = [
       {
         label: "Dashboard",
         href: "/",
-        icon: LayoutDashboard,
+        icon: IoGridOutline,
         keywords: "home overview kpi today",
       },
       {
         label: "Quotations",
         href: "/quotations",
         section: "quotations",
-        icon: FileText,
+        icon: IoDocumentTextOutline,
         keywords: "quotes approve reject sla material",
         badge: "pendingQuotes",
       },
@@ -86,7 +86,7 @@ export const NAV: NavGroup[] = [
         label: "Bookings & jobs",
         href: "/bookings",
         section: "bookings",
-        icon: CalendarCheck,
+        icon: IoCalendarOutline,
         keywords: "orders assign map live dispute status",
       },
     ],
@@ -98,7 +98,7 @@ export const NAV: NavGroup[] = [
         label: "Pro management",
         href: "/pros",
         section: "pros",
-        icon: Wrench,
+        icon: IoConstructOutline,
         keywords: "technicians partners kyc documents payouts warnings wallet",
         badge: "pendingPros",
       },
@@ -106,14 +106,14 @@ export const NAV: NavGroup[] = [
         label: "Customers",
         href: "/customers",
         section: "customers",
-        icon: Users,
+        icon: IoPeopleOutline,
         keywords: "users block complaints no-show",
       },
       {
         label: "Merchants",
         href: "/merchants",
         section: "merchants",
-        icon: Store,
+        icon: IoStorefrontOutline,
         keywords: "shops suppliers material requests vendors",
       },
     ],
@@ -125,21 +125,21 @@ export const NAV: NavGroup[] = [
         label: "Service & pricing",
         href: "/services",
         section: "services",
-        icon: Tags,
+        icon: IoPricetagsOutline,
         keywords: "categories sub-categories commission rates variants",
       },
       {
         label: "Payments & finance",
         href: "/payments",
         section: "payments",
-        icon: CreditCard,
+        icon: IoCardOutline,
         keywords: "transactions revenue settlement refunds gst tax",
       },
       {
         label: "Promotions",
         href: "/promotions",
         section: "promotions",
-        icon: BadgePercent,
+        icon: IoPricetagOutline,
         keywords: "coupons promo codes banners offers discounts",
       },
     ],
@@ -151,14 +151,14 @@ export const NAV: NavGroup[] = [
         label: "Reports",
         href: "/reports",
         section: "reports",
-        icon: BarChart3,
+        icon: IoBarChartOutline,
         keywords: "analytics revenue demand performance retention export",
       },
       {
         label: "Support",
         href: "/support",
         section: "support",
-        icon: LifeBuoy,
+        icon: IoHelpBuoyOutline,
         keywords: "tickets push notifications whatsapp sms alerts",
         badge: "openTickets",
       },
@@ -166,7 +166,7 @@ export const NAV: NavGroup[] = [
         label: "Settings",
         href: "/settings",
         section: "settings",
-        icon: Settings,
+        icon: IoSettingsOutline,
         keywords: "platform profile sub admins feature flags geofencing 2fa",
       },
     ],

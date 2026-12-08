@@ -25,6 +25,15 @@ export const BORDER = "#e7eaef";
 /** Mirrors --color-structure. The navy rail; also the second chart series. */
 export const STRUCTURE = "#0e1f3d";
 
+/**
+ * Mirrors --color-structure as overridden by Pro/Admin/Merchant's own
+ * brand.css (consumer-matched, 2026-12) — near-black rather than the shared
+ * default navy above. Only Pro currently reads this, for its `theme-color`
+ * meta tag; `STRUCTURE` stays at the shared default for anything that hasn't
+ * adopted the override.
+ */
+export const STRUCTURE_BRAND = "#000818";
+
 /** Mirrors --color-action. Chart hover cursors and focus rings in canvas work. */
 export const ACTION = "#0891a0";
 

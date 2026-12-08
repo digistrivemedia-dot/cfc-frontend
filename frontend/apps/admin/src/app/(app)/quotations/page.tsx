@@ -4,15 +4,15 @@ import * as React from "react";
 import { Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
-  Check,
-  CheckCheck,
-  ImageOff,
-  Pencil,
-  Phone,
-  Trash2,
-  TriangleAlert,
-  X,
-} from "lucide-react";
+  IoCheckmarkOutline,
+  IoCheckmarkDoneOutline,
+  IoImageOutline,
+  IoPencilOutline,
+  IoCallOutline,
+  IoTrashOutline,
+  IoWarningOutline,
+  IoCloseOutline,
+} from "react-icons/io5";
 import { decideQuotation, getQuotation, getQuotations } from "@cfc/mocks";
 import { ApiError } from "@cfc/types";
 import {
@@ -339,7 +339,7 @@ function QuotationManagementInner() {
 
         {error ? (
           <ErrorState
-            icon={<TriangleAlert />}
+            icon={<IoWarningOutline />}
             title="The quotations could not load"
             description="The connection may have dropped. Try again."
             action={{ label: "Try again", onClick: load }}
@@ -356,7 +356,7 @@ function QuotationManagementInner() {
             />
           ) : (
             <EmptyState
-              icon={<CheckCheck />}
+              icon={<IoCheckmarkDoneOutline />}
               title="The queue is clear"
               description="Every quote submitted so far has been reviewed. New ones appear here the moment a pro sends them."
             />
@@ -457,13 +457,13 @@ function QueueRow({
               </span>
               {needsCall && pending && (
                 <Badge tone="clock">
-                  <Phone className="size-3" aria-hidden="true" />
+                  <IoCallOutline className="size-3" aria-hidden="true" />
                   Call first
                 </Badge>
               )}
               {shortPhotos && pending && (
                 <Badge tone="critical">
-                  <ImageOff className="size-3" aria-hidden="true" />
+                  <IoImageOutline className="size-3" aria-hidden="true" />
                   {quote.beforePhotoUrls.length} of {MIN_PHOTOS} photos
                 </Badge>
               )}
@@ -635,7 +635,7 @@ function EditApproveDialog({
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button variant="secondary" size="sm" className="flex-1 sm:flex-none">
-          <Pencil />
+          <IoPencilOutline />
           <span className="sm:hidden">Edit</span>
           <span className="hidden sm:inline">Edit &amp; approve</span>
         </Button>
@@ -684,7 +684,7 @@ function EditApproveDialog({
                       onClick={() => dropMaterial(i)}
                       aria-label={`Remove ${m.description}`}
                     >
-                      <Trash2 />
+                      <IoTrashOutline />
                     </Button>
                   </li>
                 ))}
@@ -762,7 +762,7 @@ function EditApproveDialog({
             onClick={commit}
             disabled={changed && note.trim() === ""}
           >
-            <Check />
+            <IoCheckmarkOutline />
             {changed ? "Save the new amount" : "Keep as quoted"}
           </Button>
         </DialogFooter>
@@ -794,7 +794,7 @@ function RejectDialog({
     <AlertDialog>
       <AlertDialogTrigger asChild>
         <Button variant="secondary" size="sm" className="flex-1 sm:flex-none">
-          <X />
+          <IoCloseOutline />
           Withdraw
         </Button>
       </AlertDialogTrigger>
@@ -912,7 +912,7 @@ function QuotationDetailPanel({
     return (
       <SheetBody>
         <ErrorState
-          icon={<TriangleAlert />}
+          icon={<IoWarningOutline />}
           title="This quotation could not be found"
           description={error ?? "It may have been removed."}
         />

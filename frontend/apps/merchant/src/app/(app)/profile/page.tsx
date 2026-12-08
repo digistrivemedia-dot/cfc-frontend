@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Clock, MapPin, Phone, Store } from "lucide-react";
+import { IoTimeOutline, IoLocationOutline, IoCallOutline, IoStorefrontOutline } from "react-icons/io5";
 import type { MerchantCategory, MerchantProfile } from "@cfc/types";
 import { MERCHANT_APPROVAL_STATUS_LABEL } from "@cfc/types";
 import { Badge, Button, Checkbox, FormField, Input, Skeleton, Switch, toast } from "@cfc/ui";
@@ -183,7 +183,7 @@ export default function ProfilePage() {
       <section className="rounded-lg border border-border bg-surface p-5">
         <div className="flex items-start gap-3">
           <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-lg bg-action-subtle text-action">
-            <Store className="size-5" aria-hidden="true" />
+            <IoStorefrontOutline className="size-5" aria-hidden="true" />
           </span>
 
           <div className="min-w-0 flex-1">
@@ -215,7 +215,7 @@ export default function ProfilePage() {
                   setForm({ ...form, phone: e.target.value.replace(/\D/g, "") })
                 }
                 inputMode="numeric"
-                icon={<Phone className="size-4" aria-hidden="true" />}
+                icon={<IoCallOutline className="size-4" aria-hidden="true" />}
               />
             </FormField>
 
@@ -224,7 +224,7 @@ export default function ProfilePage() {
                 id="addressLine"
                 value={form.addressLine}
                 onChange={(e) => setForm({ ...form, addressLine: e.target.value })}
-                icon={<MapPin className="size-4" aria-hidden="true" />}
+                icon={<IoLocationOutline className="size-4" aria-hidden="true" />}
               />
             </FormField>
 
@@ -262,7 +262,7 @@ export default function ProfilePage() {
                   type="time"
                   value={form.openTime}
                   onChange={(e) => setForm({ ...form, openTime: e.target.value })}
-                  icon={<Clock className="size-4" aria-hidden="true" />}
+                  icon={<IoTimeOutline className="size-4" aria-hidden="true" />}
                 />
               </FormField>
               <FormField label="Closes" htmlFor="closeTime">
@@ -271,7 +271,7 @@ export default function ProfilePage() {
                   type="time"
                   value={form.closeTime}
                   onChange={(e) => setForm({ ...form, closeTime: e.target.value })}
-                  icon={<Clock className="size-4" aria-hidden="true" />}
+                  icon={<IoTimeOutline className="size-4" aria-hidden="true" />}
                 />
               </FormField>
             </div>
@@ -315,14 +315,14 @@ export default function ProfilePage() {
         ) : (
           <>
             <dl className="mt-5 space-y-3 text-sm">
-              <Row icon={Phone} label="Phone">
+              <Row icon={IoCallOutline} label="Phone">
                 {displayPhone(profile.phone)}
               </Row>
-              <Row icon={MapPin} label="Address">
+              <Row icon={IoLocationOutline} label="Address">
                 {profile.addressLine}, {profile.area}, {profile.city} —{" "}
                 {profile.pincode}
               </Row>
-              <Row icon={Clock} label="Hours">
+              <Row icon={IoTimeOutline} label="Hours">
                 {profile.openTime} – {profile.closeTime}
               </Row>
             </dl>
@@ -442,7 +442,7 @@ function Row({
   label,
   children,
 }: {
-  icon: typeof Phone;
+  icon: typeof IoCallOutline;
   label: string;
   children: React.ReactNode;
 }) {

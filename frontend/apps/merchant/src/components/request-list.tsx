@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { MapPin } from "lucide-react";
+import { IoLocationOutline } from "react-icons/io5";
 import {
   MATERIAL_REQUEST_STATUS_LABEL,
   type MaterialRequestDetail,
@@ -148,7 +148,7 @@ export function RequestList({
             (row) => <span className="text-ink">{row.serviceName}</span>,
             (row) => (
               <span className="flex items-center gap-2 text-ink-muted">
-                <MapPin className="size-4 shrink-0" aria-hidden="true" />
+                <IoLocationOutline className="size-4 shrink-0" aria-hidden="true" />
                 {row.area}
               </span>
             ),

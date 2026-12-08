@@ -1,12 +1,12 @@
-import type { LucideIcon } from "lucide-react";
+import type { IconType } from "react-icons";
 import {
-  CheckCircle2,
-  ClipboardList,
-  LayoutDashboard,
-  PackageCheck,
-  Receipt,
-  Store,
-} from "lucide-react";
+  IoCheckmarkCircleOutline,
+  IoClipboardOutline,
+  IoGridOutline,
+  IoCubeOutline,
+  IoReceiptOutline,
+  IoStorefrontOutline,
+} from "react-icons/io5";
 
 /**
  * Merchant navigation.
@@ -25,20 +25,20 @@ export type MerchantNavBadge = "pending" | "ready";
 export interface MerchantNavItem {
   href: string;
   label: string;
-  icon: LucideIcon;
+  icon: IconType;
   badge?: MerchantNavBadge;
 }
 
 export const MERCHANT_NAV: MerchantNavItem[] = [
-  { href: "/", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/", label: "Dashboard", icon: IoGridOutline },
   {
     href: "/requests",
     label: "New Requests",
-    icon: ClipboardList,
+    icon: IoClipboardOutline,
     badge: "pending",
   },
-  { href: "/preparing", label: "Preparing", icon: PackageCheck },
-  { href: "/ready", label: "Ready", icon: CheckCircle2, badge: "ready" },
-  { href: "/completed", label: "Completed", icon: Receipt },
-  { href: "/profile", label: "Shop Profile", icon: Store },
+  { href: "/preparing", label: "Preparing", icon: IoCubeOutline },
+  { href: "/ready", label: "Ready", icon: IoCheckmarkCircleOutline, badge: "ready" },
+  { href: "/completed", label: "Completed", icon: IoReceiptOutline },
+  { href: "/profile", label: "Shop Profile", icon: IoStorefrontOutline },
 ];

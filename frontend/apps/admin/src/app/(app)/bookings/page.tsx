@@ -4,17 +4,16 @@ import * as React from "react";
 import { Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
-  CalendarX2,
-  CircleUserRound,
-  Download,
-  Phone,
-  Search,
-  ShieldAlert,
-  ShieldCheck,
-  ShieldOff,
-  TriangleAlert,
-  UserCheck,
-} from "lucide-react";
+  IoCalendarOutline,
+  IoPersonCircleOutline,
+  IoDownloadOutline,
+  IoCallOutline,
+  IoSearchOutline,
+  IoShieldCheckmarkOutline,
+  IoShieldOutline,
+  IoWarningOutline,
+  IoPersonOutline,
+} from "react-icons/io5";
 import {
   getBooking,
   getBookings,
@@ -315,7 +314,7 @@ function AllBookingsTab({ onOpenDetail }: { onOpenDetail: (id: string) => void }
     return (
       <div className="rounded-card border border-border bg-surface">
         <ErrorState
-          icon={<ShieldOff />}
+          icon={<IoShieldOutline />}
           title="You do not have access to bookings"
           description="This area is limited to admin roles. Ask a super admin if you need access."
         />
@@ -372,7 +371,7 @@ function AllBookingsTab({ onOpenDetail }: { onOpenDetail: (id: string) => void }
             onClick={handleExport}
             disabled={exporting || loading || (data?.total ?? 0) === 0}
           >
-            <Download />
+            <IoDownloadOutline />
             {exporting ? "Preparing…" : "Export CSV"}
           </Button>
         )}
@@ -385,7 +384,7 @@ function AllBookingsTab({ onOpenDetail }: { onOpenDetail: (id: string) => void }
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by booking ID, customer, or service"
-            icon={<Search />}
+            icon={<IoSearchOutline />}
             className="h-8 min-w-search flex-1 text-small"
             aria-label="Search bookings"
           />
@@ -404,7 +403,7 @@ function AllBookingsTab({ onOpenDetail }: { onOpenDetail: (id: string) => void }
 
         {error ? (
           <ErrorState
-            icon={<TriangleAlert />}
+            icon={<IoWarningOutline />}
             title="The bookings could not load"
             description="The connection may have dropped. Try again."
             action={{ label: "Try again", onClick: load }}
@@ -424,14 +423,14 @@ function AllBookingsTab({ onOpenDetail }: { onOpenDetail: (id: string) => void }
               empty={
                 hasFilters ? (
                   <EmptyState
-                    icon={<Search />}
+                    icon={<IoSearchOutline />}
                     title="No bookings match these filters"
                     description="Widen the date range or clear a filter to see more."
                     action={{ label: "Clear filters", onClick: clearFilters }}
                   />
                 ) : (
                   <EmptyState
-                    icon={<CalendarX2 />}
+                    icon={<IoCalendarOutline />}
                     title="No bookings yet"
                     description={scopedArea ? `Bookings placed in ${scopedArea} will appear here.` : "Bookings will appear here as customers place them."}
                   />
@@ -504,7 +503,7 @@ function NeedsAttentionTab({ onOpenDetail }: { onOpenDetail: (id: string) => voi
   return (
     <div className="rounded-card border border-border bg-surface">
       {error ? (
-        <ErrorState icon={<TriangleAlert />} title="This could not load" action={{ label: "Try again", onClick: load }} />
+        <ErrorState icon={<IoWarningOutline />} title="This could not load" action={{ label: "Try again", onClick: load }} />
       ) : (
         <DataTable
           columns={columns}
@@ -515,7 +514,7 @@ function NeedsAttentionTab({ onOpenDetail }: { onOpenDetail: (id: string) => voi
           onRowClick={(b) => onOpenDetail(b.id)}
           empty={
             <EmptyState
-              icon={<ShieldCheck />}
+              icon={<IoShieldCheckmarkOutline />}
               title="Nothing needs intervention"
               description="Bookings stuck past their scheduled state will appear here. Click one to force a status update."
             />
@@ -593,7 +592,7 @@ function AssignJobsTab() {
           Cross-reference unassigned bookings against available pros, then assign.
         </p>
         <Button variant="primary" disabled={!booking || !pro} onClick={handleAssign}>
-          <UserCheck />
+          <IoPersonOutline />
           Assign job
         </Button>
       </div>
@@ -615,7 +614,7 @@ function AssignJobsTab() {
               {Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-block-xs rounded-control" />)}
             </div>
           ) : bookings.length === 0 ? (
-            <EmptyState icon={<UserCheck />} title="No unassigned bookings" description="Every pending booking currently has a pro assigned." />
+            <EmptyState icon={<IoPersonOutline />} title="No unassigned bookings" description="Every pending booking currently has a pro assigned." />
           ) : (
             <ul className="divide-y divide-border">
               {bookings.map((b) => (
@@ -651,7 +650,7 @@ function AssignJobsTab() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search by name or service"
-              icon={<Search />}
+              icon={<IoSearchOutline />}
               className="h-8 text-small"
               aria-label="Search pros"
             />
@@ -661,7 +660,7 @@ function AssignJobsTab() {
               {Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-block-xs rounded-control" />)}
             </div>
           ) : filteredPros.length === 0 ? (
-            <EmptyState icon={<CircleUserRound />} title="No pros match" />
+            <EmptyState icon={<IoPersonCircleOutline />} title="No pros match" />
           ) : (
             <ul className="divide-y divide-border">
               {filteredPros.map((p) => (
@@ -744,7 +743,7 @@ function BookingDetailPanel({ id }: { id: string }) {
     return (
       <SheetBody>
         <ErrorState
-          icon={<TriangleAlert />}
+          icon={<IoWarningOutline />}
           title="This booking could not be found"
           description={error ?? "It may have been removed."}
           action={{ label: "Try again", onClick: load }}
@@ -804,7 +803,7 @@ function BookingDetailPanel({ id }: { id: string }) {
             </div>
             <Button variant="secondary" size="sm" asChild>
               <a href={`tel:${booking.customerPhone.replace(/\s/g, "")}`}>
-                <Phone />
+                <IoCallOutline />
                 Call
               </a>
             </Button>
@@ -856,7 +855,7 @@ function BookingDetailPanel({ id }: { id: string }) {
               {booking.proPhone && (
                 <Button variant="secondary" size="sm" asChild>
                   <a href={`tel:${booking.proPhone.replace(/\s/g, "")}`}>
-                    <Phone />
+                    <IoCallOutline />
                     Call
                   </a>
                 </Button>
@@ -1044,7 +1043,7 @@ function StatusOverrideDialog({
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button variant="secondary" className="w-full">
-          <ShieldAlert />
+          <IoShieldOutline />
           Force a status change
         </Button>
       </DialogTrigger>

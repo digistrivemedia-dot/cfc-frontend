@@ -2,12 +2,23 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Briefcase, Camera, House, Settings, Wallet } from "lucide-react";
-import { IoChevronForwardOutline, IoHelpCircleOutline, IoLogOutOutline, IoLocationOutline, IoShareSocialOutline } from "react-icons/io5";
+import { useRouter } from "next/navigation";
+import { Bell, Briefcase, Camera, House, Receipt, Settings, User, Wallet } from "lucide-react";
+import {
+  IoCalendarOutline,
+  IoChevronForwardOutline,
+  IoCreateOutline,
+  IoDocumentTextOutline,
+  IoHelpCircleOutline,
+  IoLogOutOutline,
+  IoLocationOutline,
+  IoShareSocialOutline,
+} from "react-icons/io5";
 import {
   deleteAddress,
   getAddresses,
   getConsumerProfile,
+  getMyBookingCounts,
   updateConsumerProfile,
 } from "@cfc/mocks";
 import type { Address, ConsumerProfile } from "@cfc/types";
@@ -35,13 +46,14 @@ import {
   SheetHeader,
   SheetTitle,
   Skeleton,
+  cn,
   formatCount,
   formatCurrency,
-  formatDate,
   initials,
   toast,
 } from "@cfc/ui";
 import { RequireAccount } from "@/components/require-account";
+import { useSession } from "@/lib/session";
 
 /**
  * Customer 33, 34, 35 — profile, editing it, and saved addresses.
@@ -57,7 +69,10 @@ import { RequireAccount } from "@/components/require-account";
  */
 
 function ProfilePageInner() {
+  const router = useRouter();
+  const { signOut } = useSession();
   const [profile, setProfile] = React.useState<ConsumerProfile | null>(null);
+  const [completedCount, setCompletedCount] = React.useState<number | null>(null);
   const [error, setError] = React.useState(false);
   const [editOpen, setEditOpen] = React.useState(false);
   const [addressesOpen, setAddressesOpen] = React.useState(false);
@@ -65,6 +80,7 @@ function ProfilePageInner() {
   const load = React.useCallback(() => {
     setError(false);
     getConsumerProfile().then(setProfile).catch(() => setError(true));
+    getMyBookingCounts().then((c) => setCompletedCount(c.completed)).catch(() => {});
   }, []);
 
   React.useEffect(() => load(), [load]);
@@ -94,9 +110,12 @@ function ProfilePageInner() {
       <div className="mx-auto max-w-screen-md">
       <h1 className="sr-only">My profile</h1>
 
-      {/* Identity. */}
-      <section className="rounded-card bg-surface shadow-sm p-4">
-        <div className="flex items-start gap-4">
+      {/* Identity — mobile's own card: a tinted fill (not white, no
+          shadow — mobile's `Card variant="tinted"` carries neither), avatar,
+          name/phone/area, a bare pencil icon to edit, then the three stats
+          with no divider above them, exactly as mobile has it. */}
+      <section className="rounded-card bg-action-subtle p-4">
+        <div className="flex items-center gap-4">
           {/* the mark carries brand colour, as every filled tile in the
               approved design does */}
           <Avatar className="size-tile-lg shrink-0">
@@ -120,35 +139,37 @@ function ProfilePageInner() {
             </p>
           </div>
 
-          <Button
-            variant="secondary"
-            size="sm"
-            className="shrink-0"
+          <button
+            type="button"
+            aria-label="Edit profile"
             onClick={() => setEditOpen(true)}
+            className="shrink-0 text-ink"
           >
-            Edit
-          </Button>
+            <IoCreateOutline className="size-5" aria-hidden="true" />
+          </button>
         </div>
 
-        <dl className="mt-4 grid grid-cols-3 gap-px overflow-hidden rounded-control border border-border bg-border">
+        <dl className="mt-4 flex py-4">
           <Stat
             label={profile.totalBookings === 1 ? "Booking" : "Bookings"}
             value={formatCount(profile.totalBookings)}
-            icon={<Briefcase />}
           />
           <Stat
-            label="Wallet"
-            value={formatCurrency(profile.walletPaise)}
-            icon={<Wallet />}
+            label="Completed"
+            value={completedCount === null ? "—" : formatCount(completedCount)}
           />
-          <Stat label="Member since" value={formatDate(profile.joinedAt, "monthYear")} />
+          <Stat label="Saved" value={formatCount(profile.addresses.length)} />
         </dl>
       </section>
 
-      {/* Everything else on the account, as one list. A customer looking for
-          "my addresses" scans a list; they do not read six cards. */}
-      <nav className="mt-4 overflow-hidden rounded-card bg-surface shadow-sm">
+      {/* Three labelled groups, in the order mobile's own profile screen
+          carries them: Account, More, Settings. */}
+      <GroupLabel>Account</GroupLabel>
+      <nav className="overflow-hidden rounded-card bg-surface shadow-sm">
         <ul className="divide-y divide-border-soft">
+          <li>
+            <RowButton icon={<User />} label="Edit profile" onClick={() => setEditOpen(true)} />
+          </li>
           <li>
             <RowButton
               icon={<House />}
@@ -162,32 +183,54 @@ function ProfilePageInner() {
             />
           </li>
           <li>
-            <RowLink icon={<Wallet />} label="Wallet and payments" href="/wallet" />
+            <RowLink icon={<Wallet />} label="My wallet" detail={formatCurrency(profile.walletPaise)} href="/wallet" />
           </li>
           <li>
-            <RowLink icon={<IoShareSocialOutline />} label="Refer and earn" href="/refer" />
-          </li>
-          <li>
-            <RowLink icon={<IoHelpCircleOutline />} label="Help and support" href="/support" />
-          </li>
-          <li>
-            <RowLink icon={<Settings />} label="Settings" href="/settings" />
+            <RowLink icon={<Receipt />} label="Transaction history" href="/wallet" />
           </li>
         </ul>
       </nav>
 
-      {/* Sign out is destructive-ish and sits apart from navigation, so it is
-          not tapped while scanning the list above. */}
-      <Button
-        variant="ghost"
-        className="mt-4 w-full text-critical-ink"
-        asChild
-      >
-        <Link href="/login">
-          <IoLogOutOutline />
-          Sign out
-        </Link>
-      </Button>
+      <GroupLabel>More</GroupLabel>
+      <nav className="overflow-hidden rounded-card bg-surface shadow-sm">
+        <ul className="divide-y divide-border-soft">
+          <li>
+            <RowLink icon={<IoShareSocialOutline />} label="Refer and earn" href="/refer" />
+          </li>
+          <li>
+            <RowLink icon={<IoCalendarOutline />} label="My bookings" href="/bookings" />
+          </li>
+          <li>
+            <RowLink icon={<Bell />} label="Notifications" href="/notifications" />
+          </li>
+          <li>
+            <RowLink icon={<IoHelpCircleOutline />} label="Help and support" href="/support" />
+          </li>
+        </ul>
+      </nav>
+
+      <GroupLabel>Settings</GroupLabel>
+      <nav className="overflow-hidden rounded-card bg-surface shadow-sm">
+        <ul className="divide-y divide-border-soft">
+          <li>
+            <RowLink icon={<Settings />} label="Settings" href="/settings" />
+          </li>
+          <li>
+            <RowLink icon={<IoDocumentTextOutline />} label="About and legal" href="/settings" />
+          </li>
+          <li>
+            <RowButton
+              icon={<IoLogOutOutline />}
+              label="Log out"
+              destructive
+              onClick={() => {
+                signOut();
+                router.replace("/login");
+              }}
+            />
+          </li>
+        </ul>
+      </nav>
 
       <EditProfileSheet
         open={editOpen}
@@ -219,32 +262,10 @@ function displayPhone(e164: string): string {
   return e164;
 }
 
-function Stat({
-  label,
-  value,
-  icon,
-}: {
-  label: string;
-  value: string;
-  icon?: React.ReactNode | undefined;
-}) {
+/** Plain number-over-label, no icon — mobile's three stats carry no glyph. */
+function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="bg-surface p-4 text-center">
-      {icon !== undefined && (
-        // Teal, not `ink-faint`. A stat is a fact worth reading; at 2.6:1 grey
-        // the icon was the faintest mark on the card.
-        <span
-          className="mx-auto mb-2 flex size-5 items-center justify-center text-action [&>svg]:size-5"
-          aria-hidden="true"
-        >
-          {icon}
-        </span>
-      )}
-      {/* `text-body` on a phone, `text-heading` from `sm`.
-
-          These cells are a third of the screen - about 110px at 360px - and a
-          wallet balance like "₹12,500.00" at heading size overflows that. It
-          steps up once there is room. */}
+    <div className="flex-1 text-center">
       <dd className="tabular text-body font-extrabold tracking-tight text-ink sm:text-heading">
         {value}
       </dd>
@@ -255,13 +276,24 @@ function Stat({
   );
 }
 
+/** The uppercase, muted group label mobile puts above each menu card. */
+function GroupLabel({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="mb-2 mt-6 block text-caption font-bold uppercase tracking-wide text-ink-muted first:mt-0">
+      {children}
+    </span>
+  );
+}
+
 function RowLink({
   icon,
   label,
+  detail,
   href,
 }: {
   icon: React.ReactNode;
   label: string;
+  detail?: string | undefined;
   href: string;
 }) {
   return (
@@ -269,7 +301,7 @@ function RowLink({
       href={href}
       className="flex min-h-touch items-center gap-3 px-4 py-3 transition-colors duration-fast hover:bg-canvas"
     >
-      <RowBody icon={icon} label={label} />
+      <RowBody icon={icon} label={label} detail={detail} />
     </Link>
   );
 }
@@ -278,11 +310,13 @@ function RowButton({
   icon,
   label,
   detail,
+  destructive,
   onClick,
 }: {
   icon: React.ReactNode;
   label: string;
   detail?: string | undefined;
+  destructive?: boolean | undefined;
   onClick: () => void;
 }) {
   return (
@@ -291,7 +325,7 @@ function RowButton({
       onClick={onClick}
       className="flex min-h-touch w-full items-center gap-3 px-4 py-3 text-left transition-colors duration-fast hover:bg-canvas"
     >
-      <RowBody icon={icon} label={label} detail={detail} />
+      <RowBody icon={icon} label={label} detail={detail} destructive={destructive} />
     </button>
   );
 }
@@ -300,10 +334,12 @@ function RowBody({
   icon,
   label,
   detail,
+  destructive,
 }: {
   icon: React.ReactNode;
   label: string;
   detail?: string | undefined;
+  destructive?: boolean | undefined;
 }) {
   return (
     <>
@@ -314,13 +350,24 @@ function RowBody({
           made the profile read as a settings list rather than as part of a
           consumer product. The plate is the same construction the category
           tiles and the assurance cards use. */}
+      {/* `text-ink`, not `text-action`: mobile's MenuRow tints this icon with
+          `colors.text.brand` (#01173E, near-black navy) on the teal-tinted
+          well, not teal-on-teal. */}
       <span
-        className="grid size-tile shrink-0 place-items-center rounded-control bg-action-subtle text-action [&>svg]:size-4"
+        className={cn(
+          "grid size-tile shrink-0 place-items-center rounded-control [&>svg]:size-4",
+          destructive ? "bg-critical-subtle text-critical-ink" : "bg-action-subtle text-ink",
+        )}
         aria-hidden="true"
       >
         {icon}
       </span>
-      <span className="min-w-0 flex-1 text-body font-semibold text-ink">
+      <span
+        className={cn(
+          "min-w-0 flex-1 text-body font-semibold",
+          destructive ? "text-critical-ink" : "text-ink",
+        )}
+      >
         {label}
       </span>
       {detail !== undefined && (

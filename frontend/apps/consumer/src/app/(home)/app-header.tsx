@@ -219,11 +219,11 @@ export function AppHeader() {
         </div>
       </div>
 
-      {/* Mobile's own My Bookings tab has no search at all — just the "My
-          Bookings" title. This row is otherwise on every (app) screen, so
+      {/* Mobile's own Bookings and Profile tabs have no search at all — just
+          their own title. This row is otherwise on every (app) screen, so
           it is suppressed here by route rather than left to grow a second
           header variant. */}
-      {pathname !== "/bookings" && (
+      {pathname !== "/bookings" && pathname !== "/profile" && (
         <div className="mobile-search-row">
           <div className="app-search mobile-row">
             <IoSearchOutline className="ic" aria-hidden="true" />

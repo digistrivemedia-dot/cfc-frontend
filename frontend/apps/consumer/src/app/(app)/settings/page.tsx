@@ -18,6 +18,7 @@ import {
   toast,
 } from "@cfc/ui";
 import { useSession } from "@/lib/session";
+import { ScreenHeader } from "@/components/screen-header";
 
 /**
  * Customer 43 and 44 — settings, and the legal pages.
@@ -132,7 +133,11 @@ export default function SettingsPage() {
   return (
     <div className="bg-canvas min-h-screen px-4 pb-20 pt-6 md:px-6">
       <div className="mx-auto max-w-screen-md">
-      <h1 className="text-section text-ink">Settings</h1>
+      {/* Reached only from Profile on mobile — see wallet/page.tsx. */}
+      <div className="cfc-md:hidden">
+        <ScreenHeader title="Settings" backHref="/profile" />
+      </div>
+      <h1 className="hidden text-section text-ink cfc-md:block">Settings</h1>
 
       {/* Notifications — genuinely functional. */}
       <section className="mt-4 overflow-hidden rounded-card bg-surface shadow-sm">

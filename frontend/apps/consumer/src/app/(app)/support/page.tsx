@@ -38,6 +38,7 @@ import {
   toast,
 } from "@cfc/ui";
 import { RequireAccount } from "@/components/require-account";
+import { ScreenHeader } from "@/components/screen-header";
 
 /**
  * Customer 40, 41, 42 — help, tickets, and the assistant.
@@ -67,7 +68,11 @@ function SupportInner() {
   return (
     <div className="bg-canvas min-h-screen px-4 pb-20 pt-6 md:px-6">
       <div className="mx-auto max-w-screen-md">
-      <h1 className="text-section text-ink">Help and support</h1>
+      {/* Reached only from Profile on mobile — see wallet/page.tsx. */}
+      <div className="cfc-md:hidden">
+        <ScreenHeader title="Help and support" backHref="/profile" />
+      </div>
+      <h1 className="hidden text-section text-ink cfc-md:block">Help and support</h1>
 
       {/* The helpline, first. */}
       <a

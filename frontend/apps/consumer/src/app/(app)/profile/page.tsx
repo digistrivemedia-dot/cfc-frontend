@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Bell, Briefcase, Camera, House, Receipt, Settings, User, Wallet } from "lucide-react";
+import { Bell, Camera, House, Receipt, Settings, User, Wallet } from "lucide-react";
 import {
   IoCalendarOutline,
   IoChevronForwardOutline,
@@ -15,27 +15,15 @@ import {
   IoShareSocialOutline,
 } from "react-icons/io5";
 import {
-  deleteAddress,
-  getAddresses,
   getConsumerProfile,
   getMyBookingCounts,
   updateConsumerProfile,
 } from "@cfc/mocks";
-import type { Address, ConsumerProfile } from "@cfc/types";
+import type { ConsumerProfile } from "@cfc/types";
 import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
   Avatar,
   AvatarFallback,
-  Badge,
   Button,
-  EmptyState,
   ErrorState,
   FormField,
   Input,
@@ -75,7 +63,6 @@ function ProfilePageInner() {
   const [completedCount, setCompletedCount] = React.useState<number | null>(null);
   const [error, setError] = React.useState(false);
   const [editOpen, setEditOpen] = React.useState(false);
-  const [addressesOpen, setAddressesOpen] = React.useState(false);
 
   const load = React.useCallback(() => {
     setError(false);
@@ -171,7 +158,11 @@ function ProfilePageInner() {
             <RowButton icon={<User />} label="Edit profile" onClick={() => setEditOpen(true)} />
           </li>
           <li>
-            <RowButton
+            {/* A real page, not a sheet: mobile's own Addresses screen is a
+                full screen with its own back arrow, and a sheet modal has no
+                equivalent to that — which is what left this row with no way
+                back. `?from=profile` tells it where "back" means from here. */}
+            <RowLink
               icon={<House />}
               label="My addresses"
               detail={
@@ -179,7 +170,7 @@ function ProfilePageInner() {
                   ? "None saved"
                   : `${profile.addresses.length} saved`
               }
-              onClick={() => setAddressesOpen(true)}
+              href="/addresses?from=profile"
             />
           </li>
           <li>
@@ -242,11 +233,6 @@ function ProfilePageInner() {
         }}
       />
 
-      <AddressesSheet
-        open={addressesOpen}
-        onOpenChange={setAddressesOpen}
-        onChanged={load}
-      />
       </div>
     </div>
   );
@@ -486,154 +472,6 @@ function EditProfileSheet({
         </SheetFooter>
       </SheetContent>
     </Sheet>
-  );
-}
-
-/**
- * Customer 35 — saved addresses.
- *
- * Read and delete only. Adding and editing already exist inside the booking
- * flow, and duplicating that form here would give two implementations of the
- * same thing to keep in step. The link sends a customer there.
- */
-function AddressesSheet({
-  open,
-  onOpenChange,
-  onChanged,
-}: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  onChanged: () => void;
-}) {
-  const [rows, setRows] = React.useState<Address[] | null>(null);
-  const [removing, setRemoving] = React.useState<Address | null>(null);
-  const [busy, setBusy] = React.useState(false);
-
-  const load = React.useCallback(() => {
-    getAddresses().then(setRows).catch(() => setRows([]));
-  }, []);
-
-  React.useEffect(() => {
-    if (open) load();
-  }, [open, load]);
-
-  const remove = () => {
-    if (removing === null) return;
-    setBusy(true);
-    deleteAddress(removing.id)
-      .then(() => {
-        toast.success("Address removed");
-        setRemoving(null);
-        load();
-        onChanged();
-      })
-      .catch(() => toast.error("We could not remove that. Try again."))
-      .finally(() => setBusy(false));
-  };
-
-  const LABEL_ICON = { home: House, work: Briefcase, other: IoLocationOutline } as const;
-  const LABEL_TEXT = { home: "Home", work: "Work", other: "Other" } as const;
-
-  return (
-    <>
-      <Sheet open={open} onOpenChange={onOpenChange}>
-        <SheetContent>
-          <SheetHeader>
-            <SheetTitle>My addresses</SheetTitle>
-          </SheetHeader>
-
-          <SheetBody>
-            {rows === null ? (
-              <div className="space-y-2">
-                {Array.from({ length: 2 }, (_, i) => (
-                  <Skeleton key={i} className="h-block-xs rounded-control" />
-                ))}
-              </div>
-            ) : rows.length === 0 ? (
-              <EmptyState
-                icon={<House />}
-                title="No saved addresses"
-                description="You will be asked for one when you book."
-              />
-            ) : (
-              <ul className="space-y-2">
-                {rows.map((a) => {
-                  const Icon = LABEL_ICON[a.label];
-                  return (
-                    <li
-                      key={a.id}
-                      className="flex items-start gap-3 rounded-control border border-border p-3"
-                    >
-                      <span className="flex size-tile shrink-0 items-center justify-center rounded-control bg-neutral-subtle text-ink-muted">
-                        <Icon className="size-4" aria-hidden="true" />
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="flex flex-wrap items-center gap-2">
-                          <span className="text-small font-medium text-ink">
-                            {LABEL_TEXT[a.label]}
-                          </span>
-                          {a.isDefault && <Badge tone="neutral">Default</Badge>}
-                        </span>
-                        <span className="mt-px block text-caption text-ink-muted">
-                          {a.line1}
-                          {a.line2 ? `, ${a.line2}` : ""}, {a.area} —{" "}
-                          <span className="tabular">{a.pincode}</span>
-                        </span>
-                      </span>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="shrink-0 text-critical-ink"
-                        onClick={() => setRemoving(a)}
-                      >
-                        Remove
-                      </Button>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-
-            <p className="mt-4 text-caption text-ink-muted">
-              Addresses are added while booking, so you can set one exactly
-              where the professional needs to come.
-            </p>
-          </SheetBody>
-
-          <SheetFooter>
-            <Button variant="secondary" className="w-full" asChild>
-              <Link href="/categories">Book a service</Link>
-            </Button>
-          </SheetFooter>
-        </SheetContent>
-      </Sheet>
-
-      <AlertDialog
-        open={removing !== null}
-        onOpenChange={(next) => {
-          if (!next) setRemoving(null);
-        }}
-      >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Remove this address?</AlertDialogTitle>
-            <AlertDialogDescription>
-              Bookings already placed keep the address they were made with.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Keep it</AlertDialogCancel>
-            <AlertDialogAction
-              variant="critical"
-              onClick={remove}
-              disabled={busy}
-            >
-              Remove
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-    </>
   );
 }
 

@@ -1,6 +1,8 @@
 "use client";
 
 import * as React from "react";
+import { Suspense } from "react";
+import { useSearchParams } from "next/navigation";
 import { IoHomeOutline, IoLocationOutline, IoEllipsisVerticalOutline, IoPencilOutline, IoAddOutline, IoStarOutline, IoTrashOutline } from "react-icons/io5";
 import {
   deleteAddress,
@@ -30,6 +32,7 @@ import {
   toast,
 } from "@cfc/ui";
 import { RequireAccount } from "@/components/require-account";
+import { ScreenHeader } from "@/components/screen-header";
 import { AddressSheet } from "@/components/address-sheet";
 import { useSelectedAddress } from "@/lib/selected-address";
 
@@ -89,18 +92,27 @@ function emptyDraft(): Draft {
   };
 }
 
+/** Where each entry point wants "back" to land. Default: the location chip's own Home. */
+const FROM_BACK: Record<string, string> = {
+  home: "/home",
+  profile: "/profile",
+};
+
 export default function AddressesPage() {
   return (
     <RequireAccount
       title="Sign in to manage your addresses"
       description="Your saved addresses are tied to your account, so we know where to send a professional."
     >
-      <AddressesInner />
+      <Suspense fallback={null}>
+        <AddressesInner />
+      </Suspense>
     </RequireAccount>
   );
 }
 
 function AddressesInner() {
+  const backHref = FROM_BACK[useSearchParams().get("from") ?? "home"] ?? "/home";
   const [addresses, setAddresses] = React.useState<Address[] | null>(null);
   const [error, setError] = React.useState(false);
 
@@ -203,7 +215,21 @@ function AddressesInner() {
   return (
     <div className="bg-canvas min-h-screen px-4 pb-20 pt-6 md:px-6">
       <div className="mx-auto max-w-screen-md">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+      {/* Reached from the location chip in the header — there is no bottom-tab
+          route back to it, so mobile gets its own back arrow, same as the
+          pages reached from Profile. "Add address" rides along as the
+          header's trailing icon there. */}
+      <div className="cfc-md:hidden">
+        <ScreenHeader
+          title="Your addresses"
+          backHref={backHref}
+          actionIcon={IoAddOutline}
+          actionLabel="Add address"
+          onAction={() => setDraft(newDraft())}
+        />
+      </div>
+
+      <div className="hidden flex-wrap items-end justify-between gap-3 cfc-md:flex">
         <div>
           <h1 className="text-title font-extrabold tracking-tight text-ink md:text-title-lg">
             Your addresses
@@ -218,6 +244,14 @@ function AddressesInner() {
           Add address
         </Button>
       </div>
+
+      {/* The subtitle sits outside the hidden/shown pair above so a mobile
+          visitor still sees it — only the heading row itself is replaced by
+          ScreenHeader there. */}
+      <p className="mt-1 text-small text-ink-muted cfc-md:hidden">
+        Where we send a professional. The default is picked automatically at
+        checkout.
+      </p>
 
       {addresses === null ? (
         <div className="mt-5 space-y-3">

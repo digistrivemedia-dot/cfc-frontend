@@ -32,6 +32,7 @@ import {
   toast,
 } from "@cfc/ui";
 import { RequireAccount } from "@/components/require-account";
+import { ScreenHeader } from "@/components/screen-header";
 
 /**
  * Customer 36 and 37 — the wallet, and its full statement.
@@ -100,7 +101,13 @@ function WalletInner() {
   return (
     <div className="bg-canvas min-h-screen px-4 pb-20 pt-6 md:px-6">
       <div className="mx-auto max-w-screen-md">
-      <h1 className="text-section text-ink">Wallet</h1>
+      {/* Reached only from Profile on mobile — mobile pushes this as a stack
+          screen with its own back arrow; there is no bottom-tab route back
+          to it otherwise. */}
+      <div className="cfc-md:hidden">
+        <ScreenHeader title="Wallet" backHref="/profile" />
+      </div>
+      <h1 className="hidden text-section text-ink cfc-md:block">Wallet</h1>
 
       {/* Balance. The one number this screen exists for, so it gets the room. */}
       <section className="mt-3 rounded-card border-2 border-action-line bg-action-subtle p-5 shadow-sm">

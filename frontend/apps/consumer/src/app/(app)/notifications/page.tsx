@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { BellOff, CalendarCheck, FileText, Tag } from "lucide-react";
-import { IoTimeOutline } from "react-icons/io5";
+import { IoCheckmarkDoneOutline, IoTimeOutline } from "react-icons/io5";
 import {
   getNotifications,
   markAllNotificationsRead,
@@ -22,6 +22,7 @@ import {
   formatSchedule,
 } from "@cfc/ui";
 import { RequireAccount } from "@/components/require-account";
+import { ScreenHeader } from "@/components/screen-header";
 
 /**
  * Customer 39 — Notifications.
@@ -106,7 +107,19 @@ function NotificationsInner() {
   return (
     <div className="bg-canvas min-h-screen px-4 pb-20 pt-6 md:px-6">
       <div className="mx-auto max-w-screen-md">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      {/* Reached only from Profile on mobile — see wallet/page.tsx. The
+          "mark all read" action rides along as the header's trailing icon
+          there, same as Services' filter icon does. */}
+      <div className="cfc-md:hidden">
+        <ScreenHeader
+          title="Notifications"
+          backHref="/profile"
+          {...(unread > 0
+            ? { actionIcon: IoCheckmarkDoneOutline, actionLabel: "Mark all read", onAction: markAll }
+            : {})}
+        />
+      </div>
+      <div className="hidden flex-wrap items-center justify-between gap-2 cfc-md:flex">
         <h1 className="text-title font-bold text-ink">Notifications</h1>
         {unread > 0 && (
           <Button

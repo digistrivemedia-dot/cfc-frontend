@@ -18,6 +18,7 @@ import {
   toast,
 } from "@cfc/ui";
 import { RequireAccount } from "@/components/require-account";
+import { ScreenHeader } from "@/components/screen-header";
 
 /**
  * Customer 38 — Refer and earn.
@@ -111,7 +112,11 @@ function ReferPageInner() {
   return (
     <div className="bg-canvas min-h-screen px-4 pb-20 pt-6 md:px-6">
       <div className="mx-auto max-w-screen-md">
-      <h1 className="text-section text-ink">Refer and earn</h1>
+      {/* Reached only from Profile on mobile — see wallet/page.tsx. */}
+      <div className="cfc-md:hidden">
+        <ScreenHeader title="Refer and earn" backHref="/profile" />
+      </div>
+      <h1 className="hidden text-section text-ink cfc-md:block">Refer and earn</h1>
       <p className="text-small text-ink-muted">
         Share your code. When a friend completes their first booking, you both
         benefit.

@@ -117,6 +117,17 @@ html:root {
   --color-promo-subtle: #FDEEE0;  /* derived — a light wash for promo badges/banners */
   --color-star: #E4B028;          /* mobile colors.accent.star */
 
+  /* ── Bottom tab bar ─────────────────────────────────────────────────────
+     Mobile floats this bar as a filled grey block, not a white strip with a
+     border line — so the bar itself needs its own fill, distinct from every
+     other surface in the app. The active tab behind a non-Home tab reuses
+     --color-action directly rather than mobile's own slightly different
+     teal.navActive (#12AFB3 vs #09B4B4) — a difference of a few hex steps
+     that reads as the same teal on screen, not worth a second token for.
+     Home specifically uses --color-clock instead (mobile's blue.core),
+     already wired above. */
+  --color-neutral-strong: #B2B2B2; /* mobile colors.surface.navInactive */
+
   /* ── Shape ──────────────────────────────────────────────────────────────
      Mobile's own radius scale, not the previous web-only values — a visible
      change (cards are less rounded than before). `--radius-control` also

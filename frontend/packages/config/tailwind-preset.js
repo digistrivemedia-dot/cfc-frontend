@@ -151,6 +151,9 @@ module.exports = {
       neutral: {
         DEFAULT: "var(--color-neutral)",
         subtle: "var(--color-neutral-subtle)",
+        // A bottom tab bar's own fill — darker than `subtle`. Additive, and
+        // consumer-only in practice — no other app has a tab bar today.
+        strong: "var(--color-neutral-strong)",
       },
       // Live — online, in progress, tracking. A state, not an outcome.
       live: {
@@ -519,6 +522,16 @@ module.exports = {
         // decision in one place rather than an arbitrary value per card.
         card: "4 / 3",
         banner: "5 / 2",
+        // The mobile app's home-screen category grid tile — taller than
+        // wide (≈0.78), distinct from `card` which is landscape. A new name
+        // rather than changing `card`'s value, since `card` already has
+        // other callers that are correctly landscape.
+        tile: "39 / 50",
+        // The mobile app's All Services category grid tile — near-square
+        // (≈0.92, mobile's own `grid.services.aspectRatio` 102.3/111.2),
+        // distinct from the taller `tile` the home screen's four curated
+        // category tiles use.
+        "tile-wide": "102 / 111",
       },
 
       maxWidth: {

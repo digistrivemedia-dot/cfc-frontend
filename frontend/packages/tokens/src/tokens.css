@@ -104,6 +104,12 @@
   /* Rating stars. Not a status; never used for one. */
   --color-star: #b98218;
 
+  /* A bottom tab bar's own fill. Only the consumer app has one today;
+     defaults to `border`'s own grey so an app that adds one later gets a
+     reasonable look without a new token, and consumer overrides it to its
+     mobile app's exact value. */
+  --color-neutral-strong: #e4e4e4;
+
   /* Disabled — a surface, not an opacity. Opacity on a token that is already
      a flat hex compounds unpredictably against whatever sits behind it. */
   --color-disabled-surface: #f1f3f6;

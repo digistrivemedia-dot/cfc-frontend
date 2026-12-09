@@ -6,20 +6,19 @@ import { useRouter } from "next/navigation";
 import { IoArrowForwardOutline } from "react-icons/io5";
 import { Button, FormField, Input, toast } from "@cfc/ui";
 import { sendOtp } from "@cfc/mocks";
-import { AuthShell } from "@/components/auth-shell";
+import { AuthScreen } from "@/components/auth-screen";
+import { ScreenHeader } from "@/components/screen-header";
 import { useSession } from "@/lib/session";
 
 /**
- * Consumer Screen 4 — Register.
- *
- * Inventory: "Name, mobile, area registration."
+ * Consumer Screen 4 — Register, matching the mobile app's register screen:
+ * back-arrow header (no logo), name + mobile + area, one button.
  */
 
 function normalisePhone(raw: string): string {
   return raw.replace(/\D/g, "").slice(0, 10);
 }
 
-/** `80000 00000`, matching /login. Display only - state stays raw digits. */
 function formatPhone(digits: string): string {
   if (digits.length <= 5) return digits;
   return `${digits.slice(0, 5)} ${digits.slice(5)}`;
@@ -29,13 +28,10 @@ export default function RegisterPage() {
   const router = useRouter();
   const { signedIn } = useSession();
 
-  // A customer who is already signed in has no business on a sign-in form.
-  // Sent home rather than shown a screen that asks them to prove who they
-  // already are.
   React.useEffect(() => {
-    // `/` renders the signed-in home for a signed-in customer.
     if (signedIn) router.replace("/");
   }, [signedIn, router]);
+
   const [name, setName] = React.useState("");
   const [phone, setPhone] = React.useState("");
   const [area, setArea] = React.useState("");
@@ -55,24 +51,23 @@ export default function RegisterPage() {
       await sendOtp(`+91${digits}`);
       router.push(`/otp?from=register&phone=${encodeURIComponent(digits)}`);
     } catch {
-      toast.error("Couldn\u2019t send OTP. Please try again.");
+      toast.error("Couldn’t send OTP. Please try again.");
       setLoading(false);
     }
   }
 
   return (
-    <AuthShell
-      heading="Create your account"
-      subheading="Book a verified professional in a few taps."
-      backHref="/login"
-      backLabel="Back to login"
-    >
+    <AuthScreen>
+      <ScreenHeader title="Create Account" backHref="/login" />
+
+      <p className="text-body leading-relaxed text-ink-muted">
+        Tell us a little about you so we can match you with professionals
+        nearby.
+      </p>
+
       <form
         id="register-form"
-        // space-y-6, matching /login. At 5 the three fields sat tighter here
-        // than the single field does there, so the two screens had different
-        // rhythms despite being the same form.
-        className="space-y-6"
+        className="mt-8 space-y-6"
         onSubmit={handleSubmit}
         noValidate
       >
@@ -80,7 +75,7 @@ export default function RegisterPage() {
           <Input
             id="register-name"
             type="text"
-            placeholder="e.g. Priya Venkatesh"
+            placeholder="Your name"
             value={name}
             onChange={(e) => setName(e.target.value)}
             autoComplete="name"
@@ -90,8 +85,6 @@ export default function RegisterPage() {
 
         <FormField label="Mobile number" required>
           <div className="relative">
-            {/* matches /login: a divided cell, not grey text floating inside
-                the field - the code is fixed and cannot be edited away */}
             <span
               className="pointer-events-none absolute inset-y-px left-px flex items-center rounded-l-control border-r border-border bg-action-subtle px-3 text-body font-bold text-action"
               aria-hidden
@@ -113,15 +106,11 @@ export default function RegisterPage() {
           </div>
         </FormField>
 
-        <FormField
-          label="Your area"
-          required
-          help={"We\u2019ll show you nearby professionals"}
-        >
+        <FormField label="Area" required help="We use this to show services available near you.">
           <Input
             id="register-area"
             type="text"
-            placeholder={"e.g. Srirangam, Thillai Nagar\u2026"}
+            placeholder="e.g. Koramangala, Bengaluru"
             value={area}
             onChange={(e) => setArea(e.target.value)}
             autoComplete="address-level3"
@@ -137,7 +126,7 @@ export default function RegisterPage() {
           disabled={!isValid || loading}
         >
           {loading ? (
-            "Sending OTP\u2026"
+            "Sending OTP…"
           ) : (
             <>
               Continue
@@ -147,54 +136,29 @@ export default function RegisterPage() {
         </Button>
       </form>
 
-      {/* A rule and one line, matching /login exactly. The "or" divider that
-          was here divided nothing: there is one way to register, and what
-          followed was the other screen, not an alternative method.
+      <p className="mt-6 text-center text-caption leading-relaxed text-ink-faint">
+        By continuing you agree to the CFC{" "}
+        <Link href="/legal/terms" className="font-semibold text-ink-muted underline-offset-2 hover:text-action hover:underline">
+          Terms of Service
+        </Link>{" "}
+        and{" "}
+        <Link href="/legal/privacy" className="font-semibold text-ink-muted underline-offset-2 hover:text-action hover:underline">
+          Privacy Policy
+        </Link>
+        .
+      </p>
 
-          Teal, not orange. Orange is the badge colour - on a text link it
-          reads as a label rather than as somewhere to go - and /login's
-          equivalent link is teal. */}
-      <div className="mt-6 border-t border-border pt-5 text-center">
-        <p className="text-small text-ink-muted">
-          Already have an account?{" "}
-          <button
-            id="register-go-login"
-            type="button"
-            className={
-              // M2 - measured 37x18 on /register, the smallest target in the
-              // app and the only route back to Log in. It sits INSIDE a
-              // sentence, so it cannot become a 44px block without breaking
-              // the line; vertical padding grows the hit box instead and
-              // `inline-block` makes that padding count.
-              "font-bold text-action underline-offset-2 hover:underline coarse:inline-block coarse:py-3"
-            }
-            onClick={() => router.push("/login")}
-          >
-            Log in
-          </button>
-        </p>
-
-        {/* Legal sits inside the same block as the cross-link and one step
-            quieter, matching /login. It was a separate stack with its own
-            margin, which made it a fourth competing item rather than a
-            footnote. */}
-        <p className="mt-3 text-caption leading-relaxed text-ink-faint">
-          By registering you agree to our{" "}
-          <Link
-            href="/legal/terms"
-            className="font-semibold text-ink-muted underline-offset-2 hover:text-action hover:underline coarse:inline-block coarse:py-2"
-          >
-            Terms of Service
-          </Link>{" "}
-          and{" "}
-          <Link
-            href="/legal/privacy"
-            className="font-semibold text-ink-muted underline-offset-2 hover:text-action hover:underline coarse:inline-block coarse:py-2"
-          >
-            Privacy Policy
-          </Link>
-        </p>
-      </div>
-    </AuthShell>
+      <p className="mt-8 text-center text-small text-ink-muted">
+        Already registered?{" "}
+        <button
+          id="register-go-login"
+          type="button"
+          className="font-bold text-action underline-offset-2 hover:underline"
+          onClick={() => router.push("/login")}
+        >
+          Sign in
+        </button>
+      </p>
+    </AuthScreen>
   );
 }

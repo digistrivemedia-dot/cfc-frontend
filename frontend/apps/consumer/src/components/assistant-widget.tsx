@@ -71,7 +71,15 @@ export function AssistantWidget() {
       )}
 
       {/* The launcher. Bottom-right, above the checkout bar's own space so the
-          two never overlap on a phone. */}
+          two never overlap on a phone.
+
+          Below `cfc-md` the bottom tab bar also occupies this corner — its
+          Profile tab sits exactly where this button used to float, which is
+          the overlap this fixes. `bottom-20` (80px) clears the tab bar alone;
+          `bottom-40` stacks that with the same ~80px the cart bar already
+          needed above it (`bottom-24` vs `bottom-4` desktop, the same delta).
+          `cfc-md:` reverts to the original, tab-bar-less values, since the
+          bar is `cfc-md:hidden` there. */}
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
@@ -81,7 +89,9 @@ export function AssistantWidget() {
           "fixed right-4 z-popover grid size-touch-lg place-items-center rounded-full",
           "shadow-lg transition-all duration-base",
           "focus-visible:outline-none focus-visible:outline-focus",
-          cartBarShowing ? "bottom-24" : "bottom-4",
+          cartBarShowing
+            ? "bottom-40 cfc-md:bottom-24"
+            : "bottom-20 cfc-md:bottom-4",
           open
             ? "bg-structure text-on-action"
             : "bg-action text-on-action hover:bg-action-hover hover:shadow-xl",
@@ -162,8 +172,15 @@ function AssistantPanel({
         // The scale runs 0/1/2/3/4/5/6/8/12/16/20/24 and stops there, so `24`
         // (96px) is the top of it. Clearing the checkout bar as well needs
         // more than that, and stacking two utilities cannot express it - hence
-        // the one arbitrary value on this component.
-        raised ? "bottom-40" : "bottom-24",
+        // the arbitrary values on this component.
+        //
+        // Below `cfc-md` the bottom tab bar also occupies this corner, so the
+        // panel needs that extra 80px too: 96+80=176px (`bottom-44`) resting,
+        // 160+80=240px (`bottom-60`) with the cart bar raised as well.
+        // `cfc-md:` reverts to the original, tab-bar-less values.
+        raised
+          ? "bottom-60 cfc-md:bottom-40"
+          : "bottom-44 cfc-md:bottom-24",
       )}
     >
       <header className="flex items-center gap-2 bg-action px-4 py-3 text-on-action">

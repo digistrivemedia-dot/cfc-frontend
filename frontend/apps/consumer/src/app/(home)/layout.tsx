@@ -16,6 +16,7 @@
  */
 import * as React from "react";
 import { CartBar } from "@/components/cart-bar";
+import { BottomTabBar } from "@/components/home/bottom-tab-bar";
 import "../../styles/landing/index.css";
 
 export default function HomeLayout({
@@ -31,6 +32,7 @@ export default function HomeLayout({
           no way to reach the basket. The bar hides itself when the cart is
           empty and on /cart and /book/, so rendering it here is safe. */}
       <CartBar />
+      <BottomTabBar />
     </>
   );
 }

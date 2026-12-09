@@ -2,8 +2,15 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { BadgeCheck, CalendarCheck, Quote, RotateCcw, Wallet } from "lucide-react";
-import { IoArrowForwardOutline, IoChevronForwardOutline, IoShieldCheckmarkOutline, IoSparklesOutline, IoStarOutline, IoCloseOutline } from "react-icons/io5";
+import { BadgeCheck, RotateCcw } from "lucide-react";
+import {
+  IoArrowForwardOutline,
+  IoChevronForwardOutline,
+  IoCloseOutline,
+  IoHomeOutline,
+  IoOptionsOutline,
+  IoSearchOutline,
+} from "react-icons/io5";
 import {
   getActiveBooking,
   getBanners,
@@ -13,7 +20,6 @@ import {
   getReviews,
   getServices,
   getSubCategories,
-  REVIEWS_ARE_PLACEHOLDER,
 } from "@cfc/mocks";
 import type {
   Banner,
@@ -37,8 +43,14 @@ import { CategoryStrip } from "@/components/category-strip";
 import { HomeHero } from "@/components/home-hero";
 import { ShopServiceCard } from "@/components/shop-service-card";
 import { SubCategoryTile } from "@/components/subcategory-tile";
+import { WhyCfc } from "@/components/home/why-cfc";
+import { Testimonials } from "@/components/home/testimonials";
+import { JoinAsPro } from "@/components/home/join-as-pro";
+import { CategoryGrid } from "@/components/home/category-grid";
+import { ServiceListRow } from "@/components/home/service-list-row";
+import { ScreenHeader } from "@/components/screen-header";
+import { TILE_META, type CategoryTile } from "@/app/(home)/use-catalogue";
 import { useSession } from "@/lib/session";
-import { PRO_APP_URL } from "@/lib/links";
 
 /**
  * Customer 7 — Home. Served at `/`, the site's front door.
@@ -228,6 +240,42 @@ export default function HomePage() {
   }, [subCategories, live]);
 
   /**
+   * Real categories, each with its own real sub-categories — the mobile-width
+   * "All Services" screen's own grouping. Mobile's fixture groups five
+   * hard-coded bands ("Home & Maintenance", "Lifestyle & Personal", "Health &
+   * Care", "Event & Function", "Business & Others"); the real backend has
+   * only three real categories today, so this groups by whatever
+   * `categoryName` the catalogue actually returns rather than inventing the
+   * other four with nothing behind them.
+   */
+  const byCategory = React.useMemo(() => {
+    if (!subCategories || !live) return null;
+    type Tile = Pick<CategoryTile, "name" | "label" | "icon" | "href">;
+    const order: string[] = [];
+    const map = new Map<string, Tile[]>();
+    for (const sub of subCategories) {
+      if (!sub.active) continue;
+      const count = live.filter((s) => s.subCategoryName === sub.name).length;
+      if (count === 0) continue;
+      if (!map.has(sub.categoryName)) {
+        order.push(sub.categoryName);
+        map.set(sub.categoryName, []);
+      }
+      const meta = TILE_META[sub.name];
+      map.get(sub.categoryName)!.push({
+        name: sub.name,
+        label: meta?.label ?? sub.name,
+        icon: meta?.icon ?? IoHomeOutline,
+        href: `/categories?sub=${encodeURIComponent(sub.name)}`,
+      });
+    }
+    return order.map((categoryName) => ({
+      categoryName,
+      tiles: map.get(categoryName) ?? [],
+    }));
+  }, [subCategories, live]);
+
+  /**
    * Most booked.
    *
    * The shelves above already show every service in the catalogue, so an
@@ -307,6 +355,12 @@ export default function HomePage() {
 
   return (
     <div>
+      <MobileServicesScreen
+        byCategory={byCategory}
+        mostBooked={mostBooked}
+      />
+
+      <div className="hidden cfc-md:block">
       {hasActive ? (
         <div className="mx-auto w-full max-w-wrap px-4 md:px-6 pt-6">
           <ActiveBookingCard booking={active} />
@@ -523,11 +577,101 @@ export default function HomePage() {
         {filter === null && <GetTheApp />}
         </div>
       </div>
+      </div>
     </div>
   );
 }
 
 /* ────────────────────────────────────────────────────────────────────────── */
+
+/**
+ * The mobile-width "All Services" screen, matching the mobile app's
+ * `services.tsx` exactly: back-arrow header with a filter action, a
+ * read-only search bar, each real category with its own heading and a
+ * 3-column near-square grid of its sub-categories, then a "Popular
+ * Services" list of row cards.
+ *
+ * Mobile groups its catalogue under five fixed fixture bands ("Home &
+ * Maintenance", "Lifestyle & Personal", "Health & Care", "Event & Function",
+ * "Business & Others"). The real backend has only three real categories
+ * today — this groups by whatever `byCategory` actually returns rather than
+ * inventing the other two with nothing behind them.
+ */
+function MobileServicesScreen({
+  byCategory,
+  mostBooked,
+}: {
+  byCategory:
+    | { categoryName: string; tiles: Pick<CategoryTile, "name" | "label" | "icon" | "href">[] }[]
+    | null;
+  mostBooked: ServiceDetail[] | null;
+}) {
+  return (
+    <div className="cfc-md:hidden">
+      <div className="mx-auto w-full max-w-wrap px-4 py-4">
+        <ScreenHeader
+          title="All Services"
+          backHref="/home"
+          actionIcon={IoOptionsOutline}
+          actionLabel="Filter services"
+        />
+
+        <Link
+          href="/search"
+          className="flex h-touch items-center gap-2 rounded-control bg-neutral-subtle px-3 text-small text-ink-muted"
+        >
+          <IoSearchOutline className="size-4" aria-hidden="true" />
+          Search services...
+        </Link>
+
+        {byCategory === null ? (
+          <div className="mt-8 grid grid-cols-3 gap-2">
+            {Array.from({ length: 6 }, (_, i) => (
+              <Skeleton key={i} className="aspect-tile-wide rounded-card" />
+            ))}
+          </div>
+        ) : (
+          byCategory.map(({ categoryName, tiles }) => (
+            <section key={categoryName} className="mt-8">
+              <h2 className="text-title font-bold tracking-tight text-ink">
+                {categoryName}
+              </h2>
+              <p className="mt-1 text-caption text-ink-muted">
+                {tiles.length} {tiles.length === 1 ? "service" : "services"}
+              </p>
+              <div className="mt-4">
+                <CategoryGrid tiles={tiles} variant="services" />
+              </div>
+            </section>
+          ))
+        )}
+
+        <section className="mt-8">
+          <h2 className="mb-4 text-title font-bold tracking-tight text-ink">
+            Popular Services
+          </h2>
+          <div className="space-y-2">
+            {mostBooked === null ? (
+              Array.from({ length: 4 }, (_, i) => (
+                <Skeleton key={i} className="h-block-xs rounded-card" />
+              ))
+            ) : (
+              mostBooked.map((s) => (
+                <ServiceListRow
+                  key={s.id}
+                  name={s.name}
+                  summary={s.description || s.subCategoryName}
+                  icon={TILE_META[s.subCategoryName]?.icon ?? IoHomeOutline}
+                  href={`/service/${s.id}`}
+                />
+              ))
+            )}
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}
 
 function Band({
   title,
@@ -740,188 +884,6 @@ function HowItWorks() {
             </li>
           ))}
         </ol>
-      </div>
-    </section>
-  );
-}
-
-function WhyCfc() {
-  const ITEMS = [
-    {
-      icon: IoShieldCheckmarkOutline,
-      title: "30-day warranty",
-      body: "If the same problem returns within a month, we come back and fix it free.",
-    },
-    {
-      icon: BadgeCheck,
-      title: "Verified professionals",
-      body: "Every pro completes identity and document checks before their first job.",
-    },
-    {
-      icon: Wallet,
-      title: "The price you were shown",
-      body: "Fixed pricing confirmed before booking. No call-out fee to get a number.",
-    },
-    {
-      icon: CalendarCheck,
-      title: "Slots that suit you",
-      body: "Pick the date and window when you book, and track the pro on the way.",
-    },
-  ];
-
-  return (
-    <section className="mt-16 overflow-hidden rounded-card bg-surface shadow-sm">
-      <div className="border-b border-border px-6 py-5">
-        <h2 className="text-title font-bold tracking-tight text-ink md:text-title-lg">
-          Why City Family Care
-        </h2>
-        <p className="mt-1 text-small text-ink-muted">
-          What every booking includes, as standard.
-        </p>
-      </div>
-      <div className="grid gap-px bg-border sm:grid-cols-2 lg:grid-cols-4">
-        {ITEMS.map(({ icon: Icon, title, body }) => (
-          <div key={title} className="bg-surface p-6">
-            <span className="flex size-tile items-center justify-center rounded-control bg-action-subtle text-action">
-              <Icon className="size-5" aria-hidden="true" />
-            </span>
-            <p className="mt-4 text-small font-semibold text-ink">{title}</p>
-            <p className="mt-2 text-caption leading-relaxed text-ink-muted">
-              {body}
-            </p>
-          </div>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-/**
- * Testimonials.
- *
- * Screen inventory for Customer 7 calls for a testimonials section, and the
- * data for it — `getReviews`, platform-wide reviews sorted newest first — was
- * already built and documented as feeding "the home screen", but nothing on
- * the home screen ever called it. This is that missing wire-up.
- *
- * Carries the same honesty the service-detail and pro-profile screens already
- * use: `REVIEWS_ARE_PLACEHOLDER` labels the copy as sample content until real
- * customer reviews replace the fixture, rather than presenting written-by-us
- * quotes as if a customer said them.
- */
-function Testimonials({ reviews }: { reviews: Review[] }) {
-  return (
-    <section className="mt-16">
-      <div className="mb-4">
-        <h2 className="text-title font-bold tracking-tight text-ink md:text-title-lg">
-          What customers say
-        </h2>
-        {REVIEWS_ARE_PLACEHOLDER ? (
-          <p className="mt-1 text-small text-ink-muted">
-            Sample content — real reviews appear here once jobs are completed.
-          </p>
-        ) : (
-          <p className="mt-1 text-small text-ink-muted">
-            From customers whose jobs were completed and confirmed.
-          </p>
-        )}
-      </div>
-
-      <SnapScroller columns={3} aria-label="Customer testimonials">
-        {reviews.map((r) => (
-          <TestimonialCard key={r.id} review={r} />
-        ))}
-      </SnapScroller>
-    </section>
-  );
-}
-
-function TestimonialCard({ review }: { review: Review }) {
-  return (
-    <figure className="flex h-full flex-col rounded-card bg-surface shadow-sm p-5">
-      <Quote
-        className="size-5 shrink-0 text-action-line"
-        aria-hidden="true"
-        fill="currentColor"
-      />
-
-      <div className="mt-3 flex items-center gap-1" aria-hidden="true">
-        {Array.from({ length: 5 }, (_, i) => (
-          <IoStarOutline
-            key={i}
-            className={cn(
-              "size-4",
-              i < review.rating ? "text-star" : "text-border-strong",
-            )}
-            fill="currentColor"
-          />
-        ))}
-      </div>
-
-      <blockquote className="mt-3 flex-1 text-small leading-relaxed text-ink">
-        “{review.body}”
-      </blockquote>
-
-      <figcaption className="mt-4 border-t border-border pt-3">
-        <p className="text-small font-semibold text-ink">{review.authorName}</p>
-        <p className="text-caption text-ink-muted">
-          {review.serviceName} · {review.area}
-        </p>
-      </figcaption>
-    </figure>
-  );
-}
-
-/**
- * Join as a professional.
- *
- * In the Customer 7 screen inventory and was previously pulled off the home
- * page on the reasoning that it was a recruitment ad interrupting a shopping
- * trip. Restored per spec, but kept to a single, skippable band rather than
- * the full-width interruption it used to be — a customer who is not a
- * tradesperson loses one section's height of scrolling, not a detour.
- */
-function JoinAsPro() {
-  return (
-    /* Pale panel, per the approved pro band - which was itself a saturated
-       teal slab until the client said it "breaks the flow", and is now a
-       pale blue wash (`bg-clock-subtle`, #D6E6F1) with the colour carried by
-       the objects on it. Dark navy plus a radial gradient breaks both of
-       that section's rules at once. */
-    <section className="mt-20 overflow-hidden rounded-card bg-clock-subtle">
-      <div className="flex flex-col items-start gap-6 p-6 md:flex-row md:items-center md:justify-between md:p-panel">
-        <div className="min-w-0">
-          <p className="flex items-center gap-1 text-caption font-bold uppercase tracking-wide text-promo">
-            <IoSparklesOutline className="size-4" aria-hidden="true" />
-            For professionals
-          </p>
-          <h2 className="mt-2 max-w-screen-sm text-title font-extrabold tracking-tight text-ink">
-            Good at a trade? Get matched with paying jobs near you.
-          </h2>
-          <p className="mt-2 max-w-screen-sm text-small leading-relaxed text-ink-muted">
-            Set your own hours, get paid after every job, and grow with a
-            platform that verifies you once and vouches for you every time.
-          </p>
-        </div>
-
-        {/* The Pro app, not the consumer's own /register. `?role=pro` was a
-            query string nothing read: it landed a would-be professional on the
-            CUSTOMER signup form, which has no trade, no service area and no
-            document upload. A plain <a> because it crosses origins. */}
-        <a
-          href={PRO_APP_URL}
-          className={cn(
-            // white label on teal, as every primary button in the approved
-            // design - navy-on-teal was built for the dark panel
-            "flex h-touch shrink-0 items-center gap-2 rounded-control bg-action px-6",
-            "text-small font-bold text-on-action shadow-sm",
-            "transition-all duration-fast hover:bg-action-hover hover:shadow-md",
-            "focus-visible:outline-none focus-visible:outline-focus",
-          )}
-        >
-          Join as a professional
-          <IoArrowForwardOutline className="size-4" aria-hidden="true" />
-        </a>
       </div>
     </section>
   );

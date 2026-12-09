@@ -69,23 +69,12 @@ export function CartBar() {
       style={{ paddingBottom: "max(12px, env(safe-area-inset-bottom))" }}
       className={cn(
         "fixed inset-x-0 z-sticky px-4 md:px-6 lg:px-8",
-        // Clearing the mobile tab bar is a BREAKPOINT decision, not an account
-        // one, and it used to be neither: the offset was an inline style keyed
-        // on `signedIn` alone, so a signed-in customer on a desktop — where the
-        // tab bar is `md:hidden` and therefore not there — got a bar hovering
-        // 56px above the bottom of the window with a strip of page showing
-        // underneath it. An inline style cannot express a media query, so this
-        // could only ever be right at one width.
-        //
-        // `bottom-tab-bar` is the existing 80px token for exactly this job (the
-        // 56px bar plus its safe-area inset). It applies only while the tab bar
-        // is actually rendered: below `md`, and only for a signed-in customer.
-        // Everywhere else the bar sits on the bottom edge.
-        // Same correction as the service page's bar: the mobile tab bar is
-        // rendered only by the signed-in home page, never by `AppShell`, so
-        // offsetting for it on every other screen floated this bar 80px above
-        // nothing.
-        "bottom-0",
+        // Clearing the mobile tab bar is a BREAKPOINT decision: below
+        // `cfc-md` the tab bar occupies the same corner this pill would
+        // otherwise sit flush against, so `bottom-20` (80px) lifts it clear.
+        // `cfc-md:bottom-0` reverts to the screen edge at the width where the
+        // tab bar is `cfc-md:hidden` and therefore not there.
+        "bottom-20 cfc-md:bottom-0",
         // No background of its own: the bar is a floating pill, so a page
         // scrolling underneath stays visible rather than being cut off by a
         // full-width band.

@@ -4,13 +4,12 @@ import * as React from "react";
 import { Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { IoCalendarOutline, IoChevronForwardOutline, IoLocationOutline, IoStarOutline } from "react-icons/io5";
+import { IoCalendarOutline, IoHomeOutline, IoLocationOutline, IoPersonOutline, IoStarOutline } from "react-icons/io5";
 import { getMyBookingCounts, getMyBookings } from "@cfc/mocks";
-import type { ConsumerBooking } from "@cfc/types";
+import type { BookingStatus, ConsumerBooking } from "@cfc/types";
 import type { BookingTab } from "@cfc/mocks";
 import {
   Badge,
-  BookingStatusBadge,
   EmptyState,
   ErrorState,
   Skeleton,
@@ -107,11 +106,11 @@ function BookingsInner() {
               aria-selected={active}
               onClick={() => router.push(`/bookings?tab=${t.id}`)}
               className={cn(
-                "flex h-touch shrink-0 items-center gap-2 rounded-pill border px-3 text-small",
+                "flex h-touch shrink-0 items-center gap-2 rounded-pill px-3 text-small",
                 "transition-colors duration-fast",
                 active
-                  ? "border-action bg-action text-on-action"
-                  : "border-border bg-surface text-ink hover:border-action-line hover:bg-action-subtle",
+                  ? "bg-action text-on-action"
+                  : "bg-neutral-subtle text-ink hover:bg-action-subtle",
               )}
             >
               {t.label}
@@ -175,12 +174,37 @@ function BookingsInner() {
 }
 
 /**
+ * Mobile collapses the backend's five statuses into the four tabs this
+ * screen already groups by — "pending"/"assigned" both read as "Upcoming",
+ * "in_progress" and "completed" both read as teal. One map, not a new status
+ * colour system: `clock`/`action`/`neutral` are the same tone tokens every
+ * other status pill in the app already uses.
+ */
+const STATUS_PILL: Record<BookingStatus, { label: string; bg: string; text: string }> = {
+  pending: { label: "Upcoming", bg: "bg-clock-subtle", text: "text-clock-ink" },
+  assigned: { label: "Upcoming", bg: "bg-clock-subtle", text: "text-clock-ink" },
+  in_progress: { label: "In progress", bg: "bg-action-subtle", text: "text-action" },
+  completed: { label: "Completed", bg: "bg-action-subtle", text: "text-action" },
+  cancelled: { label: "Cancelled", bg: "bg-neutral-subtle", text: "text-ink-muted" },
+};
+
+function BookingStatusPill({ status }: { status: BookingStatus }) {
+  const tone = STATUS_PILL[status];
+  return (
+    <span className={cn("shrink-0 rounded-pill px-2 py-1 text-caption font-semibold", tone.bg, tone.text)}>
+      {tone.label}
+    </span>
+  );
+}
+
+/**
  * One booking, actionable from the list.
  *
- * The status decides what matters: a job in progress leads with the
- * professional and the arrival time, a completed one leads with whether it
- * still needs rating. A card that shows the same six fields regardless makes
- * the customer read all six every time.
+ * Laid out the way mobile's own BookingCard is: an icon well, title and
+ * reference, the status pill — then a divider, then the facts (slot,
+ * address, professional), then a footer with what was paid. Not the previous
+ * price-and-chevron-in-the-header shape, which put the status as a plain
+ * badge instead of the coloured pill mobile uses.
  */
 function BookingCard({ booking }: { booking: ConsumerBooking }) {
   const needsRating = booking.status === "completed" && !booking.rated;
@@ -199,85 +223,82 @@ function BookingCard({ booking }: { booking: ConsumerBooking }) {
       href={`/bookings/${booking.id}`}
       className={cn(
         "block rounded-card bg-surface p-4 shadow-sm",
-        // the approved card hover: a lift and a teal edge
         "transition-all duration-fast hover:-translate-y-1 hover:border-action hover:shadow-md",
       )}
     >
-      <div className="flex items-start gap-3">
+      <div className="flex items-center gap-3">
+        <span className="flex size-tile shrink-0 items-center justify-center rounded-control bg-action-subtle text-action">
+          <IoHomeOutline className="size-5" aria-hidden="true" />
+        </span>
+
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <BookingStatusBadge status={booking.status} />
-            {/* ORANGE, and the only orange in this list. Every other badge
-                here reports a state; this one asks the customer to do
-                something, and it is the single outstanding task on the
-                screen. Blue reported it as one more status. */}
-            {needsRating && (
-              <span className="cfc-badge cfc-badge-promo">Rate this</span>
-            )}
-            {/* The same orange, for the same reason: it asks the customer to
-                do something rather than reporting a state. It cannot collide
-                with "Rate this" — a completed job has no quote awaiting a
-                decision. */}
-            {needsQuoteDecision && (
-              <span className="cfc-badge cfc-badge-promo">Approval needed</span>
-            )}
-          </div>
-
-          <p className="mt-2 text-body font-bold text-ink">
-            {booking.serviceName}
-          </p>
-          {booking.variantName !== null && (
-            <p className="text-caption text-ink-muted">{booking.variantName}</p>
-          )}
-
-          <p className="tabular mt-1 text-caption text-ink-muted">
-            {formatDayShort(booking.scheduledAt)}, {formatTime(booking.scheduledAt)}
-          </p>
-
-          <p className="mt-1 flex items-start gap-1 text-caption text-ink-faint">
-            <IoLocationOutline className="mt-px size-3 shrink-0" aria-hidden="true" />
-            <span className="truncate">
-              {booking.address.line1}, {booking.address.area}
-            </span>
-          </p>
+          <p className="truncate text-body font-bold text-ink">{booking.serviceName}</p>
+          <p className="truncate text-caption text-ink-muted">{booking.reference}</p>
         </div>
 
-        <div className="flex shrink-0 flex-col items-end gap-1">
-          {/* What the job comes to, not the booking as first placed: with an
-              accepted quotation or an on-site extra the two differ, and this
-              list is where a customer scans for what they owe. */}
-          <span className="tabular text-heading font-extrabold tracking-tight text-ink">
-            {formatCurrency(booking.amountPayablePaise ?? booking.totalPaise)}
-          </span>
-          <IoChevronForwardOutline className="size-4 text-ink-faint" aria-hidden="true" />
-        </div>
+        <BookingStatusPill status={booking.status} />
       </div>
 
-      {/* The professional, once there is one. Before that, saying "finding a
-          professional" is more use than an empty row. */}
-      <div className="mt-3 flex items-center gap-2 border-t border-border-soft pt-3">
+      {/* ORANGE, and the only orange on this card. Everything else here
+          reports a state; these ask the customer to do something, and
+          they are the one outstanding task on the screen. */}
+      {(needsRating || needsQuoteDecision) && (
+        <div className="mt-2 flex items-start gap-3">
+          <span className="size-tile shrink-0" aria-hidden="true" />
+          <div className="flex flex-1 flex-wrap gap-2">
+            {needsRating && <span className="cfc-badge cfc-badge-promo">Rate this</span>}
+            {needsQuoteDecision && <span className="cfc-badge cfc-badge-promo">Approval needed</span>}
+          </div>
+        </div>
+      )}
+
+      <div className="mt-3 space-y-2 border-t border-border-soft pt-3">
+        <p className="tabular flex items-center gap-2 text-caption text-ink">
+          <IoCalendarOutline className="size-4 shrink-0 text-ink-muted" aria-hidden="true" />
+          {formatDayShort(booking.scheduledAt)}, {formatTime(booking.scheduledAt)}
+        </p>
+
+        <p className="flex items-start gap-2 text-caption text-ink">
+          <IoLocationOutline className="mt-px size-4 shrink-0 text-ink-muted" aria-hidden="true" />
+          <span className="truncate">
+            {booking.address.line1}, {booking.address.area}
+          </span>
+        </p>
+
+        {/* The professional, once there is one. Before that, saying "finding
+            a professional" is more use than an empty row. */}
         {booking.pro === null ? (
-          <p className="text-caption text-ink-muted">
+          <p className="flex items-center gap-2 text-caption text-ink-muted">
+            <IoPersonOutline className="size-4 shrink-0" aria-hidden="true" />
             {booking.status === "cancelled"
               ? "No professional was assigned"
               : "Finding a professional near you"}
           </p>
         ) : (
-          <>
-            <p className="min-w-0 flex-1 truncate text-caption text-ink">
-              {booking.pro.name}
-            </p>
-            <span className="flex shrink-0 items-center gap-1 text-caption text-ink-muted">
-              <IoStarOutline className="size-3 fill-star text-star" aria-hidden="true" />
-              <span className="tabular">{booking.pro.rating.toFixed(1)}</span>
+          <div className="flex items-center gap-2 text-caption text-ink">
+            <IoPersonOutline className="size-4 shrink-0 text-ink-muted" aria-hidden="true" />
+            <span className="min-w-0 flex-1 truncate">
+              {booking.pro.name} · <IoStarOutline className="-mt-px inline size-3 fill-star text-star" aria-hidden="true" /> {booking.pro.rating.toFixed(1)}
             </span>
             {booking.etaMinutes !== null && (
               <Badge tone="live" dot>
                 {booking.etaMinutes} min away
               </Badge>
             )}
-          </>
+          </div>
         )}
+      </div>
+
+      {/* What the job comes to, not the booking as first placed: with an
+          accepted quotation or an on-site extra the two differ, and this list
+          is where a customer scans for what they owe. */}
+      <div className="mt-3 flex items-center justify-between border-t border-border-soft pt-3">
+        <span className="text-caption text-ink-muted">
+          {booking.status === "cancelled" ? "Refunded" : "Total paid"}
+        </span>
+        <span className="tabular text-body font-bold text-action">
+          {formatCurrency(booking.amountPayablePaise ?? booking.totalPaise)}
+        </span>
       </div>
     </Link>
   );

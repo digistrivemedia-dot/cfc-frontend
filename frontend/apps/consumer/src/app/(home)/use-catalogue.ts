@@ -76,10 +76,11 @@ export interface CategoryTile {
  * entry here it still renders, with a neutral icon and its own name - it is
  * never silently dropped from the grid.
  */
-const TILE_META: Record<string, { icon: IconType; label?: string }> = {
+export const TILE_META: Record<string, { icon: IconType; label?: string }> = {
   "Cleaning": { icon: IoSparklesOutline },
   "Plumbing": { icon: IoConstructOutline },
   "Electrical & AC": { icon: IoFlashOutline },
+  "Electrician": { icon: IoFlashOutline },
   "Appliance": { icon: IoTvOutline, label: "Appliance repair" },
   "Pest control": { icon: IoBugOutline },
   "Carpentry": { icon: IoHammerOutline },
@@ -93,6 +94,7 @@ const TILE_META: Record<string, { icon: IconType; label?: string }> = {
 const TILE_ORDER = [
   "Cleaning",
   "Plumbing",
+  "Electrician",
   "Electrical & AC",
   "Appliance",
   "Pest control",

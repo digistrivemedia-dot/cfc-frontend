@@ -15,6 +15,7 @@ import { AppShell } from "@/app/(home)/app-shell";
 import { ScenarioHook } from "@/components/scenario-hook";
 import { CartBar } from "@/components/cart-bar";
 import { AssistantWidget } from "@/components/assistant-widget";
+import { BottomTabBar } from "@/components/home/bottom-tab-bar";
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -37,6 +38,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           help", and neither of those questions is asked on the support
           screen. It suppresses itself there and through checkout. */}
       <AssistantWidget />
+      <BottomTabBar />
     </div>
   );
 }

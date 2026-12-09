@@ -1,10 +1,11 @@
 "use client";
 
 import * as React from "react";
+import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Bell, CreditCard, Headset, Receipt, Settings, User } from "lucide-react";
-import { IoChevronDownOutline, IoGiftOutline, IoHomeOutline, IoLogOutOutline, IoLocationOutline, IoMicOutline, IoSearchOutline, IoCartOutline } from "react-icons/io5";
+import { IoChevronDownOutline, IoGiftOutline, IoLogOutOutline, IoLocationOutline, IoMicOutline, IoSearchOutline, IoCartOutline } from "react-icons/io5";
 import { getConsumerProfile } from "@cfc/mocks";
 import type { ConsumerProfile } from "@cfc/types";
 import { initials } from "@cfc/ui";
@@ -35,6 +36,7 @@ import { useDismissable, useScrollState } from "./use-landing";
  */
 export function AppHeader() {
   const router = useRouter();
+  const pathname = usePathname();
   const { signedIn, signOut } = useSession();
   const { count } = useCart();
   const { stuck } = useScrollState();
@@ -75,7 +77,9 @@ export function AppHeader() {
     <header className={stuck ? "appbar stuck" : "appbar"} id="appbar">
       <div className="wrap appbar-in">
         <Link className="logo" href="/" aria-label="CityFamilyCare home">
-          <span className="logo-mark"><IoHomeOutline className="ic" aria-hidden="true" /></span>
+          <span className="logo-mark">
+            <Image src="/logo-mark.png" alt="" width={20} height={Math.round(20 * (1076 / 1462))} />
+          </span>
           <span className="logo-text">
             <span className="logo-name">CityFamilyCare<sup>CFC</sup></span>
             {/* The tagline the marketing header carries (`.logo-tag`). Without
@@ -215,15 +219,21 @@ export function AppHeader() {
         </div>
       </div>
 
-      <div className="mobile-search-row">
-        <div className="app-search mobile-row">
-          <IoSearchOutline className="ic" aria-hidden="true" />
-          <input id="askInputM" type="text" autoComplete="off" aria-label="Search for a home service" placeholder="Search for a service" />
-          <button className="mic" type="button" id="micBtnM" aria-label="Search by voice">
-            <IoMicOutline className="ic" aria-hidden="true" />
-          </button>
+      {/* Mobile's own My Bookings tab has no search at all — just the "My
+          Bookings" title. This row is otherwise on every (app) screen, so
+          it is suppressed here by route rather than left to grow a second
+          header variant. */}
+      {pathname !== "/bookings" && (
+        <div className="mobile-search-row">
+          <div className="app-search mobile-row">
+            <IoSearchOutline className="ic" aria-hidden="true" />
+            <input id="askInputM" type="text" autoComplete="off" aria-label="Search for a home service" placeholder="Search for a service" />
+            <button className="mic" type="button" id="micBtnM" aria-label="Search by voice">
+              <IoMicOutline className="ic" aria-hidden="true" />
+            </button>
+          </div>
         </div>
-      </div>
+      )}
     </header>
   );
 }

@@ -3,12 +3,7 @@
 import * as React from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { IoBanOutline, IoBriefcaseOutline, IoCalendarOutline, IoLocationOutline } from "react-icons/io5";
-import {
-  claimJob,
-  getProJobCounts,
-  getProJobs,
-  getUnclaimedJobs,
-} from "@cfc/mocks";
+import { claimJob } from "@cfc/mocks";
 import {
   PRO_JOB_STATUS_LABEL,
   PRO_JOB_TABS,
@@ -31,7 +26,7 @@ import {
   type Column,
 } from "@cfc/ui";
 import { useOnlineState } from "@/lib/pro-session";
-import { currentProId } from "@/lib/pro-session";
+import { invalidateJobsCaches, useJobCountsResource, useJobsListResource } from "@/stores/jobs-store";
 
 /**
  * Pro 20 — my jobs.
@@ -75,39 +70,17 @@ export default function ProJobsPage() {
 function JobsInner() {
   const router = useRouter();
   const params = useSearchParams();
-  const proId = React.useMemo(() => currentProId(), []);
-
   const raw = params.get("tab");
   const tab: ProJobTab = isTab(raw) ? raw : "active";
 
-  const [jobs, setJobs] = React.useState<ProJob[] | null>(null);
-  const [counts, setCounts] = React.useState<Record<ProJobTab, number> | null>(
-    null,
-  );
-  const [failed, setFailed] = React.useState(false);
+  const { data: jobs, status: jobsStatus, ensure: ensureJobs } = useJobsListResource(tab);
+  const { data: counts, status: countsStatus, ensure: ensureCounts } = useJobCountsResource();
+  const failed = jobsStatus === "error" || countsStatus === "error";
 
   const load = React.useCallback(() => {
-    setFailed(false);
-    setJobs(null);
-    let cancelled = false;
-    // `unclaimed` is not a filter over this pro's bookings — these belong to
-    // nobody — so it has its own endpoint that decides eligibility server-side.
-    void Promise.all([
-      tab === "unclaimed" ? getUnclaimedJobs() : getProJobs(proId, tab),
-      getProJobCounts(proId),
-    ])
-      .then(([rows, c]) => {
-        if (cancelled) return;
-        setJobs(rows);
-        setCounts(c);
-      })
-      .catch(() => {
-        if (!cancelled) setFailed(true);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [proId, tab]);
+    void ensureJobs();
+    void ensureCounts();
+  }, [ensureJobs, ensureCounts]);
 
   React.useEffect(() => load(), [load]);
 
@@ -126,6 +99,7 @@ function JobsInner() {
       .then((result) => {
         if (result.kind === "claimed") {
           toast.success("Job added to your list.");
+          invalidateJobsCaches(job.id);
           router.push(`/jobs/${job.id}`);
           return;
         }
@@ -134,6 +108,7 @@ function JobsInner() {
             ? "Another professional took that one."
             : "You cannot take that job — check the pincodes you cover.",
         );
+        invalidateJobsCaches(job.id);
         load();
       })
       .catch(() => toast.error("Could not take that job. Try again."))

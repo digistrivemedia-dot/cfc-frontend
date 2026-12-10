@@ -3,7 +3,6 @@
 import * as React from "react";
 import Link from "next/link";
 import { IoCalendarOutline, IoCheckmarkCircleOutline, IoChevronForwardOutline, IoConstructOutline, IoCopyOutline, IoDocumentTextOutline, IoHelpBuoyOutline, IoLocationOutline, IoLogOutOutline, IoNotificationsOutline, IoPencilOutline, IoSettingsOutline, IoShieldOutline, IoStarOutline, IoWarningOutline } from "react-icons/io5";
-import { getMyProProfile, getProDayStats } from "@cfc/mocks";
 import type { ProOwnProfile } from "@cfc/mocks";
 import type { ProDayStats } from "@cfc/types";
 import {
@@ -19,7 +18,9 @@ import {
   initials,
   toast,
 } from "@cfc/ui";
-import { currentProId, signOut } from "@/lib/pro-session";
+import { signOut } from "@/lib/pro-session";
+import { resetAllCaches } from "@/stores/reset-all";
+import { useDayStatsResource, useProfileResource } from "@/stores/profile-store";
 
 /**
  * Pro 26 — my profile.
@@ -51,31 +52,17 @@ import { currentProId, signOut } from "@/lib/pro-session";
  */
 
 export default function ProProfilePage() {
-  const proId = React.useMemo(() => currentProId(), []);
-
-  const [pro, setPro] = React.useState<ProOwnProfile | null>(null);
-  const [stats, setStats] = React.useState<ProDayStats | null>(null);
-  const [failed, setFailed] = React.useState(false);
+  // `getMyProProfile` takes no id: the server reads it from the token, so
+  // this screen cannot ask for anyone else's profile. It replaced
+  // `getPro(proId)`, which hit the admin route and answered 403 every time.
+  const { data: pro, status: proStatus, ensure: ensureProfile } = useProfileResource();
+  const { data: stats, ensure: ensureStats } = useDayStatsResource();
+  const failed = proStatus === "error";
 
   const load = React.useCallback(() => {
-    setFailed(false);
-    let cancelled = false;
-    // `getMyProProfile` takes no id: the server reads it from the token, so
-    // this screen cannot ask for anyone else's profile. It replaced
-    // `getPro(proId)`, which hit the admin route and answered 403 every time.
-    void Promise.all([getMyProProfile(), getProDayStats(proId)])
-      .then(([p, s]) => {
-        if (cancelled) return;
-        setPro(p);
-        setStats(s);
-      })
-      .catch(() => {
-        if (!cancelled) setFailed(true);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [proId]);
+    void ensureProfile();
+    void ensureStats();
+  }, [ensureProfile, ensureStats]);
 
   React.useEffect(() => load(), [load]);
 
@@ -198,6 +185,7 @@ export default function ProProfilePage() {
         className="mt-4 w-full text-critical-ink"
         onClick={() => {
           signOut();
+          resetAllCaches();
           // A full navigation rather than a client push: signing out should
           // discard every piece of in-memory state, including the online
           // status, not carry it into the next session.

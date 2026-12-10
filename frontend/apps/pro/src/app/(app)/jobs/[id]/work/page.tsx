@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { IoAddOutline, IoArrowBackOutline, IoCashOutline, IoCheckmarkCircleOutline, IoDocumentTextOutline, IoLocateOutline, IoPencilOutline, IoReloadOutline, IoTrashOutline, IoWarningOutline } from "react-icons/io5";
-import { addExtraCharge, getProJob, withdrawQuotation } from "@cfc/mocks";
+import { addExtraCharge, withdrawQuotation } from "@cfc/mocks";
 import { ApiError, type ExtraCharge, type ProJob } from "@cfc/types";
 import {
   Badge,
@@ -21,12 +21,12 @@ import {
   type CapturedPhoto,
 } from "@cfc/ui";
 import { ProAction, ProActionLayout } from "@/components/pro-action-bar";
-import { currentProId } from "@/lib/pro-session";
 import {
   GPS_PROOF_RADIUS_M,
   LOCATION_ERROR_MESSAGE,
   useDistanceTo,
 } from "@/lib/use-distance-to";
+import { invalidateJobsCaches, useJobResource } from "@/stores/jobs-store";
 
 /**
  * Pro 15 — work in progress.
@@ -65,35 +65,17 @@ import {
 export default function ProWorkPage() {
   const params = useParams<{ id: string }>();
   const jobId = params.id;
-  const proId = React.useMemo(() => currentProId(), []);
+  const { data: job, status: fetchStatus, ensure, set } = useJobResource(jobId);
+  const state: "loading" | "ready" | "gone" =
+    fetchStatus === "idle" || fetchStatus === "loading"
+      ? "loading"
+      : fetchStatus === "error" || job === null
+        ? "gone"
+        : "ready";
 
-  const [job, setJob] = React.useState<ProJob | null>(null);
-  const [state, setState] = React.useState<"loading" | "ready" | "gone">(
-    "loading",
-  );
+  const load = ensure;
 
-  const load = React.useCallback(() => {
-    setState("loading");
-    let cancelled = false;
-    void getProJob(proId, jobId)
-      .then((j) => {
-        if (cancelled) return;
-        if (j === null) {
-          setState("gone");
-          return;
-        }
-        setJob(j);
-        setState("ready");
-      })
-      .catch(() => {
-        if (!cancelled) setState("gone");
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [proId, jobId]);
-
-  React.useEffect(() => load(), [load]);
+  React.useEffect(() => { void ensure(); }, [ensure]);
 
   if (state === "loading") {
     return (
@@ -127,7 +109,18 @@ export default function ProWorkPage() {
     );
   }
 
-  return <WorkView job={job} onChange={setJob} />;
+  return (
+    <WorkView
+      job={job}
+      onChange={(next) => {
+        // Order matters — see the identical comment in jobs/[id]/page.tsx.
+        // `invalidateJobsCaches` clears this same job's keyed entry, so it
+        // must run before `set(next)` writes the fresh data back in, not after.
+        invalidateJobsCaches(jobId);
+        set(next);
+      }}
+    />
+  );
 }
 
 function WorkView({
@@ -427,6 +420,10 @@ function ExtraCharges({
     try {
       const charge = await addExtraCharge(jobId, label.trim(), amountPaise);
       onChange([...charges, charge]);
+      // An extra charge changes what's payable on this job — other screens
+      // reading it (the job detail's money breakdown) must not keep
+      // showing the pre-charge total.
+      invalidateJobsCaches(jobId);
       setLabel("");
       setRupees("");
     } catch {

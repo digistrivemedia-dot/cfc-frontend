@@ -390,12 +390,19 @@ that document as an open question rather than into the code as a guess.
 
 ---
 
-## 10. Consumer's data cache (Zustand)
+## 10. Data caching with Zustand
 
-`apps/consumer` has `zustand` as a dependency — **consumer only**, added
-deliberately outside `packages/` (§2's rule). Pro and admin do not have it;
-if they need the same pattern later, that is its own decision, not an
-automatic port.
+`apps/consumer` and `apps/pro` each have `zustand` as their own
+dependency, added deliberately outside `packages/` (§2's rule) — the two
+apps do not share this code; each has its own copy of
+`create-resource.ts`, because apps never import each other (§1). Admin
+does not have it; if it needs the same pattern later, that is its own
+decision, not an automatic port.
+
+§10.1–§10.4 below are consumer's. §10.5 is pro's — a smaller migration
+with a different shape of problem (one new primitive, one real bug caught
+before it shipped), covered on its own rather than folded into consumer's
+numbers.
 
 ### 10.1 Why
 
@@ -457,3 +464,42 @@ original Context providers (`session.tsx`, `cart.tsx`,
 `selected-address.tsx`, `area.tsx`) were also left alone — they already
 persist to `localStorage` and update synchronously, so they were never
 the thing reloading slowly.
+
+### 10.5 Pro
+
+Pro's version of the problem was smaller — almost every fetch in the app
+has exactly one call site; only profile, service areas, day-stats, golden
+rules/penalty structure, and payout balance were genuine duplicates.
+`apps/pro/src/stores/` follows the same `create-resource.ts` pattern as
+consumer, plus two things consumer never needed:
+
+**A second primitive, `create-keyed-resource.ts`.** `getProJob(proId,
+jobId)` is called from 5 places as a pro moves through one job's accept →
+quote → work → complete flow, but `jobId` is an open, unbounded set —
+unlike every closed-set case elsewhere in either app (booking tabs,
+wallet filters, job tabs, earnings periods, notification filters), a
+hardcoded `Record` doesn't fit. `createKeyedResource` has three ways to
+clear, not one: `invalidate(key)` (keep that key's data, mark it stale),
+`clear(key)` (drop one key now — after a mutation on it), `clearAll()`
+(sign-out only). A single `clear()` didn't survive contact with the
+actual call sites once there were 9 different job-mutating functions to
+wire up.
+
+**Two must-not-cache polls, found by reading each screen's own comments
+rather than trusting the migration pattern to apply uniformly:**
+`getApprovalState` (pre-approval onboarding status) and
+`jobs/[id]/quote/status/page.tsx`'s `getProJob` polling loop (a
+quotation decision arriving from another app). Both stay plain, uncached
+fetches — a 5-minute TTL would make either poll effectively dead for most
+of its wait.
+
+**A real bug, caught before it shipped, not after:** `jobs/[id]/page.tsx`
+and `jobs/[id]/work/page.tsx` both write a mutation's response straight
+into the job cache with `set(next)`, then call `invalidateJobsCaches(jobId)`
+to refresh the tab lists it affects. In that order, the invalidate call's
+sweep clears that *same* job's keyed entry, wiping out the `set()` one
+line earlier — a pro starting a job would see its detail page go blank
+right after the action succeeded. Fixed by invalidating first, then
+setting. Worth remembering for any future store: when a mutation
+updates one resource directly and invalidates a broader sweep that
+includes it, order the sweep first.

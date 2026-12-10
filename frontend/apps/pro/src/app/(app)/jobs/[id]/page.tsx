@@ -4,7 +4,6 @@ import * as React from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { IoArrowBackOutline, IoCalendarOutline, IoCallOutline, IoChatbubbleOutline, IoCheckmarkCircleOutline, IoCheckmarkOutline, IoDocumentTextOutline, IoKeyOutline, IoListOutline, IoLocateOutline, IoLocationOutline, IoNavigateOutline, IoRefreshOutline, IoReloadOutline, IoTimeOutline, IoWarningOutline } from "react-icons/io5";
-import { getProJob } from "@cfc/mocks";
 import {
   PRO_JOB_STATUS_LABEL,
   SETTLEMENT_DAYS,
@@ -28,12 +27,12 @@ import {
 } from "@cfc/ui";
 import { ApiError } from "@cfc/types";
 import { ProAction, ProActionLayout } from "@/components/pro-action-bar";
-import { currentProId } from "@/lib/pro-session";
 import {
   GPS_PROOF_RADIUS_M,
   LOCATION_ERROR_MESSAGE,
   useDistanceTo,
 } from "@/lib/use-distance-to";
+import { invalidateJobsCaches, useJobResource } from "@/stores/jobs-store";
 
 /**
  * Pro 13, 14 and 21 — the job, at every stage of its life.
@@ -74,35 +73,24 @@ import {
 export default function ProJobPage() {
   const params = useParams<{ id: string }>();
   const jobId = params.id;
-  const proId = React.useMemo(() => currentProId(), []);
 
-  const [job, setJob] = React.useState<ProJob | null>(null);
-  const [state, setState] = React.useState<"loading" | "ready" | "missing" | "failed">(
-    "loading",
-  );
+  const { data: job, status: fetchStatus, ensure, set } = useJobResource(jobId);
+  // `createKeyedResource`'s status is idle/loading/loaded/error — it does
+  // not distinguish "loaded, but the job doesn't exist" from "loaded, here
+  // it is", so that fourth state is reconstructed from `data` the same way
+  // the original `getProJob` null-check did.
+  const state: "loading" | "ready" | "missing" | "failed" =
+    fetchStatus === "loading" || fetchStatus === "idle"
+      ? "loading"
+      : fetchStatus === "error"
+        ? "failed"
+        : job === null
+          ? "missing"
+          : "ready";
 
-  const load = React.useCallback(() => {
-    setState("loading");
-    let cancelled = false;
-    void getProJob(proId, jobId)
-      .then((j) => {
-        if (cancelled) return;
-        if (j === null) {
-          setState("missing");
-          return;
-        }
-        setJob(j);
-        setState("ready");
-      })
-      .catch(() => {
-        if (!cancelled) setState("failed");
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [proId, jobId]);
+  const load = ensure;
 
-  React.useEffect(() => load(), [load]);
+  React.useEffect(() => { void ensure(); }, [ensure]);
 
   if (state === "loading") return <JobSkeleton />;
 
@@ -138,7 +126,20 @@ export default function ProJobPage() {
 
   if (job === null) return null;
 
-  return <JobView job={job} onChange={setJob} />;
+  return (
+    <JobView
+      job={job}
+      onChange={(next) => {
+        // Order matters: `invalidateJobsCaches` clears this same job's
+        // keyed entry along with the tab lists and counts, so it runs
+        // FIRST — then `set(next)` writes the fresh response back in.
+        // The other order would wipe the job straight back to null right
+        // after setting it, since the clear sweep includes this exact key.
+        invalidateJobsCaches(jobId);
+        set(next);
+      }}
+    />
+  );
 }
 
 function JobView({

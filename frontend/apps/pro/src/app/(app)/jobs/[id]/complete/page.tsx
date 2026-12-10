@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { IoArrowBackOutline, IoCheckmarkCircleOutline, IoInformationCircleOutline, IoLocateOutline, IoReloadOutline, IoWarningOutline } from "react-icons/io5";
 import { ApiError, SETTLEMENT_DAYS } from "@cfc/types";
-import { completeJob, getProJob, uploadJobMedia } from "@cfc/mocks";
+import { completeJob, uploadJobMedia } from "@cfc/mocks";
 import type { ProEarning, ProJob } from "@cfc/types";
 import {
   AlertDialog,
@@ -28,12 +28,14 @@ import {
   type CapturedPhoto,
 } from "@cfc/ui";
 import { ProAction, ProActionLayout } from "@/components/pro-action-bar";
-import { currentProId, useOnlineState } from "@/lib/pro-session";
+import { useOnlineState } from "@/lib/pro-session";
 import {
   GPS_PROOF_RADIUS_M,
   LOCATION_ERROR_MESSAGE,
   useDistanceTo,
 } from "@/lib/use-distance-to";
+import { invalidateJobsCaches, useJobResource } from "@/stores/jobs-store";
+import { invalidateEarningsCaches } from "@/stores/earnings-store";
 
 /**
  * Pro 18 and 19 — completing the job, and what it earned.
@@ -64,28 +66,11 @@ import {
 
 export default function ProCompletePage() {
   const params = useParams<{ id: string }>();
-  const proId = React.useMemo(() => currentProId(), []);
-
-  const [job, setJob] = React.useState<ProJob | null>(null);
-  const [loading, setLoading] = React.useState(true);
+  const { data: job, status: fetchStatus, ensure } = useJobResource(params.id);
+  const loading = fetchStatus === "idle" || fetchStatus === "loading";
   const [earning, setEarning] = React.useState<ProEarning | null>(null);
 
-  React.useEffect(() => {
-    let cancelled = false;
-    void getProJob(proId, params.id)
-      .then((j) => {
-        if (!cancelled) {
-          setJob(j);
-          setLoading(false);
-        }
-      })
-      .catch(() => {
-        if (!cancelled) setLoading(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [proId, params.id]);
+  React.useEffect(() => { void ensure(); }, [ensure]);
 
   if (loading) {
     return (
@@ -202,6 +187,10 @@ function CompleteForm({
         return;
       }
 
+      // A completed job is the one thing in this app that changes what a
+      // pro has earned.
+      invalidateJobsCaches(job.id);
+      invalidateEarningsCaches();
       onDone(result.earning);
     } catch (e: unknown) {
       // The server's own words. A file over the size budget names which file

@@ -3,15 +3,10 @@
 import * as React from "react";
 import Link from "next/link";
 import { IoArrowBackOutline, IoCheckmarkOutline, IoShieldOutline } from "react-icons/io5";
-import {
-  PENALTY_AMOUNTS_NOT_SET,
-  getGoldenRules,
-  getPenaltyStructure,
-  type GoldenRule,
-  type PenaltyStep,
-} from "@cfc/mocks";
+import { PENALTY_AMOUNTS_NOT_SET } from "@cfc/mocks";
 import { Button, ErrorState, Skeleton } from "@cfc/ui";
 import { GoldenRules, PenaltyStructure } from "@/components/conduct-rules";
+import { useGoldenRulesResource, usePenaltyStructureResource } from "@/stores/conduct-store";
 
 /**
  * Pro 35 — the Partner Code of Conduct.
@@ -49,26 +44,14 @@ import { GoldenRules, PenaltyStructure } from "@/components/conduct-rules";
  */
 
 export default function ProConductPage() {
-  const [rules, setRules] = React.useState<GoldenRule[] | null>(null);
-  const [penalties, setPenalties] = React.useState<PenaltyStep[] | null>(null);
-  const [failed, setFailed] = React.useState(false);
+  const { data: rules, status: rulesStatus, ensure: ensureRules } = useGoldenRulesResource();
+  const { data: penalties, status: penaltiesStatus, ensure: ensurePenalties } = usePenaltyStructureResource();
+  const failed = rulesStatus === "error" || penaltiesStatus === "error";
 
   const load = React.useCallback(() => {
-    setFailed(false);
-    let cancelled = false;
-    void Promise.all([getGoldenRules(), getPenaltyStructure()])
-      .then(([r, p]) => {
-        if (cancelled) return;
-        setRules(r);
-        setPenalties(p);
-      })
-      .catch(() => {
-        if (!cancelled) setFailed(true);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+    void ensureRules();
+    void ensurePenalties();
+  }, [ensureRules, ensurePenalties]);
 
   React.useEffect(() => load(), [load]);
 

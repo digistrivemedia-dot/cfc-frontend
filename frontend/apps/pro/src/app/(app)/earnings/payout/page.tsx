@@ -3,13 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { IoArrowBackOutline, IoBusinessOutline, IoCashOutline, IoCheckmarkCircleOutline, IoPhonePortraitOutline, IoTimeOutline } from "react-icons/io5";
-import {
-  getPayoutBalance,
-  getPayoutDestinations,
-  requestPayout,
-  type PayoutBalance,
-  type PayoutDestination,
-} from "@cfc/mocks";
+import { requestPayout, type PayoutDestination } from "@cfc/mocks";
 import { SETTLEMENT_DAYS } from "@cfc/types";
 import {
   AlertDialog,
@@ -32,6 +26,7 @@ import {
 } from "@cfc/ui";
 import { ProAction, ProActionLayout } from "@/components/pro-action-bar";
 import { currentProId } from "@/lib/pro-session";
+import { usePayoutBalanceResource, usePayoutDestinationsResource } from "@/stores/earnings-store";
 
 /**
  * Pro 24 — withdraw.
@@ -67,12 +62,10 @@ import { currentProId } from "@/lib/pro-session";
 export default function ProPayoutPage() {
   const proId = React.useMemo(() => currentProId(), []);
 
-  const [balance, setBalance] = React.useState<PayoutBalance | null>(null);
-  const [destinations, setDestinations] = React.useState<
-    PayoutDestination[] | null
-  >(null);
+  const { data: balance, status: balanceStatus, ensure: ensureBalance } = usePayoutBalanceResource();
+  const { data: destinations, status: destStatus, ensure: ensureDestinations } = usePayoutDestinationsResource();
   const [chosen, setChosen] = React.useState<string>("");
-  const [failed, setFailed] = React.useState(false);
+  const failed = balanceStatus === "error" || destStatus === "error";
   const [busy, setBusy] = React.useState(false);
   const [confirming, setConfirming] = React.useState(false);
   const [done, setDone] = React.useState<{
@@ -82,26 +75,22 @@ export default function ProPayoutPage() {
   } | null>(null);
 
   const load = React.useCallback(() => {
-    setFailed(false);
-    let cancelled = false;
-    void Promise.all([getPayoutBalance(proId), getPayoutDestinations(proId)])
-      .then(([bal, dests]) => {
-        if (cancelled) return;
-        setBalance(bal);
-        setDestinations(dests);
-        // Bank first if present: it is the default every pro has, and a
-        // pre-selected destination saves a tap on the common path.
-        setChosen(dests[0]?.kind ?? "");
-      })
-      .catch(() => {
-        if (!cancelled) setFailed(true);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [proId]);
+    void ensureBalance();
+    void ensureDestinations();
+  }, [ensureBalance, ensureDestinations]);
 
   React.useEffect(() => load(), [load]);
+
+  // Bank first if present: it is the default every pro has, and a
+  // pre-selected destination saves a tap on the common path. Runs once the
+  // first time destinations arrive, not on every render — same reasoning
+  // as the seeded-once pattern in `profile/edit/page.tsx`.
+  const chosenSeededRef = React.useRef(false);
+  React.useEffect(() => {
+    if (chosenSeededRef.current || destinations === null) return;
+    chosenSeededRef.current = true;
+    setChosen(destinations[0]?.kind ?? "");
+  }, [destinations]);
 
   const destination =
     destinations?.find((d) => d.kind === chosen) ?? destinations?.[0];
@@ -119,6 +108,8 @@ export default function ProPayoutPage() {
         );
         return;
       }
+      // A successful request moves money out of the available balance.
+      usePayoutBalanceResource.getState().clear();
       setDone({
         amountPaise: result.amountPaise,
         destination: result.destination,

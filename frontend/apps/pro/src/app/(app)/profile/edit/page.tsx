@@ -4,8 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { IoArrowBackOutline, IoInformationCircleOutline, IoLockClosedOutline } from "react-icons/io5";
-import { getMyProProfile, getServiceAreas, updateProProfile } from "@cfc/mocks";
-import type { ProOwnProfile } from "@cfc/mocks";
+import { updateProProfile } from "@cfc/mocks";
 import {
   Badge,
   Button,
@@ -19,6 +18,7 @@ import {
   toast,
 } from "@cfc/ui";
 import { currentProId } from "@/lib/pro-session";
+import { useProfileResource, useServiceAreasResource } from "@/stores/profile-store";
 
 /**
  * Pro 27 — edit profile.
@@ -56,35 +56,42 @@ export default function ProEditProfilePage() {
   const router = useRouter();
   const proId = React.useMemo(() => currentProId(), []);
 
-  const [pro, setPro] = React.useState<ProOwnProfile | null>(null);
+  const { data: pro, status: proStatus, ensure: ensureProfile, invalidate: invalidateProfile } = useProfileResource();
+  const { data: allAreasData, ensure: ensureAreas } = useServiceAreasResource();
+  const allAreas = allAreasData ?? [];
   const [bio, setBio] = React.useState("");
   const [years, setYears] = React.useState("");
   const [areas, setAreas] = React.useState<string[]>([]);
   const [phone, setPhone] = React.useState("");
   const [upi, setUpi] = React.useState("");
-  const [allAreas, setAllAreas] = React.useState<string[]>([]);
   const [saving, setSaving] = React.useState(false);
 
   React.useEffect(() => {
-    let cancelled = false;
-    void Promise.all([getMyProProfile(), getServiceAreas()])
-      .then(([p, list]) => {
-        if (cancelled) return;
-        setPro(p);
-        setBio(p.bio);
-        setYears(String(p.experienceYears));
-        setAreas([p.area]);
-        setPhone(p.phone);
-        setUpi(p.payments.upiId ?? "");
-        setAllAreas(list);
-      })
-      .catch(() => {
-        toast.error("Could not load your profile.");
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [proId]);
+    void ensureProfile();
+    void ensureAreas();
+  }, [ensureProfile, ensureAreas]);
+
+  // `ensure()` never rejects — a failed fetch resolves into `status` rather
+  // than throwing, so this is the only way to still toast on failure the
+  // way the original fetch-and-catch did.
+  React.useEffect(() => {
+    if (proStatus === "error") toast.error("Could not load your profile.");
+  }, [proStatus]);
+
+  // Seeds the form fields once, the first time `pro` arrives — not on every
+  // render. `pro` can already be populated on mount (cached from the main
+  // Profile screen), and re-seeding whenever the resource re-resolves would
+  // overwrite whatever the pro is mid-typing.
+  const seededRef = React.useRef(false);
+  React.useEffect(() => {
+    if (seededRef.current || pro === null) return;
+    seededRef.current = true;
+    setBio(pro.bio);
+    setYears(String(pro.experienceYears));
+    setAreas([pro.area]);
+    setPhone(pro.phone);
+    setUpi(pro.payments.upiId ?? "");
+  }, [pro]);
 
   const yearsNum = Number(years);
   const yearsValid =
@@ -104,6 +111,10 @@ export default function ProEditProfilePage() {
         phone,
         upiId: upi.trim() === "" ? null : upi.trim(),
       });
+      // `updateProProfile` returns the edit payload, not the full
+      // `ProOwnProfile` — not enough to `.set()` the cache directly, so the
+      // next visit to /profile refetches instead.
+      invalidateProfile();
       toast.success("Profile updated.");
       router.push("/profile");
     } catch {

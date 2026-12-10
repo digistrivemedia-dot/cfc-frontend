@@ -9,6 +9,7 @@ import type { ProJobQuotation } from "@cfc/types";
 import { SETTLEMENT_DAYS } from "@cfc/types";
 import { Button, ErrorState, Skeleton, cn, formatCurrency } from "@cfc/ui";
 import { currentProId } from "@/lib/pro-session";
+import { invalidateJobsCaches } from "@/stores/jobs-store";
 
 /**
  * Pro 17 — quotation status.
@@ -55,13 +56,26 @@ export default function QuoteStatusPage() {
   /** Outstanding with the customer. `approved` is the legacy spelling. */
   const pending = quote?.status === "pending" || quote?.status === "approved";
 
+  // Deliberately NOT using `useJobResource` — this screen polls every 15s
+  // while a decision is outstanding (see the file's own comment above), and
+  // the resource cache's 5-minute TTL would make `ensure()` a no-op for
+  // nearly the whole wait, which is exactly the "poll that must not be
+  // cached" trap `getApprovalState` already hit elsewhere in this app
+  // (`ZUSTAND-MIGRATION-PLAN-PRO.md` §1.2). This stays a plain fetch.
   const load = React.useCallback(async () => {
     try {
       const job = await getProJob(proId, jobId);
       // A missing job and a job with no quotation land in the same place: the
       // "nothing to show" card, which offers the way forward either way.
-      setQuote(job?.quotation ?? null);
+      const nextQuote = job?.quotation ?? null;
+      setQuote(nextQuote);
       setError(false);
+      // The job-detail cache (`useJobResource`) may still hold this job from
+      // before the decision landed — a pro going "back to the job" once it
+      // settles must not see a stale "quotation pending" card.
+      if (nextQuote !== null && nextQuote.status !== "pending" && nextQuote.status !== "approved") {
+        invalidateJobsCaches(jobId);
+      }
     } catch {
       setError(true);
     } finally {

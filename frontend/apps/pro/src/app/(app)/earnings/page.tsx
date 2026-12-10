@@ -3,13 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { IoCashOutline, IoChevronForwardOutline, IoReceiptOutline, IoTimeOutline } from "react-icons/io5";
-import {
-  getEarningsSeries,
-  getEarningsSummary,
-  getPayoutBalance,
-  type EarningsPoint,
-  type PayoutBalance,
-} from "@cfc/mocks";
+import type { EarningsPoint, PayoutBalance } from "@cfc/mocks";
 import {
   EARNINGS_PERIODS,
   EARNINGS_PERIOD_LABEL,
@@ -31,7 +25,11 @@ import {
   formatCurrency,
   formatCurrencyAxis,
 } from "@cfc/ui";
-import { currentProId } from "@/lib/pro-session";
+import {
+  useEarningsSeriesResource,
+  useEarningsSummaryResource,
+  usePayoutBalanceResource,
+} from "@/stores/earnings-store";
 
 /**
  * Pro 22 — earnings.
@@ -62,39 +60,18 @@ import { currentProId } from "@/lib/pro-session";
  */
 
 export default function ProEarningsPage() {
-  const proId = React.useMemo(() => currentProId(), []);
   const [period, setPeriod] = React.useState<EarningsPeriod>("week");
 
-  const [summary, setSummary] = React.useState<EarningsSummary | null>(null);
-  const [series, setSeries] = React.useState<EarningsPoint[] | null>(null);
-  const [balance, setBalance] = React.useState<PayoutBalance | null>(null);
-  const [failed, setFailed] = React.useState(false);
+  const { data: summary, status: summaryStatus, ensure: ensureSummary } = useEarningsSummaryResource(period);
+  const { data: series, status: seriesStatus, ensure: ensureSeries } = useEarningsSeriesResource(period);
+  const { data: balance, status: balanceStatus, ensure: ensureBalance } = usePayoutBalanceResource();
+  const failed = summaryStatus === "error" || seriesStatus === "error" || balanceStatus === "error";
 
   const load = React.useCallback(() => {
-    setFailed(false);
-    setSummary(null);
-    setSeries(null);
-
-    let cancelled = false;
-    void Promise.all([
-      getEarningsSummary(proId, period),
-      getEarningsSeries(proId, period),
-      getPayoutBalance(proId),
-    ])
-      .then(([s, ser, bal]) => {
-        if (cancelled) return;
-        setSummary(s);
-        setSeries(ser);
-        setBalance(bal);
-      })
-      .catch(() => {
-        if (!cancelled) setFailed(true);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [proId, period]);
+    void ensureSummary();
+    void ensureSeries();
+    void ensureBalance();
+  }, [ensureSummary, ensureSeries, ensureBalance]);
 
   React.useEffect(() => load(), [load]);
 

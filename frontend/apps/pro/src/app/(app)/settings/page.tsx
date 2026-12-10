@@ -15,6 +15,7 @@ import {
   cn,
 } from "@cfc/ui";
 import { signOut } from "@/lib/pro-session";
+import { resetAllCaches } from "@/stores/reset-all";
 
 /**
  * Pro 33 — settings.
@@ -170,6 +171,7 @@ export default function ProSettingsPage() {
         className="mt-4 w-full text-critical-ink"
         onClick={() => {
           signOut();
+          resetAllCaches();
           window.location.href = "/login";
         }}
       >

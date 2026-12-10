@@ -8,7 +8,6 @@ import {
   PHONE_CONFIRM_THRESHOLD_PAISE,
   QUOTATION_MIN_BEFORE_PHOTOS,
   QUOTATION_WINDOW_MINUTES,
-  getProJob,
   quoteTotal,
   reviseQuotation,
   submitQuotation,
@@ -28,7 +27,7 @@ import {
   type CapturedPhoto,
 } from "@cfc/ui";
 import { ProAction, ProActionLayout } from "@/components/pro-action-bar";
-import { currentProId } from "@/lib/pro-session";
+import { invalidateJobsCaches, useJobResource } from "@/stores/jobs-store";
 
 /**
  * Pro 16 — raise a quotation, or revise one already raised.
@@ -62,26 +61,10 @@ import { currentProId } from "@/lib/pro-session";
 
 export default function ProQuotePage() {
   const params = useParams<{ id: string }>();
-  const proId = React.useMemo(() => currentProId(), []);
-  const [job, setJob] = React.useState<ProJob | null>(null);
-  const [loading, setLoading] = React.useState(true);
+  const { data: job, status: fetchStatus, ensure } = useJobResource(params.id);
+  const loading = fetchStatus === "idle" || fetchStatus === "loading";
 
-  React.useEffect(() => {
-    let cancelled = false;
-    void getProJob(proId, params.id)
-      .then((j) => {
-        if (!cancelled) {
-          setJob(j);
-          setLoading(false);
-        }
-      })
-      .catch(() => {
-        if (!cancelled) setLoading(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [proId, params.id]);
+  React.useEffect(() => { void ensure(); }, [ensure]);
 
   if (loading) {
     return (
@@ -181,6 +164,7 @@ function QuoteForm({ job }: { job: ProJob }) {
           labourPaise,
         });
         toast.success("Quotation updated. The customer has been told.");
+        invalidateJobsCaches(job.id);
         router.push(`/jobs/${job.id}/quote/status`);
         return;
       }
@@ -231,6 +215,7 @@ function QuoteForm({ job }: { job: ProJob }) {
       }
 
       toast.success("Quotation sent for approval.");
+      invalidateJobsCaches(job.id);
       router.push(`/jobs/${job.id}/quote/status`);
     } catch (e: unknown) {
       // The server's own words. A file over the job's image budget names which

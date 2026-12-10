@@ -46,6 +46,13 @@ export function signIn(proId: string): void {
   }
 }
 
+/**
+ * Does not clear the Zustand resource caches itself — `stores/reset-all.ts`
+ * needs `currentProId` from this file (§3 of `ZUSTAND-MIGRATION-PLAN-PRO.md`),
+ * so importing it back from here would be a circular import. Both call
+ * sites (`settings/page.tsx`, `profile/page.tsx`) call `resetAllCaches()`
+ * alongside this instead.
+ */
 export function signOut(): void {
   try {
     sessionStorage.removeItem(PRO_KEY);

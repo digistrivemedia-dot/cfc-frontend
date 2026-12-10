@@ -4,7 +4,6 @@ import * as React from "react";
 import Link from "next/link";
 import { IoBriefcaseOutline, IoCashOutline, IoCheckmarkDoneOutline, IoDocumentTextOutline, IoMegaphoneOutline, IoNotificationsOutline, IoShieldOutline } from "react-icons/io5";
 import {
-  getProNotifications,
   markAllProNotificationsRead,
   markProNotificationRead,
   type ProNotificationFilter,
@@ -25,6 +24,7 @@ import {
   toast,
 } from "@cfc/ui";
 import { currentProId } from "@/lib/pro-session";
+import { invalidateNotificationsCaches, useProNotificationsResource } from "@/stores/notifications-store";
 
 /**
  * Pro 31 — notifications.
@@ -66,33 +66,25 @@ const KIND_ICON: Record<ProNotificationKind, React.ReactNode> = {
 export default function ProNotificationsPage() {
   const proId = React.useMemo(() => currentProId(), []);
   const [filter, setFilter] = React.useState<ProNotificationFilter>("all");
-  const [rows, setRows] = React.useState<ProNotification[] | null>(null);
-  const [failed, setFailed] = React.useState(false);
+  const { data: rows, status, ensure, set } = useProNotificationsResource(filter);
+  const failed = status === "error";
 
-  const load = React.useCallback(() => {
-    setFailed(false);
-    setRows(null);
-    let cancelled = false;
-    void getProNotifications(proId, filter)
-      .then((r) => {
-        if (!cancelled) setRows(r);
-      })
-      .catch(() => {
-        if (!cancelled) setFailed(true);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [proId, filter]);
-
-  React.useEffect(() => load(), [load]);
+  React.useEffect(() => { void ensure(); }, [ensure]);
 
   const unread = (rows ?? []).filter((r) => !r.read).length;
 
   const markAll = async () => {
     try {
       await markAllProNotificationsRead(proId);
-      setRows((current) => current?.map((r) => ({ ...r, read: true })) ?? null);
+      // Order matters: `invalidateNotificationsCaches` clears every
+      // filter's cache including this one, so it runs FIRST — then
+      // `set()` writes the optimistic read-true rows back in for this
+      // filter. The other order would wipe out the update it just made.
+      // Every OTHER filter (and the shell's bell count) is left genuinely
+      // invalidated rather than guessed at, since one notification can
+      // sit under "all" and under its own kind at once.
+      invalidateNotificationsCaches();
+      if (rows !== null) set(rows.map((r) => ({ ...r, read: true })));
       toast.success("All marked as read.");
     } catch {
       toast.error("Could not mark them read. Try again.");
@@ -103,14 +95,19 @@ export default function ProNotificationsPage() {
     if (!row.read) {
       // Applied locally first: the row should dim as the pro taps it, not
       // after a round trip they have already navigated away from.
-      setRows(
-        (current) =>
-          current?.map((r) => (r.id === row.id ? { ...r, read: true } : r)) ??
-          null,
-      );
-      void markProNotificationRead(proId, row.id).catch(() => {
-        // Not worth telling the pro about. The next load corrects it.
-      });
+      const optimistic = rows?.map((r) => (r.id === row.id ? { ...r, read: true } : r)) ?? null;
+      if (optimistic !== null) set(optimistic);
+      void markProNotificationRead(proId, row.id)
+        .then(() => {
+          // Same ordering rule as `markAll` — invalidate first, then
+          // reassert this filter's already-correct optimistic rows so the
+          // blanket sweep doesn't wipe them back out.
+          invalidateNotificationsCaches();
+          if (optimistic !== null) set(optimistic);
+        })
+        .catch(() => {
+          // Not worth telling the pro about. The next load corrects it.
+        });
     }
   };
 
@@ -148,7 +145,7 @@ export default function ProNotificationsPage() {
           <ErrorState
             title="Could not load notifications"
             description="Check your connection and try again."
-            action={{ label: "Try again", onClick: load }}
+            action={{ label: "Try again", onClick: () => void ensure() }}
           />
         </div>
       ) : rows === null ? (

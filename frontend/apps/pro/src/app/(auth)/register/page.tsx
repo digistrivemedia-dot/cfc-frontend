@@ -3,8 +3,9 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { IoArrowForwardOutline, IoSearchOutline } from "react-icons/io5";
-import { getRegisterableServices, getServiceAreas, sendProOtp } from "@cfc/mocks";
+import { getRegisterableServices, sendProOtp } from "@cfc/mocks";
 import { saveRegistrationDraft } from "@/lib/pro-session";
+import { useServiceAreasResource } from "@/stores/profile-store";
 import {
   Badge,
   Button,
@@ -61,7 +62,7 @@ export default function ProRegisterPage() {
   const [query, setQuery] = React.useState("");
 
   const [services, setServices] = React.useState<Service[] | null>(null);
-  const [areas, setAreas] = React.useState<string[] | null>(null);
+  const { data: areas, status: areasStatus, ensure: ensureAreas, clear: clearAreas } = useServiceAreasResource();
   const [busy, setBusy] = React.useState(false);
   /**
    * Whether the lists failed to load, and a counter to retry them.
@@ -72,29 +73,38 @@ export default function ProRegisterPage() {
    * and since `valid` requires an area, Continue could never enable no matter
    * what the pro typed. A toast that has since faded was the only trace.
    */
-  const [loadFailed, setLoadFailed] = React.useState(false);
+  const [servicesFailed, setServicesFailed] = React.useState(false);
+  const loadFailed = servicesFailed || areasStatus === "error";
   const [reloadKey, setReloadKey] = React.useState(0);
 
   React.useEffect(() => {
     let cancelled = false;
-    setLoadFailed(false);
-    void Promise.all([getRegisterableServices(), getServiceAreas()])
-      .then(([s, a]) => {
-        if (cancelled) return;
-        setServices(s);
-        setAreas(a);
+    setServicesFailed(false);
+    void getRegisterableServices()
+      .then((s) => {
+        if (!cancelled) setServices(s);
       })
       .catch(() => {
         if (cancelled) return;
         setServices([]);
-        setAreas([]);
-        setLoadFailed(true);
+        setServicesFailed(true);
         toast.error("Could not load the service list. Check your connection.");
       });
     return () => {
       cancelled = true;
     };
   }, [reloadKey]);
+
+  React.useEffect(() => { void ensureAreas(); }, [ensureAreas]);
+
+  // `ensure()` never rejects — a failed fetch resolves into `status` rather
+  // than throwing, so this is the only way to still toast on failure the
+  // way the original fetch-and-catch did.
+  React.useEffect(() => {
+    if (areasStatus === "error") {
+      toast.error("Could not load the service list. Check your connection.");
+    }
+  }, [areasStatus]);
 
   const digits = phone.replace(/\D/g, "");
   const nameValid = name.trim().length >= 3;
@@ -406,7 +416,8 @@ export default function ProRegisterPage() {
                   className="mt-2 w-full"
                   onClick={() => {
                     setServices(null);
-                    setAreas(null);
+                    clearAreas();
+                    void ensureAreas();
                     setReloadKey((n) => n + 1);
                   }}
                 >

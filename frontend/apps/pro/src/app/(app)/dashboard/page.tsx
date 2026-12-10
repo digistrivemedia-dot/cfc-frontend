@@ -3,7 +3,6 @@
 import * as React from "react";
 import Link from "next/link";
 import { IoArrowForwardOutline, IoBriefcaseOutline, IoCalendarOutline, IoCallOutline, IoCheckmarkCircleOutline, IoChevronForwardOutline, IoHelpBuoyOutline, IoLocationOutline, IoNavigateOutline, IoPowerOutline, IoStarOutline, IoWalletOutline } from "react-icons/io5";
-import { getProActiveJobs, getProDayStats } from "@cfc/mocks";
 import {
   PRO_JOB_STATUS_LABEL,
   SETTLEMENT_DAYS,
@@ -18,7 +17,9 @@ import {
   cn,
   formatCurrency,
 } from "@cfc/ui";
-import { currentProId, useOnlineState } from "@/lib/pro-session";
+import { useOnlineState } from "@/lib/pro-session";
+import { useDayStatsResource } from "@/stores/profile-store";
+import { useActiveJobsResource } from "@/stores/jobs-store";
 
 /**
  * Pro 10 — the dashboard.
@@ -45,32 +46,14 @@ import { currentProId, useOnlineState } from "@/lib/pro-session";
  */
 
 export default function ProDashboardPage() {
-  const proId = React.useMemo(() => currentProId(), []);
-
-  const [stats, setStats] = React.useState<ProDayStats | null>(null);
-  const [jobs, setJobs] = React.useState<ProJob[] | null>(null);
-  const [failed, setFailed] = React.useState(false);
+  const { data: stats, status: statsStatus, ensure: ensureStats } = useDayStatsResource();
+  const { data: jobs, status: jobsStatus, ensure: ensureJobs } = useActiveJobsResource();
+  const failed = statsStatus === "error" || jobsStatus === "error";
 
   const load = React.useCallback(() => {
-    setFailed(false);
-    setStats(null);
-    setJobs(null);
-
-    let cancelled = false;
-    void Promise.all([getProDayStats(proId), getProActiveJobs(proId)])
-      .then(([s, j]) => {
-        if (cancelled) return;
-        setStats(s);
-        setJobs(j);
-      })
-      .catch(() => {
-        if (!cancelled) setFailed(true);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [proId]);
+    void ensureStats();
+    void ensureJobs();
+  }, [ensureStats, ensureJobs]);
 
   React.useEffect(() => load(), [load]);
 

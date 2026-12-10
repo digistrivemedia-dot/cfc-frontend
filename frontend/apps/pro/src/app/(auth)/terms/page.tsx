@@ -3,18 +3,12 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { IoArrowForwardOutline } from "react-icons/io5";
-import {
-  PENALTY_AMOUNTS_NOT_SET,
-  acceptTerms,
-  getGoldenRules,
-  getPenaltyStructure,
-  type GoldenRule,
-  type PenaltyStep,
-} from "@cfc/mocks";
+import { PENALTY_AMOUNTS_NOT_SET, acceptTerms } from "@cfc/mocks";
 import { ApiError } from "@cfc/types";
 import { Button, Checkbox, Skeleton, cn, toast } from "@cfc/ui";
 import { GoldenRules, PenaltyStructure } from "@/components/conduct-rules";
 import { OnboardingShell } from "@/components/onboarding-shell";
+import { useGoldenRulesResource, usePenaltyStructureResource } from "@/stores/conduct-store";
 
 /**
  * Pro 8 — the Partner Code of Conduct.
@@ -50,27 +44,24 @@ import { OnboardingShell } from "@/components/onboarding-shell";
 export default function ProTermsPage() {
   const router = useRouter();
 
-  const [rules, setRules] = React.useState<GoldenRule[] | null>(null);
-  const [penalties, setPenalties] = React.useState<PenaltyStep[] | null>(null);
+  const { data: rules, status: rulesStatus, ensure: ensureRules } = useGoldenRulesResource();
+  const { data: penalties, status: penaltiesStatus, ensure: ensurePenalties } = usePenaltyStructureResource();
   const [proof, setProof] = React.useState(false);
   const [consequences, setConsequences] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
 
   React.useEffect(() => {
-    let cancelled = false;
-    void Promise.all([getGoldenRules(), getPenaltyStructure()])
-      .then(([r, p]) => {
-        if (cancelled) return;
-        setRules(r);
-        setPenalties(p);
-      })
-      .catch(() => {
-        if (!cancelled) toast.error("Could not load the terms. Try again.");
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+    void ensureRules();
+    void ensurePenalties();
+  }, [ensureRules, ensurePenalties]);
+
+  // `ensure()` never rejects — a failed fetch resolves into `status`
+  // rather than throwing.
+  React.useEffect(() => {
+    if (rulesStatus === "error" || penaltiesStatus === "error") {
+      toast.error("Could not load the terms. Try again.");
+    }
+  }, [rulesStatus, penaltiesStatus]);
 
   const accepted = proof && consequences;
 

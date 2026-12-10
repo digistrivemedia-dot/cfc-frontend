@@ -3,11 +3,7 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { IoArrowForwardOutline, IoCameraOutline, IoInformationCircleOutline } from "react-icons/io5";
-import {
-  getServiceAreas,
-  saveProfileSetup,
-  uploadProfilePhoto,
-} from "@cfc/mocks";
+import { saveProfileSetup, uploadProfilePhoto } from "@cfc/mocks";
 import { ApiError } from "@cfc/types";
 import {
   Button,
@@ -24,6 +20,7 @@ import {
   OnboardingCard,
   OnboardingShell,
 } from "@/components/onboarding-shell";
+import { useServiceAreasResource } from "@/stores/profile-store";
 
 /**
  * Pro 5 — profile setup.
@@ -54,22 +51,18 @@ export default function ProProfileSetupPage() {
   const [years, setYears] = React.useState("");
   const [bio, setBio] = React.useState("");
   const [areas, setAreas] = React.useState<string[]>([]);
-  const [allAreas, setAllAreas] = React.useState<string[]>([]);
+  const { data: allAreasData, status: areasStatus, ensure: ensureAreas } = useServiceAreasResource();
+  const allAreas = allAreasData ?? [];
   const [busy, setBusy] = React.useState(false);
 
+  React.useEffect(() => { void ensureAreas(); }, [ensureAreas]);
+
+  // `ensure()` never rejects — a failed fetch resolves into `status`
+  // rather than throwing, so this is the only way to still toast on
+  // failure the way the original fetch-and-catch did.
   React.useEffect(() => {
-    let cancelled = false;
-    void getServiceAreas()
-      .then((list) => {
-        if (!cancelled) setAllAreas(list);
-      })
-      .catch(() => {
-        if (!cancelled) toast.error("Could not load the area list.");
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+    if (areasStatus === "error") toast.error("Could not load the area list.");
+  }, [areasStatus]);
 
   const yearsNum = Number(years);
   const yearsValid =

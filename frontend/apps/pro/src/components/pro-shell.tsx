@@ -4,10 +4,11 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { IoBriefcaseOutline, IoChevronForwardOutline, IoGridOutline, IoHelpBuoyOutline, IoNotificationsOutline, IoPersonOutline, IoShieldOutline, IoWalletOutline } from "react-icons/io5";
-import { getUnreadNotificationCount, tokenActor } from "@cfc/mocks";
+import { tokenActor } from "@cfc/mocks";
 import { Avatar, AvatarFallback, Switch, cn, initials } from "@cfc/ui";
 import { Logo } from "@/components/logo";
 import { useOnlineState } from "@/lib/pro-session";
+import { useUnreadCountResource } from "@/stores/notifications-store";
 
 /**
  * The Pro app's navigation shell.
@@ -377,21 +378,13 @@ function OnlinePill() {
  * that nothing keeps current is a number that will be wrong.
  */
 function NotificationBell() {
-  const [unread, setUnread] = React.useState(0);
+  // Shared with the notifications page via `invalidateNotificationsCaches` —
+  // marking something read there now clears this dot without needing a
+  // full reload, which it could not do when this was its own isolated fetch.
+  const { data, ensure } = useUnreadCountResource();
+  const unread = data ?? 0;
 
-  React.useEffect(() => {
-    let cancelled = false;
-    getUnreadNotificationCount()
-      .then((n) => {
-        if (!cancelled) setUnread(n);
-      })
-      .catch(() => {
-        // A failed count must not take the navigation down with it.
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  React.useEffect(() => { void ensure(); }, [ensure]);
 
   return (
     <Link

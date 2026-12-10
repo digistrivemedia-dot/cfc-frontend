@@ -3,8 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { IoArrowBackOutline, IoCallOutline, IoDocumentTextOutline, IoShieldCheckmarkOutline, IoWarningOutline } from "react-icons/io5";
-import { getMyProProfile } from "@cfc/mocks";
-import type { ProOwnProfile, ProOwnWarning } from "@cfc/mocks";
+import type { ProOwnWarning } from "@cfc/mocks";
 import {
   Button,
   EmptyState,
@@ -14,7 +13,7 @@ import {
   cn,
   formatCurrency,
 } from "@cfc/ui";
-import { currentProId } from "@/lib/pro-session";
+import { useProfileResource } from "@/stores/profile-store";
 
 /**
  * Pro 34 — warnings and penalties.
@@ -50,33 +49,11 @@ import { currentProId } from "@/lib/pro-session";
 const AUTO_BLOCK_RATING = 2.5;
 
 export default function ProWarningsPage() {
-  const proId = React.useMemo(() => currentProId(), []);
+  const { data: pro, status, ensure } = useProfileResource();
+  const warnings = pro?.warnings ?? null;
+  const failed = status === "error";
 
-  const [pro, setPro] = React.useState<ProOwnProfile | null>(null);
-  const [warnings, setWarnings] = React.useState<ProOwnWarning[] | null>(null);
-  const [failed, setFailed] = React.useState(false);
-
-  const load = React.useCallback(() => {
-    setFailed(false);
-    let cancelled = false;
-    // One request, and neither half is an admin route. `getProWarnings` hit
-    // `/admin/pros/warnings` — there was no pro-side warnings route at all, so
-    // a pro could not read their own discipline record.
-    void getMyProProfile()
-      .then((me) => {
-        if (cancelled) return;
-        setPro(me);
-        setWarnings(me.warnings);
-      })
-      .catch(() => {
-        if (!cancelled) setFailed(true);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [proId]);
-
-  React.useEffect(() => load(), [load]);
+  React.useEffect(() => { void ensure(); }, [ensure]);
 
   // Above every early return. This memo previously sat below the `failed`
   // branch, so a failed fetch changed the hook count between renders and React
@@ -101,7 +78,7 @@ export default function ProWarningsPage() {
           <ErrorState
             title="Could not load your warnings"
             description="Check your connection and try again."
-            action={{ label: "Try again", onClick: load }}
+            action={{ label: "Try again", onClick: () => void ensure() }}
           />
         </div>
       </div>

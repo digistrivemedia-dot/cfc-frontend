@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { IoArrowBackOutline, IoCheckmarkCircleOutline, IoTimeOutline, IoWarningOutline } from "react-icons/io5";
-import { getPendingSettlements, type PendingSettlement } from "@cfc/mocks";
+import type { PendingSettlement } from "@cfc/mocks";
 import { SETTLEMENT_DAYS } from "@cfc/types";
 import {
   Badge,
@@ -14,7 +14,7 @@ import {
   cn,
   formatCurrency,
 } from "@cfc/ui";
-import { currentProId } from "@/lib/pro-session";
+import { usePendingSettlementsResource } from "@/stores/earnings-store";
 
 /**
  * Pro 25 — pending payments.
@@ -45,27 +45,10 @@ import { currentProId } from "@/lib/pro-session";
  */
 
 export default function ProPendingPage() {
-  const proId = React.useMemo(() => currentProId(), []);
-  const [rows, setRows] = React.useState<PendingSettlement[] | null>(null);
-  const [failed, setFailed] = React.useState(false);
+  const { data: rows, status, ensure } = usePendingSettlementsResource();
+  const failed = status === "error";
 
-  const load = React.useCallback(() => {
-    setFailed(false);
-    setRows(null);
-    let cancelled = false;
-    void getPendingSettlements(proId)
-      .then((r) => {
-        if (!cancelled) setRows(r);
-      })
-      .catch(() => {
-        if (!cancelled) setFailed(true);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [proId]);
-
-  React.useEffect(() => load(), [load]);
+  React.useEffect(() => { void ensure(); }, [ensure]);
 
   // Overdue first, then whatever is due soonest. A pro scanning this list is
   // looking for a problem, so the problems go at the top.
@@ -107,7 +90,7 @@ export default function ProPendingPage() {
           <ErrorState
             title="Could not load pending payments"
             description="Check your connection and try again."
-            action={{ label: "Try again", onClick: load }}
+            action={{ label: "Try again", onClick: () => void ensure() }}
           />
         </div>
       ) : sorted === null ? (

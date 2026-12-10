@@ -17,6 +17,7 @@ import {
   toast,
 } from "@cfc/ui";
 import { RequireAccount } from "@/components/require-account";
+import { invalidateBookingsCaches } from "@/stores/bookings-store";
 
 /**
  * Customer 30 — Rate and review.
@@ -66,6 +67,7 @@ function ReviewPageInner() {
     submitReview({ bookingId: id, rating, body: body.trim(), chips })
       .then((result) => {
         if (result.ok) {
+          invalidateBookingsCaches();
           setDone(true);
           return;
         }

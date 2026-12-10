@@ -8,7 +8,6 @@ import { IoArrowBackOutline, IoCheckmarkOutline, IoLocationOutline, IoAddOutline
 import {
   createBooking,
   getAddresses,
-  getConsumerProfile,
   getService,
   getSlots,
   priceBooking,
@@ -47,6 +46,8 @@ import {
 import { RequireAccount } from "@/components/require-account";
 import { AddressSheet } from "@/components/address-sheet";
 import { useCart } from "@/lib/cart";
+import { useProfileResource } from "@/stores/profile-store";
+import { invalidateBookingsCaches } from "@/stores/bookings-store";
 
 /**
  * Customer 15, 16, 17 — when, and where.
@@ -126,7 +127,8 @@ function BookInner() {
   const [discountPaise, setDiscountPaise] = React.useState(0);
   const [couponOpen, setCouponOpen] = React.useState(false);
   const [method, setMethod] = React.useState<PaymentMethod>("upi");
-  const [walletPaise, setWalletPaise] = React.useState(0);
+  const { data: profile, ensure: ensureProfile } = useProfileResource();
+  const walletPaise = profile?.walletPaise ?? 0;
   const [paying, setPaying] = React.useState(false);
   const [reference, setReference] = React.useState<string | null>(null);
 
@@ -149,11 +151,7 @@ function BookInner() {
    */
   const quantityFromCart = inCart(serviceId);
 
-  React.useEffect(() => {
-    getConsumerProfile()
-      .then((profile) => setWalletPaise(profile.walletPaise))
-      .catch(() => setWalletPaise(0));
-  }, []);
+  React.useEffect(() => { void ensureProfile(); }, [ensureProfile]);
 
   React.useEffect(() => {
     getService(serviceId)
@@ -385,6 +383,7 @@ function BookInner() {
     })
       .then((result) => {
         setReference(result.reference);
+        invalidateBookingsCaches();
         // Booked, so it leaves the basket. Otherwise a customer who came from
         // the cart returns to find the job they just paid for still sitting
         // there, and books it twice.

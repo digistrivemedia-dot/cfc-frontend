@@ -40,6 +40,7 @@ import {
   toast,
 } from "@cfc/ui";
 import { RequireAccount } from "@/components/require-account";
+import { invalidateBookingsCaches } from "@/stores/bookings-store";
 
 /**
  * Customer 22, 23, 24 — a quotation received, decided, and confirmed.
@@ -96,6 +97,7 @@ function QuotationPageInner() {
       .then(() => {
         toast.success("Approved. Read your code to the professional to begin.");
         setConfirmAccept(false);
+        invalidateBookingsCaches();
         // Reloaded rather than merged: the response carries the start code, and
         // one source for it is better than two.
         load();
@@ -114,6 +116,7 @@ function QuotationPageInner() {
       .then(() => {
         toast.success("Quotation declined");
         setConfirmDecline(false);
+        invalidateBookingsCaches();
         load();
       })
       .catch(() => toast.error("We could not decline that. Try again."))

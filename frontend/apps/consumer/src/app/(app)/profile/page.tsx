@@ -14,11 +14,7 @@ import {
   IoLocationOutline,
   IoShareSocialOutline,
 } from "react-icons/io5";
-import {
-  getConsumerProfile,
-  getMyBookingCounts,
-  updateConsumerProfile,
-} from "@cfc/mocks";
+import { updateConsumerProfile } from "@cfc/mocks";
 import type { ConsumerProfile } from "@cfc/types";
 import {
   Avatar,
@@ -42,6 +38,8 @@ import {
 } from "@cfc/ui";
 import { RequireAccount } from "@/components/require-account";
 import { useSession } from "@/lib/session";
+import { useProfileResource } from "@/stores/profile-store";
+import { useBookingCountsResource } from "@/stores/bookings-store";
 
 /**
  * Customer 33, 34, 35 — profile, editing it, and saved addresses.
@@ -59,25 +57,20 @@ import { useSession } from "@/lib/session";
 function ProfilePageInner() {
   const router = useRouter();
   const { signOut } = useSession();
-  const [profile, setProfile] = React.useState<ConsumerProfile | null>(null);
-  const [completedCount, setCompletedCount] = React.useState<number | null>(null);
-  const [error, setError] = React.useState(false);
+  const { data: profile, status, ensure: ensureProfile, set: setProfileData } = useProfileResource();
+  const { data: counts, ensure: ensureCounts } = useBookingCountsResource();
+  const completedCount = counts?.completed ?? null;
   const [editOpen, setEditOpen] = React.useState(false);
 
-  const load = React.useCallback(() => {
-    setError(false);
-    getConsumerProfile().then(setProfile).catch(() => setError(true));
-    getMyBookingCounts().then((c) => setCompletedCount(c.completed)).catch(() => {});
-  }, []);
+  React.useEffect(() => { void ensureProfile(); }, [ensureProfile]);
+  React.useEffect(() => { void ensureCounts(); }, [ensureCounts]);
 
-  React.useEffect(() => load(), [load]);
-
-  if (error) {
+  if (status === "error") {
     return (
       <div className="mx-auto max-w-screen-md px-4 py-12 md:px-6">
         <ErrorState
           title="We could not load your profile"
-          action={{ label: "Try again", onClick: load }}
+          action={{ label: "Try again", onClick: () => void ensureProfile() }}
         />
       </div>
     );
@@ -228,7 +221,7 @@ function ProfilePageInner() {
         onOpenChange={setEditOpen}
         profile={profile}
         onSaved={(next) => {
-          setProfile(next);
+          setProfileData(next);
           setEditOpen(false);
         }}
       />

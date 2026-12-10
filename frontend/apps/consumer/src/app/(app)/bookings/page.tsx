@@ -5,7 +5,6 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { IoCalendarOutline, IoHomeOutline, IoLocationOutline, IoPersonOutline, IoStarOutline } from "react-icons/io5";
-import { getMyBookingCounts, getMyBookings } from "@cfc/mocks";
 import type { BookingStatus, ConsumerBooking } from "@cfc/types";
 import type { BookingTab } from "@cfc/mocks";
 import {
@@ -19,6 +18,7 @@ import {
   formatTime,
 } from "@cfc/ui";
 import { RequireAccount } from "@/components/require-account";
+import { useBookingCountsResource, useBookingsResource } from "@/stores/bookings-store";
 
 /**
  * Customer 25 — My bookings.
@@ -64,22 +64,14 @@ function BookingsInner() {
   const params = useSearchParams();
   const tab = (params.get("tab") as BookingTab | null) ?? "upcoming";
 
-  const [rows, setRows] = React.useState<ConsumerBooking[] | null>(null);
-  const [counts, setCounts] = React.useState<Record<BookingTab, number> | null>(
-    null,
-  );
-  const [error, setError] = React.useState(false);
+  const { data: rows, status: rowsStatus, ensure: ensureRows } = useBookingsResource(tab);
+  const { data: counts, status: countsStatus, ensure: ensureCounts } = useBookingCountsResource();
+  const error = rowsStatus === "error" || countsStatus === "error";
 
   const load = React.useCallback(() => {
-    setError(false);
-    setRows(null);
-    Promise.all([getMyBookings(tab), getMyBookingCounts()])
-      .then(([list, c]) => {
-        setRows(list);
-        setCounts(c);
-      })
-      .catch(() => setError(true));
-  }, [tab]);
+    void ensureRows();
+    void ensureCounts();
+  }, [ensureRows, ensureCounts]);
 
   React.useEffect(() => load(), [load]);
 

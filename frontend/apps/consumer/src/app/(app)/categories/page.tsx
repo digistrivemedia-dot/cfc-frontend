@@ -6,7 +6,6 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { AirVent, Bath, Brush, Bug, Droplets, Hammer, HeartPulse, Home as HomeIcon, Scissors, Sparkles, WashingMachine } from "lucide-react";
 import { IoArrowForwardOutline, IoCheckmarkOutline, IoChevronDownOutline, IoChevronForwardOutline, IoStarOutline } from "react-icons/io5";
-import { getServices, getSubCategories } from "@cfc/mocks";
 import type { ServiceDetail, SubCategory } from "@cfc/types";
 import {
   EmptyState,
@@ -16,6 +15,7 @@ import {
   formatCurrency,
 } from "@cfc/ui";
 import { ServiceCard } from "@/components/service-card";
+import { useServicesResource, useSubCategoriesResource } from "@/stores/catalogue-store";
 
 /**
  * Customer 10 and 11.
@@ -85,21 +85,27 @@ function CategoriesInner() {
     ? (params.get("sort") as SortKey)
     : "relevance";
 
-  const [subs, setSubs] = React.useState<SubCategory[] | null>(null);
-  const [services, setServices] = React.useState<ServiceDetail[] | null>(null);
-  const [error, setError] = React.useState(false);
+  const { data: rawSubs, status: subsStatus, ensure: ensureSubs } = useSubCategoriesResource();
+  const { data: rawServices, status: servicesStatus, ensure: ensureServices } = useServicesResource();
 
-  const load = React.useCallback(() => {
-    setError(false);
-    Promise.all([getSubCategories(), getServices()])
-      .then(([sc, s]) => {
-        setSubs(sc.filter((x) => x.active));
-        setServices(s.filter((x) => x.active));
-      })
-      .catch(() => setError(true));
-  }, []);
+  React.useEffect(() => {
+    void ensureSubs();
+    void ensureServices();
+  }, [ensureSubs, ensureServices]);
 
-  React.useEffect(() => load(), [load]);
+  const subs = React.useMemo(
+    () => (rawSubs ? rawSubs.filter((x) => x.active) : null),
+    [rawSubs],
+  );
+  const services = React.useMemo(
+    () => (rawServices ? rawServices.filter((x) => x.active) : null),
+    [rawServices],
+  );
+  const error = subsStatus === "error" || servicesStatus === "error";
+  const retry = () => {
+    void ensureSubs();
+    void ensureServices();
+  };
 
   if (error) {
     return (
@@ -107,7 +113,7 @@ function CategoriesInner() {
         <ErrorState
           title="We could not load the catalogue"
           description="Check your connection and try again."
-          action={{ label: "Try again", onClick: load }}
+          action={{ label: "Try again", onClick: retry }}
         />
       </div>
     );

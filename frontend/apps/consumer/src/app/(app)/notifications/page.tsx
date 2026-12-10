@@ -6,11 +6,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { BellOff, CalendarCheck, FileText, Tag } from "lucide-react";
 import { IoCheckmarkDoneOutline, IoTimeOutline } from "react-icons/io5";
-import {
-  getNotifications,
-  markAllNotificationsRead,
-  markNotificationRead,
-} from "@cfc/mocks";
+import { markAllNotificationsRead, markNotificationRead } from "@cfc/mocks";
 import type { NotificationFilter } from "@cfc/mocks";
 import type { AppNotification } from "@cfc/types";
 import {
@@ -23,6 +19,10 @@ import {
 } from "@cfc/ui";
 import { RequireAccount } from "@/components/require-account";
 import { ScreenHeader } from "@/components/screen-header";
+import {
+  invalidateNotificationsCaches,
+  useNotificationsResource,
+} from "@/stores/notifications-store";
 
 /**
  * Customer 39 — Notifications.
@@ -65,31 +65,30 @@ function NotificationsInner() {
   const params = useSearchParams();
   const filter = (params.get("kind") as NotificationFilter | null) ?? "all";
 
-  const [rows, setRows] = React.useState<AppNotification[] | null>(null);
-  const [error, setError] = React.useState(false);
+  const { data: rows, status, ensure } = useNotificationsResource(filter);
   const [busy, setBusy] = React.useState(false);
+  const error = status === "error";
 
-  const load = React.useCallback(() => {
-    setError(false);
-    setRows(null);
-    getNotifications(filter).then(setRows).catch(() => setError(true));
-  }, [filter]);
-
-  React.useEffect(() => load(), [load]);
+  React.useEffect(() => { void ensure(); }, [ensure]);
 
   const unread = rows?.filter((n) => !n.read).length ?? 0;
 
   const open = (n: AppNotification) => {
     // Marked read on the way out, not on render: a customer who scrolls past
     // something has not dealt with it.
-    if (!n.read) void markNotificationRead(n.id);
+    if (!n.read) {
+      void markNotificationRead(n.id).then(invalidateNotificationsCaches);
+    }
     if (n.href !== null) router.push(n.href);
   };
 
   const markAll = () => {
     setBusy(true);
     markAllNotificationsRead()
-      .then(load)
+      .then(() => {
+        invalidateNotificationsCaches();
+        void ensure();
+      })
       .finally(() => setBusy(false));
   };
 
@@ -98,7 +97,7 @@ function NotificationsInner() {
       <div className="mx-auto max-w-screen-md px-4 py-12 md:px-6">
         <ErrorState
           title="We could not load your notifications"
-          action={{ label: "Try again", onClick: load }}
+          action={{ label: "Try again", onClick: () => void ensure() }}
         />
       </div>
     );

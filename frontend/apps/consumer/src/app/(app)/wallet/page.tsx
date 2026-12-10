@@ -6,11 +6,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowDownLeft, ArrowUpRight, RotateCcw, Wallet as WalletIcon } from "lucide-react";
 import { IoGiftOutline, IoAddOutline } from "react-icons/io5";
-import {
-  addMoney,
-  getWalletBalance,
-  getWalletTransactions,
-} from "@cfc/mocks";
+import { addMoney } from "@cfc/mocks";
 import type { WalletFilter } from "@cfc/mocks";
 import type { WalletTransaction } from "@cfc/types";
 import {
@@ -33,6 +29,11 @@ import {
 } from "@cfc/ui";
 import { RequireAccount } from "@/components/require-account";
 import { ScreenHeader } from "@/components/screen-header";
+import {
+  invalidateWalletCaches,
+  useWalletBalanceResource,
+  useWalletTransactionsResource,
+} from "@/stores/wallet-store";
 
 /**
  * Customer 36 and 37 — the wallet, and its full statement.
@@ -69,23 +70,22 @@ function WalletInner() {
   const params = useSearchParams();
   const filter = (params.get("show") as WalletFilter | null) ?? "all";
 
-  const [balance, setBalance] = React.useState<number | null>(null);
-  const [rows, setRows] = React.useState<WalletTransaction[] | null>(null);
-  const [error, setError] = React.useState(false);
+  const { data: balance, status: balanceStatus, ensure: ensureBalance } = useWalletBalanceResource();
+  const { data: rows, status: rowsStatus, ensure: ensureRows } = useWalletTransactionsResource(filter);
   const [addOpen, setAddOpen] = React.useState(false);
+  const error = balanceStatus === "error" || rowsStatus === "error";
 
   const load = React.useCallback(() => {
-    setError(false);
-    setRows(null);
-    Promise.all([getWalletBalance(), getWalletTransactions(filter)])
-      .then(([b, t]) => {
-        setBalance(b);
-        setRows(t);
-      })
-      .catch(() => setError(true));
-  }, [filter]);
+    void ensureBalance();
+    void ensureRows();
+  }, [ensureBalance, ensureRows]);
 
   React.useEffect(() => load(), [load]);
+
+  const addedMoney = () => {
+    invalidateWalletCaches();
+    load();
+  };
 
   if (error) {
     return (
@@ -216,7 +216,7 @@ function WalletInner() {
       <AddMoneySheet
         open={addOpen}
         onOpenChange={setAddOpen}
-        onAdded={load}
+        onAdded={addedMoney}
       />
       </div>
     </div>

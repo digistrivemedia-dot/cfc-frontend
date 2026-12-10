@@ -2,8 +2,7 @@
 
 import * as React from "react";
 import { IoHomeOutline } from "react-icons/io5";
-import { getServices } from "@cfc/mocks";
-import type { ServiceDetail } from "@cfc/types";
+import { useServicesResource } from "@/stores/catalogue-store";
 import { AppHeader } from "./app-header";
 import { SiteFooter } from "./site-footer";
 import type { CategoryTile } from "./use-catalogue";
@@ -24,41 +23,34 @@ import "../../styles/landing/index.css";
  * with the markup that needs it.
  */
 export function AppShell({ children }: { children: React.ReactNode }) {
-  const [tiles, setTiles] = React.useState<CategoryTile[]>([]);
+  // The footer lists the first six sub-categories, shared with every other
+  // screen's catalogue read via `useServicesResource` rather than fetched
+  // here on its own.
+  const { data: services, ensure: ensureServices } = useServicesResource();
+  React.useEffect(() => { void ensureServices(); }, [ensureServices]);
 
-  // The footer lists the first six sub-categories. Read once here so every
-  // screen in the group shows the same six without fetching its own.
-  React.useEffect(() => {
-    let cancelled = false;
-    getServices()
-      .then((rows: ServiceDetail[]) => {
-        if (cancelled) return;
-        const seen = new Set<string>();
-        const out: CategoryTile[] = [];
-        for (const s of rows) {
-          if (!s.active || seen.has(s.subCategoryName)) continue;
-          seen.add(s.subCategoryName);
-          out.push({
-            name: s.subCategoryName,
-            label: s.subCategoryName,
-            icon: IoHomeOutline,
-            priceLabel: "",
-            href: `/categories?sub=${encodeURIComponent(s.subCategoryName)}`,
-            serviceCount: 0,
-            badge: null,
-          });
-          if (out.length === 6) break;
-        }
-        setTiles(out);
-      })
-      .catch(() => {
-        // A failed catalogue read must not take the chrome down. The footer's
-        // Services column renders empty; every other link is static.
+  const tiles = React.useMemo<CategoryTile[]>(() => {
+    // A failed/pending catalogue read must not take the chrome down. The
+    // footer's Services column renders empty; every other link is static.
+    if (services === null) return [];
+    const seen = new Set<string>();
+    const out: CategoryTile[] = [];
+    for (const s of services) {
+      if (!s.active || seen.has(s.subCategoryName)) continue;
+      seen.add(s.subCategoryName);
+      out.push({
+        name: s.subCategoryName,
+        label: s.subCategoryName,
+        icon: IoHomeOutline,
+        priceLabel: "",
+        href: `/categories?sub=${encodeURIComponent(s.subCategoryName)}`,
+        serviceCount: 0,
+        badge: null,
       });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+      if (out.length === 6) break;
+    }
+    return out;
+  }, [services]);
 
   return (
     <>

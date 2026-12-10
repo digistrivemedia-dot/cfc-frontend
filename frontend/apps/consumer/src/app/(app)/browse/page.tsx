@@ -14,20 +14,14 @@ import {
 import {
   getActiveBooking,
   getBanners,
-  getCategories,
-  getConsumerProfile,
   getRebookable,
   getReviews,
-  getServices,
-  getSubCategories,
 } from "@cfc/mocks";
 import type {
   Banner,
   ConsumerBooking,
-  ConsumerProfile,
   Review,
   ServiceDetail,
-  SubCategory,
 } from "@cfc/types";
 import {
   EmptyState,
@@ -49,6 +43,8 @@ import { JoinAsPro } from "@/components/home/join-as-pro";
 import { CategoryGrid } from "@/components/home/category-grid";
 import { ServiceListRow } from "@/components/home/service-list-row";
 import { ScreenHeader } from "@/components/screen-header";
+import { useProfileResource } from "@/stores/profile-store";
+import { useServicesResource, useSubCategoriesResource } from "@/stores/catalogue-store";
 import { TILE_META, type CategoryTile } from "@/app/(home)/use-catalogue";
 import { useSession } from "@/lib/session";
 
@@ -154,27 +150,35 @@ interface Rebookable {
 }
 
 export default function HomePage() {
-  const [subCategories, setSubCategories] = React.useState<SubCategory[] | null>(
-    null,
-  );
-  const [services, setServices] = React.useState<ServiceDetail[] | null>(null);
   const [banners, setBanners] = React.useState<Banner[] | null>(null);
-  const [profile, setProfile] = React.useState<ConsumerProfile | null>(null);
   const [active, setActive] = React.useState<ConsumerBooking | null>(null);
   const [rebookable, setRebookable] = React.useState<Rebookable[] | null>(null);
   const [reviews, setReviews] = React.useState<Review[] | null>(null);
   const [error, setError] = React.useState(false);
   const [filter, setFilter] = React.useState<string | null>(null);
   const { signedIn } = useSession();
+  const { data: profile, ensure: ensureProfile } = useProfileResource();
+  const {
+    data: subCategories,
+    status: subCategoriesStatus,
+    ensure: ensureSubCategories,
+  } = useSubCategoriesResource();
+  const { data: services, status: servicesStatus, ensure: ensureServices } = useServicesResource();
+
+  React.useEffect(() => {
+    if (signedIn === true) void ensureProfile();
+  }, [signedIn, ensureProfile]);
+
+  React.useEffect(() => {
+    void ensureSubCategories();
+    void ensureServices();
+  }, [ensureSubCategories, ensureServices]);
 
   const load = React.useCallback(() => {
     if (signedIn === null) return;
     setError(false);
 
     const publicData = Promise.all([
-      getCategories(),
-      getSubCategories(),
-      getServices(),
       getBanners(),
       // Testimonials are shown to everyone, signed in or not — social proof
       // is exactly the thing a stranger deciding whether to trust the site
@@ -183,23 +187,19 @@ export default function HomePage() {
     ]);
 
     const personalData = signedIn
-      ? Promise.all([getConsumerProfile(), getActiveBooking(), getRebookable()])
+      ? Promise.all([getActiveBooking(), getRebookable()])
       : Promise.resolve(null);
 
     Promise.all([publicData, personalData])
-      .then(([[, sub, s, b, rv], personal]) => {
-        setSubCategories(sub);
-        setServices(s);
+      .then(([[b, rv], personal]) => {
         setBanners(b.filter((x) => x.active));
         setReviews(rv);
 
         if (personal) {
-          const [p, act, re] = personal;
-          setProfile(p);
+          const [act, re] = personal;
           setActive(act);
           setRebookable(re);
         } else {
-          setProfile(null);
           setActive(null);
           setRebookable(null);
         }
@@ -304,13 +304,20 @@ export default function HomePage() {
     [live],
   );
 
-  if (error) {
+  if (error || subCategoriesStatus === "error" || servicesStatus === "error") {
     return (
       <div className="mx-auto w-full max-w-wrap px-4 md:px-6 py-12">
         <ErrorState
           title="We could not load this"
           description="Check your connection and try again."
-          action={{ label: "Try again", onClick: load }}
+          action={{
+            label: "Try again",
+            onClick: () => {
+              load();
+              void ensureSubCategories();
+              void ensureServices();
+            },
+          }}
         />
       </div>
     );

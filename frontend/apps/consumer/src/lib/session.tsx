@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { getToken, signOutConsumer } from "@cfc/mocks";
+import { resetAllCaches } from "@/stores/reset-all";
 
 /**
  * Whether the visitor is signed in.
@@ -62,6 +63,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
 
   const signOut = React.useCallback(() => {
     signOutConsumer();
+    resetAllCaches();
     setSignedIn(false);
   }, []);
 

@@ -15,9 +15,9 @@ import {
   IoBrushOutline,
 } from "react-icons/io5";
 import type { IconType } from "react-icons";
-import { getServices } from "@cfc/mocks";
 import type { ServiceDetail } from "@cfc/types";
 import { formatCurrency } from "@cfc/ui";
+import { useServicesResource } from "@/stores/catalogue-store";
 
 /**
  * The real catalogue, shaped for the two ported home pages.
@@ -231,32 +231,19 @@ export interface Catalogue {
  * use, so the whole app fetches one way.
  */
 export function useCatalogue(bookedLimit = 8): Catalogue {
-  const [services, setServices] = React.useState<ServiceDetail[] | null>(null);
-  const [error, setError] = React.useState(false);
+  const { data: services, status, ensure } = useServicesResource();
 
-  React.useEffect(() => {
-    let live = true;
-    getServices()
-      .then((rows) => {
-        if (live) setServices(rows);
-      })
-      .catch(() => {
-        if (live) setError(true);
-      });
-    return () => {
-      live = false;
-    };
-  }, []);
+  React.useEffect(() => { void ensure(); }, [ensure]);
 
   return React.useMemo(
     () => ({
       tiles: services ? toTiles(services) : [],
       booked: services ? toBooked(services, bookedLimit) : [],
       serviceCount: services ? services.filter((s) => s.active).length : 0,
-      loading: services === null && !error,
-      error,
+      loading: status === "idle" || status === "loading",
+      error: status === "error",
     }),
-    [services, error, bookedLimit],
+    [services, status, bookedLimit],
   );
 }
 

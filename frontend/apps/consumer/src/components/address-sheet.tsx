@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import {
-  getConsumerProfile,
   reverseGeocode,
   saveAddress,
   type ReverseGeocode,
@@ -22,6 +21,7 @@ import {
   toast,
 } from "@cfc/ui";
 import { LocationPicker } from "@/components/location-picker";
+import { useProfileResource } from "@/stores/profile-store";
 
 /**
  * Add or edit an address. **The only one.**
@@ -81,15 +81,16 @@ export function AddressSheet({
   const [geo, setGeo] = React.useState<ReverseGeocode | null>(null);
   const [geoBusy, setGeoBusy] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
-  const [me, setMe] = React.useState<{ name: string; phone: string } | null>(
-    null,
+  const { data: fetchedProfile, ensure: ensureProfile } = useProfileResource();
+  React.useEffect(() => { void ensureProfile(); }, [ensureProfile]);
+  // Memoized, not a plain derived value: `me` sits in the effect below's
+  // dependency array, and a fresh object every render would reset the
+  // draft — wiping whatever the customer is mid-typing — on every keystroke
+  // rather than only when the fetched profile actually changes.
+  const me = React.useMemo(
+    () => (fetchedProfile ? { name: fetchedProfile.name, phone: fetchedProfile.phone } : null),
+    [fetchedProfile],
   );
-
-  React.useEffect(() => {
-    void getConsumerProfile()
-      .then((p) => setMe({ name: p.name, phone: p.phone }))
-      .catch(() => setMe(null));
-  }, []);
 
   // Reset whenever the sheet opens, so a cancelled edit does not leak into the
   // next one. Contact details pre-fill from the account for a new address.

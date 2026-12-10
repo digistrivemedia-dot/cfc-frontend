@@ -4,10 +4,9 @@ import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { IoNotificationsOutline, IoSearchOutline } from "react-icons/io5";
-import { getConsumerProfile } from "@cfc/mocks";
-import type { ConsumerProfile } from "@cfc/types";
 import { initials } from "@cfc/ui";
 import { useSession } from "@/lib/session";
+import { useProfileResource } from "@/stores/profile-store";
 import { addressLabel, useSelectedAddress } from "@/lib/selected-address";
 
 /**
@@ -24,21 +23,13 @@ import { addressLabel, useSelectedAddress } from "@/lib/selected-address";
  */
 export function MobileHomeHeader() {
   const { signedIn } = useSession();
-  const [profile, setProfile] = React.useState<ConsumerProfile | null>(null);
+  const { data: profile, ensure: ensureProfile } = useProfileResource();
   const { selected } = useSelectedAddress();
 
   React.useEffect(() => {
     if (signedIn !== true) return;
-    let live = true;
-    getConsumerProfile()
-      .then((p) => {
-        if (live) setProfile(p);
-      })
-      .catch(() => {});
-    return () => {
-      live = false;
-    };
-  }, [signedIn]);
+    void ensureProfile();
+  }, [signedIn, ensureProfile]);
 
   return (
     <div className="cfc-md:hidden border-b border-border bg-surface px-4 pt-3 pb-2">

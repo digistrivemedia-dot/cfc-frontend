@@ -2,9 +2,9 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { getServices, getSubCategories } from "@cfc/mocks";
-import type { Banner, ServiceDetail, SubCategory } from "@cfc/types";
+import type { Banner } from "@cfc/types";
 import { cn } from "@cfc/ui";
+import { useServicesResource, useSubCategoriesResource } from "@/stores/catalogue-store";
 
 /**
  * Auto-advancing banner carousel.
@@ -30,13 +30,13 @@ export function BannerCarousel({ banners }: { banners: Banner[] }) {
    * category name is not a `?sub=` value /categories understands). Both are
    * looked up against the real catalogue here instead.
    */
-  const [services, setServices] = React.useState<ServiceDetail[] | null>(null);
-  const [subCategories, setSubCategories] = React.useState<SubCategory[] | null>(null);
+  const { data: services, ensure: ensureServices } = useServicesResource();
+  const { data: subCategories, ensure: ensureSubCategories } = useSubCategoriesResource();
 
   React.useEffect(() => {
-    getServices().then(setServices).catch(() => setServices([]));
-    getSubCategories().then(setSubCategories).catch(() => setSubCategories([]));
-  }, []);
+    void ensureServices();
+    void ensureSubCategories();
+  }, [ensureServices, ensureSubCategories]);
 
   // Auto-advance.
   React.useEffect(() => {

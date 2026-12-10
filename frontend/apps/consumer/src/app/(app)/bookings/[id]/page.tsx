@@ -41,6 +41,7 @@ import {
   toast,
 } from "@cfc/ui";
 import { RequireAccount } from "@/components/require-account";
+import { invalidateBookingsCaches } from "@/stores/bookings-store";
 
 /**
  * Customer 26 — Booking detail.
@@ -85,6 +86,7 @@ function BookingDetailPageInner() {
       .then(() => {
         toast.success("Booking cancelled");
         setConfirmCancel(false);
+        invalidateBookingsCaches();
         load();
       })
       .catch(() => toast.error("We could not cancel that. Try again."))
@@ -688,6 +690,7 @@ function PayNow({
     payBooking(bookingId, { paymentMethod: method })
       .then(() => {
         toast.success(method === "cash" ? "Recorded. Thank you." : "Paid. Thank you.");
+        invalidateBookingsCaches();
         onPaid();
       })
       .catch(onFail)
@@ -703,6 +706,7 @@ function PayNow({
     payBooking(bookingId, { tenders })
       .then(() => {
         toast.success("Recorded. Thank you.");
+        invalidateBookingsCaches();
         onPaid();
       })
       .catch(onFail)

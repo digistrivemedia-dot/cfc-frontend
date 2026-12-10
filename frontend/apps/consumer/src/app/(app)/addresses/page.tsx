@@ -7,7 +7,6 @@ import { IoHomeOutline, IoLocationOutline, IoEllipsisVerticalOutline, IoPencilOu
 import {
   deleteAddress,
   getAddresses,
-  getConsumerProfile,
   saveAddress,
 } from "@cfc/mocks";
 import type { Address } from "@cfc/types";
@@ -35,6 +34,7 @@ import { RequireAccount } from "@/components/require-account";
 import { ScreenHeader } from "@/components/screen-header";
 import { AddressSheet } from "@/components/address-sheet";
 import { useSelectedAddress } from "@/lib/selected-address";
+import { useProfileResource } from "@/stores/profile-store";
 
 /**
  * Consumer Screen 35 - My Addresses, with Screen 17 (Add / Edit Address) as
@@ -128,14 +128,11 @@ function AddressesInner() {
    * own name and number again is friction for the common case. Still editable:
    * a booking for a parent's flat is exactly why the fields are per-address.
    */
-  const [me, setMe] = React.useState<{ name: string; phone: string } | null>(
-    null,
-  );
-  React.useEffect(() => {
-    void getConsumerProfile()
-      .then((p) => setMe({ name: p.name, phone: p.phone }))
-      .catch(() => setMe(null));
-  }, []);
+  const { data: fetchedProfile, ensure: ensureProfile } = useProfileResource();
+  React.useEffect(() => { void ensureProfile(); }, [ensureProfile]);
+  const me = fetchedProfile
+    ? { name: fetchedProfile.name, phone: fetchedProfile.phone }
+    : null;
 
   const newDraft = React.useCallback(
     (): Draft => ({

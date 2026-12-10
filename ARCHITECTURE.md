@@ -387,3 +387,73 @@ Code comments cite screens by number — *"Customer 12"*, *"Pro 35"*,
 period, fee structure, what is documented versus assumed. **16 source files
 cite it.** When a screen needs a number the client has not given, it goes into
 that document as an open question rather than into the code as a guess.
+
+---
+
+## 10. Consumer's data cache (Zustand)
+
+`apps/consumer` has `zustand` as a dependency — **consumer only**, added
+deliberately outside `packages/` (§2's rule). Pro and admin do not have it;
+if they need the same pattern later, that is its own decision, not an
+automatic port.
+
+### 10.1 Why
+
+Before this, every screen fetched its own data with `useState` +
+`useEffect` + `.then(mockFn)` — no cache, so navigating away and back
+always refetched and always reshowed the loading skeleton. Measured
+before the fix: the consumer profile was fetched independently from **7**
+places, the catalogue from **5**, bookings from **2**.
+
+### 10.2 The pattern
+
+`src/stores/create-resource.ts` wraps one `@cfc/mocks` fetch function in a
+small cache:
+
+```ts
+const { data, status, ensure, invalidate, clear, set } = someResource();
+```
+
+- `ensure()` — fetches if never loaded, errored, or stale past the TTL
+  (default 5 minutes). No-ops otherwise. Safe to call from every
+  consumer's `useEffect` on every mount; only the first caller within the
+  TTL hits the network.
+- `invalidate()` — forces the next `ensure()` to refetch, but keeps
+  serving the current `data` until it resolves. Call after a mutation.
+- `clear()` — drops `data` to `null` immediately. Used on sign-out only —
+  `invalidate()` would still show the previous customer's cached data for
+  a frame.
+- `set(data)` — writes a known-fresh value directly, e.g. a mutation's own
+  response, without a round trip.
+
+One store file per domain in `src/stores/`: `profile-store.ts`,
+`catalogue-store.ts` (`getServices` / `getSubCategories` — two resources,
+not one; they're fetched independently and have different shapes),
+`bookings-store.ts`, `wallet-store.ts`, `notifications-store.ts`.
+
+**Parameterised fetches over a closed set of values** (bookings' four
+tabs, wallet's four filters, notifications' five filters) get one
+`createResource` instance per value in a `Record`, not a generic
+keyed-cache abstraction — selected via a small wrapper hook that calls
+every instance unconditionally (consistent hook order) and picks the
+right one by plain object lookup afterward. See `useBookingsResource` in
+`bookings-store.ts` for the shape to copy.
+
+### 10.3 The one correctness trap
+
+A resource store is a module-level singleton — it survives sign-out in
+memory. `src/stores/reset-all.ts`'s `resetAllCaches()` calls `clear()` on
+every resource and is wired into `useSession`'s `signOut()`. **Any new
+store must add itself to that list**, or a different customer signing in
+on the same browser sees the previous customer's cached data.
+
+### 10.4 What is deliberately not cached
+
+Referral programme and Support (FAQs/tickets) each have exactly one fetch
+call site — the "N places fetching the same thing" problem this exists
+for does not apply to them, and nobody has reported either screen
+reloading slowly. Caching them anyway would be speculative. The four
+original Context providers (`session.tsx`, `cart.tsx`,
+`selected-address.tsx`, `area.tsx`) were also left alone — they already
+persist to `localStorage` and update synchronously, so they were never
+the thing reloading slowly.

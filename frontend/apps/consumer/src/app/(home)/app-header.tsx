@@ -6,11 +6,10 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Bell, CreditCard, Headset, Receipt, Settings, User } from "lucide-react";
 import { IoChevronDownOutline, IoGiftOutline, IoLogOutOutline, IoLocationOutline, IoMicOutline, IoSearchOutline, IoCartOutline } from "react-icons/io5";
-import { getConsumerProfile } from "@cfc/mocks";
-import type { ConsumerProfile } from "@cfc/types";
 import { initials } from "@cfc/ui";
 import { useSession } from "@/lib/session";
 import { useCart } from "@/lib/cart";
+import { useProfileResource } from "@/stores/profile-store";
 import { AddressMenu } from "@/components/address-menu";
 import { HeaderSearch } from "./header-search";
 import { useDismissable, useScrollState } from "./use-landing";
@@ -43,33 +42,20 @@ export function AppHeader() {
   const { ref: acctRef, open: acctOpen, setOpen: setAcctOpen } = useDismissable<HTMLDivElement>();
 
   /* The account control shows the REAL customer.
-
      Name, initials and phone were hardcoded to "Aarthi Subramanian" / "AS",
-     while /profile read `getConsumerProfile()` and showed a different person
+     while /profile read the real profile and showed a different person
      entirely. Two parts of the same app naming the customer differently is
      the kind of thing a client notices immediately.
 
-     Fetched here the way every other screen does it rather than through a new
-     provider - the mock holds the profile as module state, so an edit on
-     Customer 34 already propagates to this header on its next read. */
-  const [profile, setProfile] = React.useState<ConsumerProfile | null>(null);
+     Shared with every other screen via `useProfileResource` (see
+     `ZUSTAND-MIGRATION-PLAN.md`) rather than fetched here on its own — an
+     edit on Customer 34 propagates to this header without a second
+     network call. */
+  const { data: profile, ensure: ensureProfile } = useProfileResource();
   React.useEffect(() => {
-    if (signedIn !== true) {
-      setProfile(null);
-      return;
-    }
-    let live = true;
-    getConsumerProfile()
-      .then((p) => {
-        if (live) setProfile(p);
-      })
-      .catch(() => {
-        // The header must still render. It falls back to a neutral avatar.
-      });
-    return () => {
-      live = false;
-    };
-  }, [signedIn]);
+    if (signedIn !== true) return;
+    void ensureProfile();
+  }, [signedIn, ensureProfile]);
 
   const avatar = profile ? initials(profile.name) : "";
 

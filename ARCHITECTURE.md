@@ -620,13 +620,20 @@ persists for a refetch to disagree with), which is itself a tell: a
 resource with a "confirmed real" mutation in the plan's own survey still
 needs its actual handler read before wiring invalidation, because the
 survey's grep for the mutation *function's existence* doesn't prove it's
-*called*. The most consequential instance: the main dashboard's
-`ApprovalQueue` quick-decide buttons don't call `decideQuotation` at
-all — an operator using the screen's own time-saving shortcut could
+*called*. The most consequential instance — the main dashboard's
+`ApprovalQueue` quick-decide buttons not calling `decideQuotation` at
+all, so an operator using the screen's own time-saving shortcut could
 believe a quote was approved or rejected while its real 15-minute
-window keeps running on `/quotations`. Flagged, not fixed — out of scope
-for a caching migration, same discipline as every other finding here —
-but worth prioritizing as a real bug fix separately from this work.
+window kept running on `/quotations` — was flagged here, then fixed in
+a follow-up pass once the migration shipped: `decide()` now calls
+`decideQuotation` for real, the row only leaves the queue after the
+server confirms (matching `/quotations`' own principle), and a
+rejection opens a small reason dialog rather than inventing a message
+the pro would read as if an admin had typed it. The rest of the dozen+
+instances (pros' block/unblock and wallet adjustment, commission-rate
+edits, coupon/banner create/edit/reorder, refund approve/reject,
+support-ticket status/reply/assignment) remain unfixed, same discipline
+as before — each is its own separate bug fix, not a caching concern.
 
 **One dashboard composite resource**, not five separate ones:
 `(app)/page.tsx`'s main dashboard combines `getDashboardKpis`,

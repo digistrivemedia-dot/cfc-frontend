@@ -552,12 +552,20 @@ build passing:
   to avoid wasting that window on navigation) could believe they
   approved or rejected a quote while it stays genuinely pending on
   `/quotations`, its clock still running. Confirmed by reading the
-  handler directly, not from a caller-list grep. Not fixed — out of
-  scope for a caching migration, same discipline as every other
-  fake-mutation finding this project has surfaced — but flagged here
-  prominently since of all of them, this is the one with a live,
-  time-sensitive operational consequence rather than a "nothing
-  persists" dead end.
+  handler directly, not from a caller-list grep. Left unfixed at the
+  time (out of scope for a caching migration) but flagged prominently
+  as the one finding with a live, time-sensitive operational
+  consequence rather than a "nothing persists" dead end — **fixed in a
+  follow-up pass, after this migration shipped**: `decide()` now calls
+  `decideQuotation` for real (approve sends exactly what the pro
+  submitted, matching the dashboard's one-click intent; reject opens a
+  trimmed `RejectDialog` — no quick-reason chips, but the same
+  required, pro-visible reason `/quotations`' own dialog collects,
+  since the server message a pro reads to resubmit can't be invented).
+  The row still only leaves the queue after the server confirms (same
+  principle as `/quotations`' own `decide()`), and a successful
+  decision invalidates `useDashboardResource` so the cache this
+  migration built doesn't keep serving the pre-decision count.
 - [x] `reset-all.ts`: all three of this phase's new stores excluded —
   same bucket as every other operational/platform-wide resource.
 - [x] Verify per §4 — clean `tsc`, clean isolated build (all 16 routes),

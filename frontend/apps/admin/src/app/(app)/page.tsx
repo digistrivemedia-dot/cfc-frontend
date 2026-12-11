@@ -14,8 +14,19 @@ import {
   IoPersonOutline,
 } from "react-icons/io5";
 import { useDashboardResource } from "@/stores/dashboard-store";
+import { decideQuotation } from "@cfc/mocks";
+import { ApiError } from "@cfc/types";
 import type { BookingListItem, JobFeedItem, QuotationDetail } from "@cfc/types";
 import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
   Avatar,
   AvatarFallback,
   Badge,
@@ -26,6 +37,7 @@ import {
   PageHeader,
   Skeleton,
   StatCard,
+  Textarea,
   cn,
   formatCurrency,
   formatSchedule,
@@ -255,18 +267,52 @@ function ApprovalQueue({
   loading: boolean;
 }) {
   const [decided, setDecided] = React.useState<Set<string>>(new Set());
+  const [busyId, setBusyId] = React.useState<string | null>(null);
 
   const visible = (rows ?? [])
     .filter((r) => !decided.has(r.id))
     .slice(0, URGENT_LIMIT);
 
-  const decide = (q: QuotationDetail, outcome: "approved" | "rejected") => {
-    setDecided((s) => new Set(s).add(q.id));
-    toast.success(
+  /**
+   * This used to just add the id to `decided` and show a toast — no
+   * `decideQuotation` call, so a quote "approved" from here stayed
+   * genuinely pending, its fifteen-minute window still running on
+   * `/quotations`. The row leaves the queue only after the server
+   * confirms, same principle as `/quotations`' own `decide()`: an
+   * optimistic removal would be the same lie in a shorter window.
+   */
+  const decide = (
+    q: QuotationDetail,
+    outcome: "approved" | "rejected",
+    reason?: string,
+  ) => {
+    setBusyId(q.id);
+    const call =
       outcome === "approved"
-        ? `${q.jobRef} approved`
-        : `${q.jobRef} sent back to the pro`,
-    );
+        ? decideQuotation(q.id, { outcome: "approved" })
+        : decideQuotation(q.id, { outcome: "rejected", reason: reason ?? "" });
+
+    void call
+      .then(() => {
+        setDecided((s) => new Set(s).add(q.id));
+        // This mutation changes the KPIs/queue the dashboard's own cache
+        // holds — invalidate so revisiting (or the "Open queue" link's
+        // target) doesn't keep serving the pre-decision count.
+        useDashboardResource.getState().invalidate();
+        toast.success(
+          outcome === "approved"
+            ? `${q.jobRef} approved — the customer has been notified`
+            : `${q.jobRef} sent back — ${q.proName} has been told`,
+        );
+      })
+      .catch((err: unknown) => {
+        // The server refuses a decision past the fifteen minutes, and says
+        // so — that message matters more than anything written here.
+        toast.error(
+          err instanceof ApiError ? err.message : "Could not record that decision.",
+        );
+      })
+      .finally(() => setBusyId(null));
   };
 
   const remaining = Math.max(0, (rows?.length ?? 0) - decided.size - visible.length);
@@ -311,7 +357,12 @@ function ApprovalQueue({
         <>
           <ul className="divide-y divide-border-soft">
             {visible.map((q) => (
-              <QueueRow key={q.id} quote={q} onDecide={decide} />
+              <QueueRow
+                key={q.id}
+                quote={q}
+                busy={busyId === q.id}
+                onDecide={decide}
+              />
             ))}
           </ul>
           {remaining > 0 && (
@@ -335,10 +386,16 @@ function ApprovalQueue({
 
 function QueueRow({
   quote,
+  busy,
   onDecide,
 }: {
   quote: QuotationDetail;
-  onDecide: (q: QuotationDetail, outcome: "approved" | "rejected") => void;
+  busy: boolean;
+  onDecide: (
+    q: QuotationDetail,
+    outcome: "approved" | "rejected",
+    reason?: string,
+  ) => void;
 }) {
   const left = quote.minutesRemaining;
   const overdue = left !== null && left <= 0;
@@ -382,18 +439,12 @@ function QueueRow({
       </div>
 
       <div className="flex w-full gap-2 sm:w-auto">
-        <Button
-          variant="secondary"
-          size="sm"
-          className="flex-1 sm:flex-none"
-          onClick={() => onDecide(quote, "rejected")}
-        >
-          Send back
-        </Button>
+        <RejectDialog quote={quote} busy={busy} onDecide={onDecide} />
         <Button
           variant="primary"
           size="sm"
           className="flex-1 sm:flex-none"
+          loading={busy}
           onClick={() => onDecide(quote, "approved")}
         >
           Approve
@@ -404,6 +455,75 @@ function QueueRow({
         <span className="sr-only">Urgent: {left} minutes remaining</span>
       )}
     </li>
+  );
+}
+
+/**
+ * A reason is required, not optional: the pro sees it on their own
+ * Quotation Status screen and can resubmit from it, same as
+ * `/quotations`'s own `RejectDialog`. Trimmed down from that one —
+ * no quick-reason chips — to match this card's quick-glance purpose.
+ */
+function RejectDialog({
+  quote,
+  busy,
+  onDecide,
+}: {
+  quote: QuotationDetail;
+  busy: boolean;
+  onDecide: (
+    q: QuotationDetail,
+    outcome: "approved" | "rejected",
+    reason?: string,
+  ) => void;
+}) {
+  const [reason, setReason] = React.useState("");
+
+  return (
+    <AlertDialog>
+      <AlertDialogTrigger asChild>
+        <Button
+          variant="secondary"
+          size="sm"
+          className="flex-1 sm:flex-none"
+          loading={busy}
+        >
+          Send back
+        </Button>
+      </AlertDialogTrigger>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Send {quote.jobRef} back?</AlertDialogTitle>
+          <AlertDialogDescription>
+            {quote.proName} sees this reason on their Quotation Status screen
+            and can resubmit.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+
+        <Textarea
+          value={reason}
+          onChange={(e) => setReason(e.target.value)}
+          placeholder="What's wrong with this quote?"
+          aria-label="Reason for sending back"
+        />
+
+        <AlertDialogFooter>
+          <AlertDialogCancel onClick={() => setReason("")}>
+            Cancel
+          </AlertDialogCancel>
+          <AlertDialogAction
+            variant="critical"
+            disabled={reason.trim() === ""}
+            onClick={() => {
+              onDecide(quote, "rejected", reason);
+              setReason("");
+            }}
+          >
+            Send back
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 }
 

@@ -620,20 +620,31 @@ persists for a refetch to disagree with), which is itself a tell: a
 resource with a "confirmed real" mutation in the plan's own survey still
 needs its actual handler read before wiring invalidation, because the
 survey's grep for the mutation *function's existence* doesn't prove it's
-*called*. The most consequential instance — the main dashboard's
-`ApprovalQueue` quick-decide buttons not calling `decideQuotation` at
-all, so an operator using the screen's own time-saving shortcut could
-believe a quote was approved or rejected while its real 15-minute
-window kept running on `/quotations` — was flagged here, then fixed in
-a follow-up pass once the migration shipped: `decide()` now calls
-`decideQuotation` for real, the row only leaves the queue after the
-server confirms (matching `/quotations`' own principle), and a
-rejection opens a small reason dialog rather than inventing a message
-the pro would read as if an admin had typed it. The rest of the dozen+
-instances (pros' block/unblock and wallet adjustment, commission-rate
-edits, coupon/banner create/edit/reorder, refund approve/reject,
-support-ticket status/reply/assignment) remain unfixed, same discipline
-as before — each is its own separate bug fix, not a caching concern.
+*called*. All but two were fixed in follow-up passes once the migration
+shipped, checking each against `@cfc/mocks` first: the dashboard's
+`ApprovalQueue` quick-decide buttons (the most consequential instance —
+an operator using the screen's own time-saving shortcut could believe a
+quote was approved or rejected while its real 15-minute window kept
+running on `/quotations`) now call `decideQuotation` for real; pros'
+block/unblock and wallet adjustment now call `blockPro`/`unblockPro`/
+`adjustProWallet`; commission-rate edits call `updateCommissionRule`,
+debounced per row since the input has no separate save step; coupon and
+banner create/edit/toggle/reorder call `createCoupon`/`updateCoupon`/
+`toggleCoupon`/`createBanner`/`updateBanner`; support-ticket status,
+reply, and assignment call `updateTicket`/`replyToAdminTicket`. Every
+one of these had a real, already-built backend endpoint sitting unused —
+genuine wiring gaps, not missing features. Each fix uses the server's
+returned authoritative state (not a client-side guess) to update local
+or cached state, the same discipline this migration already used for
+every `set()` call elsewhere.
+
+**Two fake mutations were left unfixed, on purpose**: `RefundsTab.decide()`
+and `PushNotificationsTab.handleSend()` have no matching backend
+endpoint anywhere in `@cfc/mocks` — fixing either for real would mean
+guessing at a URL shape rather than wiring up something already built,
+a materially riskier change than the rest. Flagged rather than silently
+invented; left for whoever confirms the real endpoint shape with the
+backend.
 
 **One dashboard composite resource**, not five separate ones:
 `(app)/page.tsx`'s main dashboard combines `getDashboardKpis`,

@@ -4,9 +4,10 @@ import * as React from "react";
 import { Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { IoNotificationsOutline, IoCheckmarkCircleOutline, IoFileTrayOutline, IoSendOutline, IoWarningOutline, IoPersonAddOutline } from "react-icons/io5";
-import { getTicket, getTickets } from "@cfc/mocks";
+import { getTicket, getTickets, replyToAdminTicket, updateTicket } from "@cfc/mocks";
 import { useSubAdminsResource } from "@/stores/admin-users-store";
 import {
+  ApiError,
   TICKET_PRIORITIES,
   TICKET_STATUSES,
   type SubAdmin,
@@ -246,25 +247,35 @@ function TicketsTab({ onOpenDetail }: { onOpenDetail: (id: string) => void }) {
   };
 
   /**
-   * Assignment, in both places it is needed.
-   *
-   * One ticket is assigned from its row; a backlog is assigned in bulk. With
-   * no backend to persist to, the row updates locally - the visible effect a
-   * real assignment would have.
+   * Assignment, in both places it is needed — one ticket from its row, or
+   * a backlog in bulk, both going through `updateTicket` for real now.
    */
-  const assign = (ids: readonly string[], agentName: string) => {
-    setRows((current) =>
-      current
-        ? current.map((t) =>
-            ids.includes(t.id) ? { ...t, assignedTo: agentName } : t,
-          )
-        : current,
-    );
-    toast.success(
-      ids.length === 1
-        ? `Assigned to ${agentName}`
-        : `${ids.length} tickets assigned to ${agentName}`,
-    );
+  const assign = (ids: readonly string[], agentId: string) => {
+    const agent = agents.find((a) => a.id === agentId);
+    if (!agent) return;
+    void Promise.all(
+      ids.map((id) => updateTicket(id, { assignedToId: agentId })),
+    )
+      .then((updated) => {
+        setRows((current) =>
+          current
+            ? current.map((t) => {
+                const match = updated.find((u) => u.id === t.id);
+                return match ? { ...t, assignedTo: match.assignedTo } : t;
+              })
+            : current,
+        );
+        toast.success(
+          ids.length === 1
+            ? `Assigned to ${agent.name}`
+            : `${ids.length} tickets assigned to ${agent.name}`,
+        );
+      })
+      .catch((err: unknown) => {
+        toast.error(
+          err instanceof ApiError ? err.message : "Could not assign that.",
+        );
+      });
   };
 
   const columns: Column<TicketListItem>[] = [
@@ -422,8 +433,8 @@ function TicketsTab({ onOpenDetail }: { onOpenDetail: (id: string) => void }) {
               <BulkAssign
                 agents={agents}
                 count={selectedIds.length}
-                onAssign={(name) => {
-                  assign(selectedIds, name);
+                onAssign={(agentId) => {
+                  assign(selectedIds, agentId);
                   clear();
                 }}
               />
@@ -459,8 +470,8 @@ function TicketsTab({ onOpenDetail }: { onOpenDetail: (id: string) => void }) {
         ticket={assigning}
         agents={agents}
         onOpenChange={(open) => { if (!open) setAssigning(null); }}
-        onAssign={(name) => {
-          if (assigning) assign([assigning.id], name);
+        onAssign={(agentId) => {
+          if (assigning) assign([assigning.id], agentId);
           setAssigning(null);
         }}
       />
@@ -476,7 +487,7 @@ function BulkAssign({
 }: {
   agents: SubAdmin[];
   count: number;
-  onAssign: (agentName: string) => void;
+  onAssign: (agentId: string) => void;
 }) {
   const [agentId, setAgentId] = React.useState<string | null>(null);
 
@@ -496,8 +507,7 @@ function BulkAssign({
         size="sm"
         disabled={agentId === null}
         onClick={() => {
-          const agent = agents.find((a) => a.id === agentId);
-          if (agent) onAssign(agent.name);
+          if (agentId) onAssign(agentId);
           setAgentId(null);
         }}
       >
@@ -523,7 +533,7 @@ function AssignDialog({
   ticket: TicketListItem | null;
   agents: SubAdmin[];
   onOpenChange: (open: boolean) => void;
-  onAssign: (agentName: string) => void;
+  onAssign: (agentId: string) => void;
 }) {
   const [agentId, setAgentId] = React.useState<string | null>(null);
 
@@ -559,8 +569,7 @@ function AssignDialog({
             variant="primary"
             disabled={agentId === null}
             onClick={() => {
-              const agent = agents.find((a) => a.id === agentId);
-              if (agent) onAssign(agent.name);
+              if (agentId) onAssign(agentId);
             }}
           >
             Assign
@@ -578,6 +587,7 @@ function TicketDetailPanel({ id }: { id: string }) {
   const [error, setError] = React.useState<string | null>(null);
   const [isInternal, setIsInternal] = React.useState(false);
   const [replyText, setReplyText] = React.useState("");
+  const [sending, setSending] = React.useState(false);
   const { data: agentsData, ensure: ensureAgents } = useSubAdminsResource();
   const agents = agentsData ?? [];
 
@@ -611,38 +621,40 @@ function TicketDetailPanel({ id }: { id: string }) {
     );
   }
 
-  /** Spec: "status update". Local, for the same reason the reply is. */
   const setStatus = (next: string) => {
+    const previous = ticket.status;
     setTicket((t) => (t ? { ...t, status: next as TicketStatus } : t));
-    toast.success(
-      next === "resolved" ? "Ticket resolved" : `Status set to ${next.replace("_", " ")}`,
-    );
+
+    void updateTicket(id, { status: next as TicketStatus })
+      .then(() => {
+        toast.success(
+          next === "resolved" ? "Ticket resolved" : `Status set to ${next.replace("_", " ")}`,
+        );
+      })
+      .catch((err: unknown) => {
+        setTicket((t) => (t ? { ...t, status: previous } : t));
+        toast.error(
+          err instanceof ApiError ? err.message : "Could not update that ticket.",
+        );
+      });
   };
 
-  // No real backend to persist against — the reply is appended to the local
-  // thread, the visible effect a real send would have.
   const handleSend = () => {
     const body = replyText.trim();
-    if (!body) return;
-    setTicket((t) =>
-      t
-        ? {
-            ...t,
-            messages: [
-              ...t.messages,
-              {
-                id: `msg_${Date.now()}`,
-                author: "You",
-                isInternal,
-                body,
-                sentAt: new Date().toISOString(),
-              },
-            ],
-          }
-        : t,
-    );
-    toast.success(isInternal ? "Internal note added" : "Reply sent");
-    setReplyText("");
+    if (!body || sending) return;
+    setSending(true);
+    void replyToAdminTicket(id, body, isInternal)
+      .then((message) => {
+        setTicket((t) => (t ? { ...t, messages: [...t.messages, message] } : t));
+        toast.success(isInternal ? "Internal note added" : "Reply sent");
+        setReplyText("");
+      })
+      .catch((err: unknown) => {
+        toast.error(
+          err instanceof ApiError ? err.message : "Could not send that.",
+        );
+      })
+      .finally(() => setSending(false));
   };
 
   return (
@@ -671,8 +683,22 @@ function TicketDetailPanel({ id }: { id: string }) {
                   options={agents.map((a) => ({ value: a.name, label: a.name }))}
                   value={ticket.assignedTo}
                   onChange={(name) => {
+                    const agent = name ? agents.find((a) => a.name === name) : undefined;
+                    const previous = ticket.assignedTo;
                     setTicket((t) => (t ? { ...t, assignedTo: name } : t));
-                    toast.success(name ? `Assigned to ${name}` : "Assignment cleared");
+
+                    void updateTicket(id, { assignedToId: agent?.id ?? null })
+                      .then(() => {
+                        toast.success(name ? `Assigned to ${name}` : "Assignment cleared");
+                      })
+                      .catch((err: unknown) => {
+                        setTicket((t) => (t ? { ...t, assignedTo: previous } : t));
+                        toast.error(
+                          err instanceof ApiError
+                            ? err.message
+                            : "Could not change that assignment.",
+                        );
+                      });
                   }}
                   placeholder="Unassigned"
                   aria-label="Assigned agent"
@@ -744,7 +770,13 @@ function TicketDetailPanel({ id }: { id: string }) {
               >
                 {isInternal ? "Switch to public reply" : "Switch to internal note"}
               </button>
-              <Button variant="primary" size="sm" onClick={handleSend} disabled={replyText.trim() === ""}>
+              <Button
+                variant="primary"
+                size="sm"
+                onClick={handleSend}
+                loading={sending}
+                disabled={replyText.trim() === ""}
+              >
                 <IoSendOutline />Send
               </Button>
             </div>

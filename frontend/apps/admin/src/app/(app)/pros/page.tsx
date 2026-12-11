@@ -36,6 +36,9 @@ import {
   getUnsettledJobs,
   transferSettlement,
   sendPayoutTransfer,
+  blockPro,
+  unblockPro,
+  adjustProWallet,
   type SettlementQueue,
   type UnsettledJobRow,
 } from "@cfc/mocks";
@@ -1771,17 +1774,12 @@ function WalletTab({ onOpenWallet }: { onOpenWallet: (id: string) => void }) {
     [payouts],
   );
 
-  const applyAdjustment = (proId: string, deltaPaise: number) => {
+  const applyAdjustment = (proId: string, newBalancePaise: number) => {
     const current = useApprovedProsResource.getState().data;
     if (!current) return;
     setRows(
       current.map((p) =>
-        p.id === proId
-          ? {
-              ...p,
-              pendingPayoutPaise: Math.max(0, p.pendingPayoutPaise + deltaPaise),
-            }
-          : p,
+        p.id === proId ? { ...p, pendingPayoutPaise: newBalancePaise } : p,
       ),
     );
   };
@@ -1901,7 +1899,7 @@ function WalletTab({ onOpenWallet }: { onOpenWallet: (id: string) => void }) {
                   proId={p.id}
                   proName={p.name}
                   balancePaise={p.pendingPayoutPaise}
-                  onApply={applyAdjustment}
+                  onApplied={applyAdjustment}
                 />
               </li>
             ))}
@@ -2233,17 +2231,18 @@ function AdjustDialog({
   proId,
   proName,
   balancePaise,
-  onApply,
+  onApplied,
 }: {
   proId: string;
   proName: string;
   balancePaise: number;
-  onApply: (proId: string, deltaPaise: number) => void;
+  onApplied: (proId: string, newBalancePaise: number) => void;
 }) {
   const [open, setOpen] = React.useState(false);
   const [direction, setDirection] = React.useState<"add" | "deduct">("deduct");
   const [amount, setAmount] = React.useState("");
   const [reason, setReason] = React.useState("");
+  const [busy, setBusy] = React.useState(false);
 
   React.useEffect(() => {
     if (!open) {
@@ -2261,11 +2260,22 @@ function AdjustDialog({
 
   const apply = () => {
     if (!canApply) return;
-    onApply(proId, direction === "add" ? paise : -paise);
-    toast.success(
-      `${formatCurrency(paise)} ${direction === "add" ? "added to" : "deducted from"} ${proName}`,
-    );
-    setOpen(false);
+    setBusy(true);
+    const delta = direction === "add" ? paise : -paise;
+    void adjustProWallet(proId, delta, reason)
+      .then((result) => {
+        onApplied(proId, result.availablePaise);
+        toast.success(
+          `${formatCurrency(paise)} ${direction === "add" ? "added to" : "deducted from"} ${proName}`,
+        );
+        setOpen(false);
+      })
+      .catch((err: unknown) => {
+        toast.error(
+          err instanceof ApiError ? err.message : "Could not apply that adjustment.",
+        );
+      })
+      .finally(() => setBusy(false));
   };
 
   return (
@@ -2350,7 +2360,7 @@ function AdjustDialog({
         </div>
 
         <DialogFooter>
-          <Button variant="primary" onClick={apply} disabled={!canApply}>
+          <Button variant="primary" onClick={apply} loading={busy} disabled={!canApply}>
             Apply adjustment
           </Button>
         </DialogFooter>
@@ -3268,7 +3278,13 @@ function ProDetailPanel({ id }: { id: string }) {
         <BlockDialog
           pro={pro}
           blocked={blocked}
-          onToggle={() => setBlocked((b) => !b)}
+          onToggled={(next) => {
+            setBlocked(next);
+            const current = useProDetailResource.getState().entries[pro.id]?.data;
+            if (current) {
+              useProDetailResource.getState().set(pro.id, { ...current, blocked: next });
+            }
+          }}
         />
       </div>
     </>
@@ -3312,27 +3328,39 @@ const BLOCK_REASONS = [
 function BlockDialog({
   pro,
   blocked,
-  onToggle,
+  onToggled,
 }: {
   pro: ProDetail;
   blocked: boolean;
-  onToggle: () => void;
+  onToggled: (blocked: boolean) => void;
 }) {
   const [open, setOpen] = React.useState(false);
   const [reason, setReason] = React.useState("");
+  const [busy, setBusy] = React.useState(false);
 
   React.useEffect(() => {
     if (!open) setReason("");
   }, [open]);
 
   const confirm = () => {
-    onToggle();
-    toast.success(
-      blocked
-        ? `${pro.name} can accept jobs again`
-        : `${pro.name} has been blocked`,
-    );
-    setOpen(false);
+    setBusy(true);
+    const call = blocked ? unblockPro(pro.id) : blockPro(pro.id, reason);
+    void call
+      .then((result) => {
+        onToggled(result.blocked);
+        toast.success(
+          result.blocked
+            ? `${pro.name} has been blocked`
+            : `${pro.name} can accept jobs again`,
+        );
+        setOpen(false);
+      })
+      .catch((err: unknown) => {
+        toast.error(
+          err instanceof ApiError ? err.message : "Could not change that.",
+        );
+      })
+      .finally(() => setBusy(false));
   };
 
   if (blocked) {
@@ -3352,8 +3380,12 @@ function BlockDialog({
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction variant="primary" onClick={confirm}>
+            <AlertDialogCancel disabled={busy}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              variant="primary"
+              disabled={busy}
+              onClick={confirm}
+            >
               Unblock
             </AlertDialogAction>
           </AlertDialogFooter>
@@ -3412,6 +3444,7 @@ function BlockDialog({
           <Button
             variant="critical"
             onClick={confirm}
+            loading={busy}
             disabled={reason.trim() === ""}
           >
             Block this pro

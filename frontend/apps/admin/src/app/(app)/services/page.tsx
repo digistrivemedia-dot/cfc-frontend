@@ -27,6 +27,7 @@ import {
   updateService,
   deleteService,
   updatePricingRule,
+  updateCommissionRule,
   uploadCatalogImage,
 } from "@cfc/mocks";
 import {
@@ -1519,6 +1520,9 @@ const SCOPE_NOTE: Record<CommissionRule["scope"], string> = {
 function CommissionSection() {
   const { data: rows, status, ensure, set: setRows } = useCommissionRulesResource();
   const error = status === "error" ? "Could not load." : null;
+  // Keyed by rule id — the input has no separate save step, so the real
+  // save is debounced per row rather than fired on every keystroke.
+  const saveTimers = React.useRef<Record<string, ReturnType<typeof setTimeout>>>({});
 
   const load = React.useCallback(() => {
     void ensure();
@@ -1526,11 +1530,45 @@ function CommissionSection() {
 
   React.useEffect(() => load(), [load]);
 
-  const setRate = (id: string, bps: number) => {
+  React.useEffect(
+    () => () => {
+      Object.values(saveTimers.current).forEach(clearTimeout);
+    },
+    [],
+  );
+
+  const setRate = (rule: CommissionRule, bps: number) => {
     const current = useCommissionRulesResource.getState().data;
-    if (current) {
-      setRows(current.map((r) => (r.id === id ? { ...r, commissionBps: bps } : r)));
-    }
+    if (!current) return;
+    // Optimistic — the operator is still typing; the request fires once
+    // they pause.
+    setRows(current.map((r) => (r.id === rule.id ? { ...r, commissionBps: bps } : r)));
+
+    clearTimeout(saveTimers.current[rule.id]);
+    saveTimers.current[rule.id] = setTimeout(() => {
+      void updateCommissionRule({
+        scope: rule.scope,
+        targetId: rule.id,
+        commissionBps: bps,
+        ...(rule.note !== undefined ? { note: rule.note } : {}),
+      })
+        .then((saved) => {
+          setRows(saved);
+          toast.success(`${rule.targetName}'s commission updated`);
+        })
+        .catch((err: unknown) => {
+          // Revert — the typed value never actually saved.
+          const stillCurrent = useCommissionRulesResource.getState().data;
+          if (stillCurrent) {
+            setRows(stillCurrent.map((r) => (r.id === rule.id ? rule : r)));
+          }
+          toast.error(
+            err instanceof ApiError
+              ? err.message
+              : "Could not save that commission rate.",
+          );
+        });
+    }, 300);
   };
 
   if (error) {
@@ -1618,7 +1656,7 @@ function CommissionSection() {
                         value={String(pct)}
                         onChange={(e) =>
                           setRate(
-                            r.id,
+                            r,
                             Math.round(
                               Math.min(100, Math.max(0, Number(e.target.value))) *
                                 100,

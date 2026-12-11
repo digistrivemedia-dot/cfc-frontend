@@ -592,3 +592,74 @@ build passing:
 **Admin's Zustand migration is complete.** All 8 phases done,
 verified, and folded into `ARCHITECTURE.md`. Nothing in this app has
 been committed yet — commit once reviewed.
+
+## Post-migration: fixing the fake-mutation findings
+
+A follow-up pass, after the migration above shipped: the dashboard's
+fake quote approve/reject (§Phase 6's most consequential finding) was
+fixed first, on its own. The user then asked to fix the rest of the
+dozen+ fake-mutation findings surfaced across Phases 1–6.
+
+**Checked every one against `@cfc/mocks` before touching anything.**
+11 of them had a real, fully-built backend endpoint sitting completely
+unused — these were genuine wiring gaps, not missing features, so
+fixing them meant calling a function that already existed:
+
+- `pros/page.tsx`'s `BlockDialog` → `blockPro`/`unblockPro` (the reason
+  field was already collected and validated, just never sent)
+- `pros/page.tsx`'s `AdjustDialog`/`WalletTab.applyAdjustment` →
+  `adjustProWallet` (same — `reason` existed in local state, discarded)
+- `bookings/page.tsx`'s `AssignJobsTab.handleAssign` → `assignProManually`
+- `services/page.tsx`'s `CommissionSection.setRate` → `updateCommissionRule`,
+  debounced per row (300ms) since the input has no separate save step —
+  wiring the real call in-place would have fired on every keystroke
+- `promotions/page.tsx`'s `CouponDialog.save()` → `createCoupon`/
+  `updateCoupon`, mapping `restrictions.serviceNames` (the read shape)
+  to `restrictions.serviceIds` (the write shape) via the service list
+  already passed into the dialog
+- `promotions/page.tsx`'s `CouponsTab.toggle()` → `toggleCoupon`
+- `promotions/page.tsx`'s `BannerDialog.save()` → `createBanner`/
+  `updateBanner`
+- `promotions/page.tsx`'s `BannersTab.toggle()` and the drag-reorder
+  `onCommit` → `updateBanner`, called once per affected row through a
+  new `bannerToInput()` helper — there's no dedicated toggle or
+  bulk-reorder endpoint for banners (unlike coupons' `toggleCoupon` or
+  categories' `reorderCategories`), so every write rebuilds the full
+  `BannerInput` from the current row
+- `support/page.tsx`'s `TicketsTab.assign()` (both the per-row
+  `AssignDialog` and the bulk-bar `BulkAssign`) → `updateTicket`.
+  Required changing both dialogs' `onAssign` callback from an agent
+  *name* to an agent *id*, since `updateTicket`'s `assignedToId` needs
+  the id and the ticket list has no id field to recover it from
+- `support/page.tsx`'s `TicketDetailPanel`'s status Select → `updateTicket`
+- `support/page.tsx`'s `TicketDetailPanel`'s assignment Combobox →
+  `updateTicket` (same name→id resolution as above, scoped to one ticket)
+- `support/page.tsx`'s `TicketDetailPanel`'s reply/internal-note send →
+  `replyToAdminTicket`, appending the server's returned `TicketMessage`
+  to the thread instead of fabricating one with a client-side id/timestamp
+
+**2 of them had no backend support to call into at all — left
+unfixed, by explicit user decision**, rather than guessing at a new
+endpoint shape:
+- `payments/page.tsx`'s `RefundsTab.decide()` — no
+  `approveRefund`/`rejectRefund`/decide-style function anywhere in
+  `@cfc/mocks`. Flagged before starting; the user chose to leave it
+  rather than have me invent a URL that might not match the real
+  backend at `localhost:4000`.
+- `support/page.tsx`'s `PushNotificationsTab.handleSend()` — found
+  *during* this pass, not in the original Phase 5 survey (that survey
+  correctly noted the tab makes no `get*` fetch calls, but didn't check
+  whether its one write action was real). No push-notification send
+  endpoint exists anywhere in `@cfc/mocks` either. Same category as
+  refunds, so left unfixed by the same reasoning without re-asking.
+
+**One correctness detail worth remembering**: `blockPro`/`unblockPro`/
+`adjustProWallet`/`decideQuotation` all return the server's authoritative
+new state (`{blocked}`, `{availablePaise, heldPaise}`, the full
+`QuotationDetail`) — every fix uses that returned value to update local/
+cached state rather than the client's own guess at what changed, the same
+discipline the rest of this migration already followed for `set()` calls.
+
+Verified per §4 after this pass too: clean `tsc`, clean isolated build
+(all 16 routes), no dead `ensure().catch()`, no leftover references to
+the renamed `onApply`/`onToggle`/name-based `onAssign` props.

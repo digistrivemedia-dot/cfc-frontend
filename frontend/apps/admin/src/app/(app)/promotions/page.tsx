@@ -18,6 +18,16 @@ import {
   useCouponsResource,
   useServiceAreasResource,
 } from "@/stores/promotions-store";
+import {
+  createBanner,
+  createCoupon,
+  toggleCoupon,
+  updateBanner,
+  updateCoupon,
+  type BannerInput,
+  type CouponInput,
+} from "@cfc/mocks";
+import { ApiError } from "@cfc/types";
 import type {
   Banner,
   Category,
@@ -155,9 +165,21 @@ function CouponsTab() {
 
   const toggle = (id: string) => {
     const current = useCouponsResource.getState().data;
-    if (current) {
-      setRows(current.map((c) => (c.id === id ? { ...c, active: !c.active } : c)));
-    }
+    const row = current?.find((c) => c.id === id);
+    if (!current || !row) return;
+    setRows(current.map((c) => (c.id === id ? { ...c, active: !c.active } : c)));
+
+    void toggleCoupon(id).catch((err: unknown) => {
+      const stillCurrent = useCouponsResource.getState().data;
+      if (stillCurrent) {
+        setRows(
+          stillCurrent.map((c) => (c.id === id ? { ...c, active: row.active } : c)),
+        );
+      }
+      toast.error(
+        err instanceof ApiError ? err.message : "Could not change that coupon.",
+      );
+    });
   };
 
   const upsert = (c: Coupon) => {
@@ -519,6 +541,7 @@ function CouponDialog({
     setActive(coupon?.active ?? true);
   }, [open, coupon]);
 
+  const [busy, setBusy] = React.useState(false);
   const canSave = code.trim() !== "" && discountValue > 0 && expiresAt !== "";
 
   // What this costs, on a booking of a typical size.
@@ -533,28 +556,42 @@ function CouponDialog({
   const exposure = maxUses > 0 ? perUse * maxUses : null;
 
   const save = () => {
-    onSaved({
-      id: coupon?.id ?? `cpn_${Date.now()}`,
+    if (!canSave || busy) return;
+    setBusy(true);
+    const input: CouponInput = {
       code: code.trim().toUpperCase(),
       discountType,
       discountValue,
       maxUses,
-      usedCount: coupon?.usedCount ?? 0,
       expiresAt: new Date(`${expiresAt}T23:59:59`).toISOString(),
       firstBookingOnly,
       restrictions: {
         areas,
-        serviceNames,
+        // The read shape (`CouponRestrictions`) carries service NAMES; the
+        // write shape wants ids — mapped back through the service list
+        // this dialog was already given for its own picker.
+        serviceIds: services
+          .filter((s) => serviceNames.includes(s.name))
+          .map((s) => s.id),
         minOrderPaise: minOrder,
         maxDiscountPaise: maxDiscount,
         perCustomerLimit: perCustomer,
       },
       active,
-    });
-    toast.success(
-      editing ? `${code.trim().toUpperCase()} updated` : `${code.trim().toUpperCase()} created`,
-    );
-    setOpen(false);
+    };
+
+    void (coupon ? updateCoupon(coupon.id, input) : createCoupon(input))
+      .then((saved) => {
+        onSaved(saved);
+        toast.success(editing ? `${saved.code} updated` : `${saved.code} created`);
+        setOpen(false);
+      })
+      .catch((err: unknown) => {
+        toast.error(
+          err instanceof ApiError ? err.message : "Could not save that coupon.",
+        );
+      })
+      .finally(() => setBusy(false));
   };
 
   return (
@@ -805,7 +842,12 @@ function CouponDialog({
         </div>
 
         <DialogFooter>
-          <Button variant="primary" onClick={save} disabled={!canSave}>
+          <Button
+            variant="primary"
+            onClick={save}
+            loading={busy}
+            disabled={!canSave}
+          >
             {editing ? "Save coupon" : "Create coupon"}
           </Button>
         </DialogFooter>
@@ -818,6 +860,27 @@ function CouponDialog({
 function defaultExpiry(): string {
   const d = new Date(Date.now() + 30 * 86_400_000);
   return d.toISOString().slice(0, 10);
+}
+
+/**
+ * There's no bulk-reorder or dedicated toggle endpoint for banners, unlike
+ * categories' `reorderCategories` or coupons' `toggleCoupon` — every write
+ * goes through `updateBanner`'s full `BannerInput`, so a toggle or a drag
+ * commit needs this to rebuild the whole shape from the row with one field
+ * overridden.
+ */
+function bannerToInput(b: Banner, overrides: Partial<BannerInput> = {}): BannerInput {
+  return {
+    imagePath: b.imageUrl,
+    title: b.title,
+    linkType: b.linkType,
+    linkTarget: b.linkTarget,
+    sortOrder: b.sortOrder,
+    active: b.active,
+    scheduledFrom: b.scheduledFrom,
+    scheduledTo: b.scheduledTo,
+    ...overrides,
+  };
 }
 
 // -- Admin 37: banners -------------------------------------------------------
@@ -862,14 +925,44 @@ function BannersTab() {
   const { draggingIndex, overIndex, rowProps, move } = useReorder({
     items: rows ?? [],
     onChange: (next) => setRows(renumber(next)),
-    onCommit: () => toast.success("Banner order updated"),
+    onCommit: (next) => {
+      const renumbered = renumber(next);
+      setRows(renumbered);
+      // No bulk-reorder endpoint for banners — persist each row whose
+      // sortOrder changed with its own PATCH.
+      void Promise.all(
+        renumbered.map((b) => updateBanner(b.id, bannerToInput(b))),
+      )
+        .then(() => toast.success("Banner order updated"))
+        .catch((err: unknown) => {
+          toast.error(
+            err instanceof ApiError ? err.message : "Could not save the new order.",
+          );
+          load();
+        });
+    },
   });
 
   const toggle = (id: string) => {
     const current = useBannersResource.getState().data;
-    if (current) {
-      setRows(current.map((b) => (b.id === id ? { ...b, active: !b.active } : b)));
-    }
+    const row = current?.find((b) => b.id === id);
+    if (!current || !row) return;
+    const next = !row.active;
+    setRows(current.map((b) => (b.id === id ? { ...b, active: next } : b)));
+
+    void updateBanner(id, bannerToInput(row, { active: next })).catch(
+      (err: unknown) => {
+        const stillCurrent = useBannersResource.getState().data;
+        if (stillCurrent) {
+          setRows(
+            stillCurrent.map((b) => (b.id === id ? { ...b, active: row.active } : b)),
+          );
+        }
+        toast.error(
+          err instanceof ApiError ? err.message : "Could not change that banner.",
+        );
+      },
+    );
   };
 
   const upsert = (b: Banner) => {
@@ -1144,13 +1237,15 @@ function BannerDialog({
           }))
         : [];
 
+  const [busy, setBusy] = React.useState(false);
   const canSave =
     title.trim() !== "" && (linkType === "none" || linkTarget !== null);
 
   const save = () => {
-    onSaved({
-      id: banner?.id ?? `ban_${Date.now()}`,
-      imageUrl: banner?.imageUrl ?? "/mock/banners/placeholder.jpg",
+    if (!canSave || busy) return;
+    setBusy(true);
+    const input: BannerInput = {
+      imagePath: banner?.imageUrl ?? "/mock/banners/placeholder.jpg",
       title: title.trim(),
       linkType,
       linkTarget: linkType === "none" ? null : linkTarget,
@@ -1158,9 +1253,20 @@ function BannerDialog({
       active,
       scheduledFrom: range?.from ? withTime(range.from, fromTime) : null,
       scheduledTo: range?.to ? withTime(range.to, toTime) : null,
-    });
-    toast.success(editing ? `${title.trim()} updated` : `${title.trim()} added`);
-    setOpen(false);
+    };
+
+    void (banner ? updateBanner(banner.id, input) : createBanner(input))
+      .then((saved) => {
+        onSaved(saved);
+        toast.success(editing ? `${saved.title} updated` : `${saved.title} added`);
+        setOpen(false);
+      })
+      .catch((err: unknown) => {
+        toast.error(
+          err instanceof ApiError ? err.message : "Could not save that banner.",
+        );
+      })
+      .finally(() => setBusy(false));
   };
 
   return (
@@ -1353,7 +1459,12 @@ function BannerDialog({
         </div>
 
         <DialogFooter>
-          <Button variant="primary" onClick={save} disabled={!canSave}>
+          <Button
+            variant="primary"
+            onClick={save}
+            loading={busy}
+            disabled={!canSave}
+          >
             {editing ? "Save banner" : "Add banner"}
           </Button>
         </DialogFooter>

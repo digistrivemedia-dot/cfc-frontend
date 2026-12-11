@@ -15,6 +15,7 @@ import {
   IoPersonOutline,
 } from "react-icons/io5";
 import {
+  assignProManually,
   getBooking,
   getBookings,
   getBookingsForExport,
@@ -27,6 +28,7 @@ import {
   useOnlineProsMapResource,
 } from "@/stores/bookings-ops-store";
 import {
+  ApiError,
   BOOKING_STATUSES,
   BOOKING_STATUS_LABEL,
   areaScope,
@@ -584,13 +586,27 @@ function AssignJobsTab() {
 
   const booking = bookings?.find((b) => b.id === selectedBooking);
   const pro = pros?.find((p) => p.id === selectedPro);
+  const [busy, setBusy] = React.useState(false);
 
   const handleAssign = () => {
     if (!booking || !pro) return;
-    if (bookings) setBookings(bookings.filter((x) => x.id !== booking.id));
-    toast.success(`${booking.reference} assigned to ${pro.name}`);
-    setSelectedBooking(null);
-    setSelectedPro(null);
+    setBusy(true);
+    void assignProManually(booking.id, pro.id)
+      .then(() => {
+        if (bookings) setBookings(bookings.filter((x) => x.id !== booking.id));
+        // This booking just left "pending" — it might have also been in
+        // the "stuck" snapshot `NeedsAttentionTab` caches.
+        useNeedsAttentionBookingsResource.getState().invalidate();
+        toast.success(`${booking.reference} assigned to ${pro.name}`);
+        setSelectedBooking(null);
+        setSelectedPro(null);
+      })
+      .catch((err: unknown) => {
+        toast.error(
+          err instanceof ApiError ? err.message : "Could not assign that job.",
+        );
+      })
+      .finally(() => setBusy(false));
   };
 
   return (
@@ -599,7 +615,12 @@ function AssignJobsTab() {
         <p className="text-small text-ink-muted">
           Cross-reference unassigned bookings against available pros, then assign.
         </p>
-        <Button variant="primary" disabled={!booking || !pro} onClick={handleAssign}>
+        <Button
+          variant="primary"
+          disabled={!booking || !pro}
+          loading={busy}
+          onClick={handleAssign}
+        >
           <IoPersonOutline />
           Assign job
         </Button>

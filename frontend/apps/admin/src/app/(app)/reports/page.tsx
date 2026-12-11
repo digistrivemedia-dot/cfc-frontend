@@ -4,18 +4,19 @@ import * as React from "react";
 import { Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { IoDownloadOutline, IoLocationOutline, IoStarOutline, IoWarningOutline } from "react-icons/io5";
+import type { ResourceState } from "@/stores/create-resource";
 import {
-  getActiveUsers,
-  getBookingsSeries,
-  getCustomerGrowth,
-  getPeakHours,
-  getProPerformance,
-  getRatingTrend,
-  getRevenueByArea,
-  getRevenueByCategory,
-  getRevenueSeries,
-  getServiceDemand,
-} from "@cfc/mocks";
+  useActiveUsersResource,
+  useBookingsSeriesResource,
+  useCustomerGrowthResource,
+  usePeakHoursResource,
+  useProPerformanceResource,
+  useRatingTrendResource,
+  useRevenueByAreaResource,
+  useRevenueByCategoryResource,
+  useRevenueSeriesResource,
+  useServiceDemandResource,
+} from "@/stores/reports-store";
 import type {
   ActiveUsersPoint,
   BookingsPoint,
@@ -181,23 +182,23 @@ function ReportSection({
   );
 }
 
-function useReport<T>(fetcher: () => Promise<T[]>) {
-  const [rows, setRows] = React.useState<T[] | null>(null);
-  const [error, setError] = React.useState<string | null>(null);
+/**
+ * Thin wrapper kept over `createResource` instead of retired outright — all
+ * 10 call sites, and 4 further child components downstream of them, already
+ * destructure exactly this `{rows, error, reload}` shape, so swapping the
+ * wrapper's internals for a cache (while every call site just swaps its
+ * `getX` fetcher argument for a `useXResource` hook) is a far smaller diff
+ * than threading each resource through by hand.
+ */
+function useReport<T>(resource: () => ResourceState<T[]>) {
+  const { data: rows, status, ensure } = resource();
+  const error = status === "error" ? "Could not load." : null;
 
-  const load = React.useCallback(() => {
-    setError(null);
-    fetcher()
-      .then(setRows)
-      .catch((e: unknown) =>
-        setError(e instanceof Error ? e.message : "Could not load."),
-      );
-    // The fetcher is a stable import; re-running on identity would loop.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  React.useEffect(() => {
+    void ensure();
+  }, [ensure]);
 
-  React.useEffect(() => load(), [load]);
-  return { rows, error, reload: load };
+  return { rows, error, reload: () => void ensure() };
 }
 
 function exportRows<T>(name: string, rows: T[], columns: CsvColumn<T>[]) {
@@ -248,9 +249,9 @@ const CUT_COPY: Record<
 };
 
 function RevenueReport() {
-  const { rows: all, error, reload } = useReport<RevenuePoint>(getRevenueSeries);
-  const byCategory = useReport<RevenueBreakdownRow>(getRevenueByCategory);
-  const byArea = useReport<RevenueBreakdownRow>(getRevenueByArea);
+  const { rows: all, error, reload } = useReport<RevenuePoint>(useRevenueSeriesResource);
+  const byCategory = useReport<RevenueBreakdownRow>(useRevenueByCategoryResource);
+  const byArea = useReport<RevenueBreakdownRow>(useRevenueByAreaResource);
   // Category and area answer the same question two ways, so they share one
   // block and a switch rather than stacking two near-identical sections.
   const [cut, setCut] = React.useState<RevenueCut>("category");
@@ -550,8 +551,8 @@ function RevenueBreakdown({
 // -- Admin 39: bookings ------------------------------------------------------
 
 function BookingsReport() {
-  const { rows, error, reload } = useReport<BookingsPoint>(getBookingsSeries);
-  const hours = useReport<PeakHourRow>(getPeakHours);
+  const { rows, error, reload } = useReport<BookingsPoint>(useBookingsSeriesResource);
+  const hours = useReport<PeakHourRow>(usePeakHoursResource);
 
   const completed = (rows ?? []).reduce((s, r) => s + r.completed, 0);
   const cancelled = (rows ?? []).reduce((s, r) => s + r.cancelled, 0);
@@ -744,8 +745,8 @@ function PeakHoursSection({
 // -- Admin 40: pro performance -----------------------------------------------
 
 function ProPerformanceReport() {
-  const { rows, error, reload } = useReport<ProPerformanceRow>(getProPerformance);
-  const ratings = useReport<RatingTrendPoint>(getRatingTrend);
+  const { rows, error, reload } = useReport<ProPerformanceRow>(useProPerformanceResource);
+  const ratings = useReport<RatingTrendPoint>(useRatingTrendResource);
   const { geo, setGeo } = useGeoFilter();
 
   // Each row is one pro, and a pro works an area, so geography narrows the
@@ -1040,7 +1041,7 @@ function RatingTrendSection({
 // -- Admin 41: service demand ------------------------------------------------
 
 function ServiceDemandReport() {
-  const { rows, error, reload } = useReport<ServiceDemandRow>(getServiceDemand);
+  const { rows, error, reload } = useReport<ServiceDemandRow>(useServiceDemandResource);
   const { geo, setGeo } = useGeoFilter();
 
   // Geography narrows the rows before either roll-up, so the service totals and
@@ -1185,8 +1186,8 @@ function ServiceDemandReport() {
 // -- Admin 42: customers -----------------------------------------------------
 
 function CustomerReport() {
-  const { rows, error, reload } = useReport<CustomerGrowthPoint>(getCustomerGrowth);
-  const active = useReport<ActiveUsersPoint>(getActiveUsers);
+  const { rows, error, reload } = useReport<CustomerGrowthPoint>(useCustomerGrowthResource);
+  const active = useReport<ActiveUsersPoint>(useActiveUsersResource);
 
   const signups = (rows ?? []).reduce((s, r) => s + r.newSignups, 0);
   const latest = rows?.[rows.length - 1];

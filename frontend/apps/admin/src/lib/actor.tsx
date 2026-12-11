@@ -4,6 +4,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import type { Actor, AdminSection } from "@cfc/types";
 import { adminLogout, adminMe, getToken } from "@cfc/mocks";
+import { resetAllCaches } from "@/stores/reset-all";
 
 /**
  * The signed-in admin.
@@ -82,6 +83,7 @@ export function ActorProvider({ children }: { children: React.ReactNode }) {
 
   const signOut = React.useCallback(async () => {
     await adminLogout();
+    resetAllCaches();
     setState({ actor: null, sections: [], loading: false });
   }, []);
 

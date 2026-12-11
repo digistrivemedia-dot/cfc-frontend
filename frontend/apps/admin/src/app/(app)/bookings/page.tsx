@@ -18,9 +18,14 @@ import {
   getBooking,
   getBookings,
   getBookingsForExport,
-  getPros,
   overrideBookingStatus,
 } from "@cfc/mocks";
+import {
+  useAssignJobsBookingsResource,
+  useAssignJobsProsResource,
+  useNeedsAttentionBookingsResource,
+  useOnlineProsMapResource,
+} from "@/stores/bookings-ops-store";
 import {
   BOOKING_STATUSES,
   BOOKING_STATUS_LABEL,
@@ -31,7 +36,6 @@ import {
   type BookingListItem,
   type BookingStatus,
   type Page,
-  type ProListItem,
 } from "@cfc/types";
 import {
   Avatar,
@@ -456,26 +460,29 @@ function AllBookingsTab({ onOpenDetail }: { onOpenDetail: (id: string) => void }
 
 /** Admin 8 — Needs attention. Doc: "Force status updates, admin intervention on disputes." */
 function NeedsAttentionTab({ onOpenDetail }: { onOpenDetail: (id: string) => void }) {
-  const [rows, setRows] = React.useState<BookingListItem[] | null>(null);
-  const [error, setError] = React.useState<string | null>(null);
+  const { data: allItems, status: fetchStatus, ensure } = useNeedsAttentionBookingsResource();
+  const error = fetchStatus === "error" ? "Could not load." : null;
 
   const load = React.useCallback(() => {
-    setError(null);
-    getBookings({ page: 1, pageSize: 10_000 })
-      .then((res) => {
-        const now = Date.now();
-        const stuck = res.items.filter((b) => {
-          const scheduled = new Date(b.scheduledAt).getTime();
-          if (b.status === "pending" && scheduled < now) return true;
-          if (b.status === "in_progress" && scheduled < now - 3 * 3_600_000) return true;
-          return false;
-        });
-        setRows(stuck);
-      })
-      .catch((e: unknown) => setError(e instanceof Error ? e.message : "Could not load."));
-  }, []);
+    void ensure();
+  }, [ensure]);
 
   React.useEffect(() => load(), [load]);
+
+  // Computed on every render rather than cached in the resource itself:
+  // "stuck" is a function of the current time, not just the fetched data,
+  // so a cached-at-fetch-time filter would under-report as minutes pass
+  // without a refetch.
+  const rows = React.useMemo(() => {
+    if (!allItems) return null;
+    const now = Date.now();
+    return allItems.filter((b) => {
+      const scheduled = new Date(b.scheduledAt).getTime();
+      if (b.status === "pending" && scheduled < now) return true;
+      if (b.status === "in_progress" && scheduled < now - 3 * 3_600_000) return true;
+      return false;
+    });
+  }, [allItems]);
 
   const columns: Column<BookingListItem>[] = [
     {
@@ -528,11 +535,11 @@ function NeedsAttentionTab({ onOpenDetail }: { onOpenDetail: (id: string) => voi
 
 /** Admin 9 — Live jobs map. Doc: "Real-time map showing all active Pros and their job locations." */
 function LiveMapTab() {
-  const [online, setOnline] = React.useState<ProListItem[] | null>(null);
+  const { data: online, ensure } = useOnlineProsMapResource();
 
   React.useEffect(() => {
-    getPros({ online: "online", pageSize: 100 }).then((r) => setOnline(r.items));
-  }, []);
+    void ensure();
+  }, [ensure]);
 
   const markers: MapMarker[] = React.useMemo(() => {
     if (!online) return [];
@@ -557,16 +564,16 @@ function LiveMapTab() {
 
 /** Admin 10 — Assign jobs. Doc: "Assign any job to any available Pro. Override auto-assign." */
 function AssignJobsTab() {
-  const [bookings, setBookings] = React.useState<BookingListItem[] | null>(null);
-  const [pros, setPros] = React.useState<ProListItem[] | null>(null);
+  const { data: bookings, ensure: ensureBookings, set: setBookings } = useAssignJobsBookingsResource();
+  const { data: pros, ensure: ensurePros } = useAssignJobsProsResource();
   const [selectedBooking, setSelectedBooking] = React.useState<string | null>(null);
   const [selectedPro, setSelectedPro] = React.useState<string | null>(null);
   const [search, setSearch] = React.useState("");
 
   React.useEffect(() => {
-    getBookings({ status: "pending", page: 1, pageSize: 100 }).then((r) => setBookings(r.items));
-    getPros({ online: "online", approvalStatus: "approved", pageSize: 100 }).then((r) => setPros(r.items));
-  }, []);
+    void ensureBookings();
+    void ensurePros();
+  }, [ensureBookings, ensurePros]);
 
   const filteredPros = React.useMemo(() => {
     if (!pros) return [];
@@ -580,7 +587,7 @@ function AssignJobsTab() {
 
   const handleAssign = () => {
     if (!booking || !pro) return;
-    setBookings((b) => b?.filter((x) => x.id !== booking.id) ?? b);
+    if (bookings) setBookings(bookings.filter((x) => x.id !== booking.id));
     toast.success(`${booking.reference} assigned to ${pro.name}`);
     setSelectedBooking(null);
     setSelectedPro(null);
@@ -1029,6 +1036,9 @@ function StatusOverrideDialog({
     overrideBookingStatus(booking.id, next, reason)
       .then((updated) => {
         onApplied(updated);
+        // This booking's status just changed server-side, so the "stuck"
+        // snapshot `NeedsAttentionTab` caches might now disagree.
+        useNeedsAttentionBookingsResource.getState().invalidate();
         toast.success(
           `${booking.reference} forced to ${BOOKING_STATUS_LABEL[next].toLowerCase()}`,
         );

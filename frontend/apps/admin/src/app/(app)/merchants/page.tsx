@@ -2,17 +2,12 @@
 
 import * as React from "react";
 import { IoAddOutline, IoStorefrontOutline, IoWarningOutline } from "react-icons/io5";
+import { createMerchant, setMerchantStatus } from "@cfc/mocks";
 import {
-  createMerchant,
-  getMerchantCategories,
-  getMerchants,
-  setMerchantStatus,
-} from "@cfc/mocks";
-import type {
-  MerchantCategory,
-  MerchantCreateInput,
-  MerchantListItem,
-} from "@cfc/types";
+  useMerchantCategoriesResource,
+  useMerchantsResource,
+} from "@/stores/merchants-store";
+import type { MerchantCreateInput, MerchantListItem } from "@cfc/types";
 import { MERCHANT_APPROVAL_STATUS_LABEL } from "@cfc/types";
 import {
   Badge,
@@ -48,18 +43,13 @@ import {
  */
 
 export default function MerchantsPage() {
-  const [rows, setRows] = React.useState<MerchantListItem[] | null>(null);
+  const { data: rows, status, ensure, set: setRows } = useMerchantsResource();
   const [search, setSearch] = React.useState("");
-  const [error, setError] = React.useState<string | null>(null);
+  const error = status === "error" ? "Could not load." : null;
 
   const load = React.useCallback(() => {
-    setError(null);
-    getMerchants()
-      .then(setRows)
-      .catch((e: unknown) =>
-        setError(e instanceof Error ? e.message : "Could not load."),
-      );
-  }, []);
+    void ensure();
+  }, [ensure]);
 
   React.useEffect(() => load(), [load]);
 
@@ -74,13 +64,18 @@ export default function MerchantsPage() {
     );
   }, [rows, search]);
 
-  const upsert = (m: MerchantListItem) =>
-    setRows((rs) => {
-      if (!rs) return [m];
-      return rs.some((x) => x.id === m.id)
-        ? rs.map((x) => (x.id === m.id ? m : x))
-        : [m, ...rs];
-    });
+  const upsert = (m: MerchantListItem) => {
+    const current = useMerchantsResource.getState().data;
+    if (!current) {
+      setRows([m]);
+      return;
+    }
+    setRows(
+      current.some((x) => x.id === m.id)
+        ? current.map((x) => (x.id === m.id ? m : x))
+        : [m, ...current],
+    );
+  };
 
   const toggleStatus = async (m: MerchantListItem) => {
     const next = m.status === "approved" ? "suspended" : "approved";
@@ -198,7 +193,8 @@ function MerchantDialog({
   onSaved: (m: MerchantListItem) => void;
 }) {
   const [open, setOpen] = React.useState(false);
-  const [categories, setCategories] = React.useState<MerchantCategory[]>([]);
+  const { data: categoriesData, ensure: ensureCategories } = useMerchantCategoriesResource();
+  const categories = categoriesData ?? [];
   const [shopName, setShopName] = React.useState("");
   const [ownerName, setOwnerName] = React.useState("");
   const [phone, setPhone] = React.useState("");
@@ -213,7 +209,7 @@ function MerchantDialog({
 
   React.useEffect(() => {
     if (!open) return;
-    void getMerchantCategories().then(setCategories);
+    void ensureCategories();
     setShopName("");
     setOwnerName("");
     setPhone("");
@@ -224,7 +220,7 @@ function MerchantDialog({
     setCategoryIds([]);
     setOpenTime("09:00");
     setCloseTime("20:00");
-  }, [open]);
+  }, [open, ensureCategories]);
 
   const canSave =
     shopName.trim() !== "" &&

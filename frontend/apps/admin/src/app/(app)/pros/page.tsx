@@ -22,10 +22,8 @@ import {
 } from "react-icons/io5";
 import {
   SERVICE_NAMES,
-  getPayouts,
   getPayoutQueue,
   approvePayouts,
-  getPro,
   getProWarnings,
   getPros,
   getWalletEntries,
@@ -41,6 +39,15 @@ import {
   type SettlementQueue,
   type UnsettledJobRow,
 } from "@cfc/mocks";
+import { usePayoutsResource } from "@/stores/payouts-store";
+import { useKeyedEntry } from "@/stores/create-keyed-resource";
+import { useProDetailResource } from "@/stores/pro-detail-store";
+import {
+  useApprovalsPendingProsResource,
+  useApprovedProsResource,
+  useDocumentsPendingProsResource,
+  useProWarningsResource,
+} from "@/stores/pros-list-store";
 import { ApiError } from "@cfc/types";
 import {
   DOCUMENT_TYPE_LABEL,
@@ -596,22 +603,17 @@ function ProListSkeleton() {
  * exists to prevent.
  */
 function ApprovalsTab() {
-  const [pending, setPending] = React.useState<ProListItem[] | null>(null);
-  const [details, setDetails] = React.useState<Record<string, ProDetail>>({});
-  const [error, setError] = React.useState<string | null>(null);
+  const { data: pending, status, ensure, set: setPending } = useApprovalsPendingProsResource();
+  const error = status === "error" ? "Could not load." : null;
 
   const load = React.useCallback(() => {
-    setError(null);
-    getPros({ approvalStatus: "pending", pageSize: 100 })
-      .then(async (r) => {
-        setPending(r.items);
-        const full = await Promise.all(r.items.map((p) => getPro(p.id)));
-        setDetails(Object.fromEntries(full.map((p) => [p.id, p])));
-      })
-      .catch((e: unknown) =>
-        setError(e instanceof Error ? e.message : "Could not load."),
+    void ensure().then(() => {
+      const items = useApprovalsPendingProsResource.getState().data ?? [];
+      return Promise.all(
+        items.map((p) => useProDetailResource.getState().ensure(p.id)),
       );
-  }, []);
+    });
+  }, [ensure]);
 
   React.useEffect(() => load(), [load]);
 
@@ -638,7 +640,15 @@ function ApprovalsTab() {
 
     void call
       .then(() => {
-        setPending((rs) => rs?.filter((x) => x.id !== p.id) ?? rs);
+        const current = useApprovalsPendingProsResource.getState().data;
+        if (current) setPending(current.filter((x) => x.id !== p.id));
+        // `DocumentsTab` queries the same "pending" approval status — this
+        // pro just left it too, and its own cache has no way to know.
+        useDocumentsPendingProsResource.getState().invalidate();
+        // `approvalStatus` lives on the same `ProDetail` the keyed cache
+        // holds — invalidate so `WalletDetailPanel`/`ProDetailPanel` don't
+        // keep showing this pro as pending after the decision.
+        useProDetailResource.getState().invalidate(p.id);
         toast.success(
           outcome === "approved"
             ? `${p.name} approved — they can go online now`
@@ -672,37 +682,31 @@ function ApprovalsTab() {
     status: "approved" | "rejected",
     reason?: string,
   ) => {
-    const previous = details[proId];
+    const previous = useProDetailResource.getState().entries[proId]?.data;
+    if (!previous) return;
 
     // Optimistic: an operator checking four documents in a row should not wait
     // on a round trip between each.
-    setDetails((d) => {
-      const detail = d[proId];
-      if (!detail) return d;
-      return {
-        ...d,
-        [proId]: {
-          ...detail,
-          documents: detail.documents.map((doc) =>
-            doc.type === docType
-              ? {
-                  ...doc,
-                  status,
-                  // Cleared on approval, so an approved document never shows a
-                  // stale reason beside it.
-                  ...(status === "rejected"
-                    ? { rejectionReason: reason }
-                    : { rejectionReason: undefined }),
-                }
-              : doc,
-          ),
-        },
-      };
+    useProDetailResource.getState().set(proId, {
+      ...previous,
+      documents: previous.documents.map((doc) =>
+        doc.type === docType
+          ? {
+              ...doc,
+              status,
+              // Cleared on approval, so an approved document never shows a
+              // stale reason beside it.
+              ...(status === "rejected"
+                ? { rejectionReason: reason }
+                : { rejectionReason: undefined }),
+            }
+          : doc,
+      ),
     });
 
     void reviewProDocument(proId, docType, status, reason).catch(
       (err: unknown) => {
-        if (previous) setDetails((d) => ({ ...d, [proId]: previous }));
+        useProDetailResource.getState().set(proId, previous);
         toast.error(
           err instanceof ApiError
             ? err.message
@@ -757,7 +761,6 @@ function ApprovalsTab() {
         <ApprovalCard
           key={p.id}
           pro={p}
-          detail={details[p.id]}
           onDoc={setDocStatus}
           onDecide={decide}
         />
@@ -768,12 +771,10 @@ function ApprovalsTab() {
 
 function ApprovalCard({
   pro,
-  detail,
   onDoc,
   onDecide,
 }: {
   pro: ProListItem;
-  detail: ProDetail | undefined;
   onDoc: (
     proId: string,
     docType: DocumentType,
@@ -792,6 +793,7 @@ function ApprovalCard({
   // thing the pro reads to know what to fix.
   const [remark, setRemark] = React.useState("");
 
+  const { data: detail } = useKeyedEntry(useProDetailResource, pro.id);
   const docs = detail?.documents ?? [];
   const verified = docs.filter((d) => d.status === "approved").length;
   const rejected = docs.filter((d) => d.status === "rejected");
@@ -1242,24 +1244,21 @@ function DocumentViewer({
  * while approving a pro is a judgement made once their file is complete.
  */
 function DocumentsTab() {
-  const [pending, setPending] = React.useState<ProListItem[] | null>(null);
-  const [details, setDetails] = React.useState<Record<string, ProDetail>>({});
-  const [error, setError] = React.useState<string | null>(null);
+  const { data: pending, status, ensure } = useDocumentsPendingProsResource();
+  const error = status === "error" ? "Could not load." : null;
 
   const load = React.useCallback(() => {
-    setError(null);
-    getPros({ approvalStatus: "pending", pageSize: 50 })
-      .then(async (r) => {
-        setPending(r.items);
-        const full = await Promise.all(r.items.map((p) => getPro(p.id)));
-        setDetails(Object.fromEntries(full.map((p) => [p.id, p])));
-      })
-      .catch((e: unknown) =>
-        setError(e instanceof Error ? e.message : "Could not load."),
+    void ensure().then(() => {
+      const items = useDocumentsPendingProsResource.getState().data ?? [];
+      return Promise.all(
+        items.map((p) => useProDetailResource.getState().ensure(p.id)),
       );
-  }, []);
+    });
+  }, [ensure]);
 
   React.useEffect(() => load(), [load]);
+
+  const entries = useProDetailResource((s) => s.entries);
 
   /** One remarks field per pro, required to reject any of their documents. */
   const [remarks, setRemarks] = React.useState<Record<string, string>>({});
@@ -1275,28 +1274,22 @@ function DocumentsTab() {
       return;
     }
 
-    const previous = details[proId];
+    const previous = useProDetailResource.getState().entries[proId]?.data;
+    if (!previous) return;
 
-    setDetails((d) => {
-      const detail = d[proId];
-      if (!detail) return d;
-      return {
-        ...d,
-        [proId]: {
-          ...detail,
-          documents: detail.documents.map((doc) =>
-            doc.type === docType
-              ? {
-                  ...doc,
-                  status,
-                  ...(status === "rejected"
-                    ? { rejectionReason: reason }
-                    : { rejectionReason: undefined }),
-                }
-              : doc,
-          ),
-        },
-      };
+    useProDetailResource.getState().set(proId, {
+      ...previous,
+      documents: previous.documents.map((doc) =>
+        doc.type === docType
+          ? {
+              ...doc,
+              status,
+              ...(status === "rejected"
+                ? { rejectionReason: reason }
+                : { rejectionReason: undefined }),
+            }
+          : doc,
+      ),
     });
 
     void reviewProDocument(proId, docType, status, reason || undefined)
@@ -1307,7 +1300,7 @@ function DocumentsTab() {
       )
       .catch((err: unknown) => {
         // Reverted, or the tile would keep a verdict the database never took.
-        if (previous) setDetails((d) => ({ ...d, [proId]: previous }));
+        useProDetailResource.getState().set(proId, previous);
         toast.error(
           err instanceof ApiError
             ? err.message
@@ -1343,7 +1336,7 @@ function DocumentsTab() {
   }
 
   const outstanding = pending.reduce((n, p) => {
-    const docs = details[p.id]?.documents ?? [];
+    const docs = entries[p.id]?.data?.documents ?? [];
     return n + docs.filter((d) => d.status === "pending").length;
   }, 0);
 
@@ -1355,7 +1348,7 @@ function DocumentsTab() {
       </p>
 
       {pending.map((p) => {
-        const detail = details[p.id];
+        const detail = entries[p.id]?.data;
         return (
           <section
             key={p.id}
@@ -1620,6 +1613,7 @@ function TransferDialog({
     setBusy(true);
     transferSettlement(row.proId, paise)
       .then((result) => {
+        usePayoutsResource.getState().invalidate();
         toast.success(
           result.remainingPaise > 0
             ? `${formatCurrency(result.creditedPaise)} released. ${formatCurrency(result.remainingPaise)} still owed.`
@@ -1751,27 +1745,20 @@ function TransferDialog({
  * about an individual.
  */
 function WalletTab({ onOpenWallet }: { onOpenWallet: (id: string) => void }) {
-  const [rows, setRows] = React.useState<ProListItem[] | null>(null);
-  const [payouts, setPayouts] = React.useState<Payout[]>([]);
+  const { data: rows, status, ensure, set: setRows } = useApprovedProsResource();
+  const error = status === "error" ? "Could not load." : null;
+  const { data: payoutsData, ensure: ensurePayouts } = usePayoutsResource();
+  const payouts = payoutsData ?? [];
   const [search, setSearch] = React.useState("");
-  const [error, setError] = React.useState<string | null>(null);
 
   const load = React.useCallback(() => {
-    setError(null);
-    Promise.all([
-      getPros({ approvalStatus: "approved", pageSize: 100 }),
-      getPayouts(),
-    ])
-      .then(([r, p]) => {
-        setRows(r.items);
-        setPayouts(p);
-      })
-      .catch((e: unknown) =>
-        setError(e instanceof Error ? e.message : "Could not load."),
-      );
-  }, []);
+    void ensure();
+  }, [ensure]);
 
   React.useEffect(() => load(), [load]);
+  React.useEffect(() => {
+    void ensurePayouts();
+  }, [ensurePayouts]);
 
   // A balance with a request already against it must not be settled twice.
   const requestedFor = React.useCallback(
@@ -1785,19 +1772,17 @@ function WalletTab({ onOpenWallet }: { onOpenWallet: (id: string) => void }) {
   );
 
   const applyAdjustment = (proId: string, deltaPaise: number) => {
+    const current = useApprovedProsResource.getState().data;
+    if (!current) return;
     setRows(
-      (rs) =>
-        rs?.map((p) =>
-          p.id === proId
-            ? {
-                ...p,
-                pendingPayoutPaise: Math.max(
-                  0,
-                  p.pendingPayoutPaise + deltaPaise,
-                ),
-              }
-            : p,
-        ) ?? rs,
+      current.map((p) =>
+        p.id === proId
+          ? {
+              ...p,
+              pendingPayoutPaise: Math.max(0, p.pendingPayoutPaise + deltaPaise),
+            }
+          : p,
+      ),
     );
   };
 
@@ -1940,9 +1925,10 @@ function WalletTab({ onOpenWallet }: { onOpenWallet: (id: string) => void }) {
  * reading history.
  */
 function WalletDetailPanel({ proId }: { proId: string }) {
-  const [pro, setPro] = React.useState<ProDetail | null>(null);
+  const { data: pro, status: proStatus } = useKeyedEntry(useProDetailResource, proId);
   const [entries, setEntries] = React.useState<WalletEntry[] | null>(null);
-  const [payouts, setPayouts] = React.useState<Payout[]>([]);
+  const { data: payoutsData, ensure: ensurePayouts } = usePayoutsResource();
+  const payouts = (payoutsData ?? []).filter((x) => x.proId === proId);
   const [unsettled, setUnsettled] = React.useState<UnsettledJobRow[] | null>(null);
   // The bookingId being released, "all" for the batch action, or null — only
   // one release can be in flight at a time, so every button in the list can
@@ -1953,15 +1939,11 @@ function WalletDetailPanel({ proId }: { proId: string }) {
   const load = React.useCallback(() => {
     setError(null);
     Promise.all([
-      getPro(proId),
       getWalletEntries(proId),
-      getPayouts(),
       getUnsettledJobs(proId),
     ])
-      .then(([p, e, allPayouts, jobs]) => {
-        setPro(p);
+      .then(([e, jobs]) => {
         setEntries(e);
-        setPayouts(allPayouts.filter((x) => x.proId === proId));
         setUnsettled(jobs);
       })
       .catch((err: unknown) =>
@@ -1970,6 +1952,12 @@ function WalletDetailPanel({ proId }: { proId: string }) {
   }, [proId]);
 
   React.useEffect(() => load(), [load]);
+  React.useEffect(() => {
+    void useProDetailResource.getState().ensure(proId);
+  }, [proId]);
+  React.useEffect(() => {
+    void ensurePayouts();
+  }, [ensurePayouts]);
 
   /**
    * Release through one job, or the whole queue.
@@ -1995,6 +1983,7 @@ function WalletDetailPanel({ proId }: { proId: string }) {
     setReleasing(throughBookingId ?? "all");
     transferSettlement(proId, amountPaise)
       .then((result) => {
+        usePayoutsResource.getState().invalidate();
         toast.success(`${formatCurrency(result.creditedPaise)} released to ${pro.name}.`);
         load();
       })
@@ -2004,14 +1993,20 @@ function WalletDetailPanel({ proId }: { proId: string }) {
       .finally(() => setReleasing(null));
   };
 
-  if (error) {
+  if (error || proStatus === "error") {
     return (
       <SheetBody>
         <ErrorState
           icon={<IoWarningOutline />}
           title="This wallet could not load"
-          description={error}
-          action={{ label: "Try again", onClick: load }}
+          description={error ?? "Could not load."}
+          action={{
+            label: "Try again",
+            onClick: () => {
+              load();
+              void useProDetailResource.getState().ensure(proId);
+            },
+          }}
         />
       </SheetBody>
     );
@@ -2425,6 +2420,10 @@ function PayoutsTab({ onOpenDetail }: { onOpenDetail: (id: string) => void }) {
             ) ?? rs,
         );
         setSelected((sel) => sel.filter((id) => !ids.includes(id)));
+        // This queue is a different endpoint than `usePayoutsResource`
+        // (`getPayoutQueue` vs `getPayouts`), but both describe the same
+        // underlying payout rows — invalidate the other cache too.
+        usePayoutsResource.getState().invalidate();
 
         if (result.approved.length > 0) {
           toast.success(
@@ -2466,6 +2465,7 @@ function PayoutsTab({ onOpenDetail }: { onOpenDetail: (id: string) => void }) {
     void sendPayoutTransfer(id)
       .then(() => {
         toast.success("Transfer sent.");
+        usePayoutsResource.getState().invalidate();
         load();
       })
       .catch((err: unknown) => {
@@ -2689,17 +2689,12 @@ const WARNING_REASONS = [
 ];
 
 function WarningsTab({ onOpenDetail }: { onOpenDetail: (id: string) => void }) {
-  const [rows, setRows] = React.useState<ProWarning[] | null>(null);
-  const [error, setError] = React.useState<string | null>(null);
+  const { data: rows, status, ensure, set: setRows } = useProWarningsResource();
+  const error = status === "error" ? "Could not load." : null;
 
   const load = React.useCallback(() => {
-    setError(null);
-    getProWarnings()
-      .then(setRows)
-      .catch((e: unknown) =>
-        setError(e instanceof Error ? e.message : "Could not load."),
-      );
-  }, []);
+    void ensure();
+  }, [ensure]);
 
   React.useEffect(() => load(), [load]);
 
@@ -2725,7 +2720,7 @@ function WarningsTab({ onOpenDetail }: { onOpenDetail: (id: string) => void }) {
   // recorded rather than what the dialog hoped would be. A penalty writes a
   // wallet row in the same request, which is why the toast can name it.
   const issue = (w: ProWarning) => {
-    setRows((rs) => [w, ...(rs ?? [])]);
+    setRows([w, ...(useProWarningsResource.getState().data ?? [])]);
     toast.success(
       w.penaltyPaise > 0
         ? `Warning issued to ${w.proName} — ${formatCurrency(w.penaltyPaise)} deducted`
@@ -2842,7 +2837,8 @@ function IssueWarningDialog({
   onIssued: (w: ProWarning) => void;
 }) {
   const [open, setOpen] = React.useState(false);
-  const [pros, setPros] = React.useState<ProListItem[]>([]);
+  const { data: prosData, ensure: ensurePros } = useApprovedProsResource();
+  const pros = prosData ?? [];
   const [proId, setProId] = React.useState<string | null>(null);
   const [reason, setReason] = React.useState("");
   const [penalty, setPenalty] = React.useState("");
@@ -2857,10 +2853,8 @@ function IssueWarningDialog({
       setError(null);
       return;
     }
-    getPros({ approvalStatus: "approved", pageSize: 100 }).then((r) =>
-      setPros(r.items),
-    );
-  }, [open]);
+    void ensurePros();
+  }, [open, ensurePros]);
 
   const pro = pros.find((p) => p.id === proId);
   const canIssue = pro !== undefined && reason.trim() !== "";
@@ -3000,19 +2994,21 @@ function IssueWarningDialog({
  * why.
  */
 function ProDetailPanel({ id }: { id: string }) {
-  const [pro, setPro] = React.useState<ProDetail | null>(null);
+  const { data: pro, status: proStatus } = useKeyedEntry(useProDetailResource, id);
   const [warnings, setWarnings] = React.useState<ProWarning[]>([]);
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState<string | null>(null);
+  // `pro.blocked` only ever seeds this on load — see the block/unblock
+  // finding in `ZUSTAND-MIGRATION-PLAN-ADMIN.md` Phase 3: `BlockDialog`'s
+  // confirm handler never calls a server mutation, so this has always been
+  // a client-only toggle, pre-existing and unrelated to this migration.
   const [blocked, setBlocked] = React.useState(false);
 
   const load = React.useCallback(() => {
     setLoading(true);
     setError(null);
-    Promise.all([getPro(id), getProWarnings(id)])
-      .then(([p, w]) => {
-        setPro(p);
-        setBlocked(p.blocked);
+    Promise.all([useProDetailResource.getState().ensure(id), getProWarnings(id)])
+      .then(([, w]) => {
         setWarnings(w);
       })
       .catch((e: unknown) =>
@@ -3022,6 +3018,9 @@ function ProDetailPanel({ id }: { id: string }) {
   }, [id]);
 
   React.useEffect(() => load(), [load]);
+  React.useEffect(() => {
+    if (pro) setBlocked(pro.blocked);
+  }, [pro]);
 
   if (loading) {
     return (
@@ -3033,7 +3032,7 @@ function ProDetailPanel({ id }: { id: string }) {
     );
   }
 
-  if (error || !pro) {
+  if (error || proStatus === "error" || !pro) {
     return (
       <SheetBody>
         <ErrorState

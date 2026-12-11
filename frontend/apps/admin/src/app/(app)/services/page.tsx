@@ -17,11 +17,7 @@ import {
   IoConstructOutline,
 } from "react-icons/io5";
 import {
-  getCategories,
-  getCommissionRules,
-  getPricingRules,
   getServices,
-  getSubCategories,
   createCategory,
   updateCategory,
   reorderCategories,
@@ -33,6 +29,15 @@ import {
   updatePricingRule,
   uploadCatalogImage,
 } from "@cfc/mocks";
+import {
+  useCategoriesResource,
+  useServicesResource,
+  useSubCategoriesResource,
+} from "@/stores/catalogue-store";
+import {
+  useCommissionRulesResource,
+  usePricingRulesResource,
+} from "@/stores/finance-store";
 import { ApiError } from "@cfc/types";
 import type {
   Category,
@@ -316,17 +321,13 @@ function ServiceAndPricingInner() {
  * discovers. They are the accessible path, not the main one.
  */
 function CategoriesTab() {
-  const [rows, setRows] = React.useState<Category[] | null>(null);
-  const [error, setError] = React.useState<string | null>(null);
+  const { data: rawRows, status, ensure, set: setCategories } = useCategoriesResource();
+  const rows = rawRows ? [...rawRows].sort((a, b) => a.sortOrder - b.sortOrder) : null;
+  const error = status === "error" ? "Could not load." : null;
 
   const load = React.useCallback(() => {
-    setError(null);
-    getCategories()
-      .then((r) => setRows([...r].sort((a, b) => a.sortOrder - b.sortOrder)))
-      .catch((e: unknown) =>
-        setError(e instanceof Error ? e.message : "Could not load."),
-      );
-  }, []);
+    void ensure();
+  }, [ensure]);
 
   React.useEffect(() => load(), [load]);
 
@@ -341,28 +342,32 @@ function CategoriesTab() {
     items: rows ?? [],
     // Moves optimistically so the row follows the pointer, then persists on
     // drop. A reorder that waited for the server would lag behind the drag.
-    onChange: (next) => setRows(renumber(next)),
+    onChange: (next) => setCategories(renumber(next)),
     onCommit: (next) => {
       void reorderCategories(renumber(next).map((c) => c.id))
         .then((saved) => {
-          setRows(saved);
+          setCategories(saved);
           toast.success("Order updated — the app home grid follows this order");
         })
         .catch((err: unknown) => {
           // The optimistic move already happened, so a failure has to put the
           // list back. Leaving it would show an order the app does not use.
+          // The cache itself still thinks it's fresh (nothing invalidated
+          // it), so a plain `ensure()` would no-op — invalidate first.
           reportFailure(err, "Could not save the new order.");
+          useCategoriesResource.getState().invalidate();
           load();
         });
     },
   });
 
   const toggle = (id: string) => {
-    const row = rows?.find((c) => c.id === id);
+    const row = rawRows?.find((c) => c.id === id);
     if (!row) return;
     const next = !row.active;
 
-    setRows((rs) => rs?.map((c) => (c.id === id ? { ...c, active: next } : c)) ?? rs);
+    const current = useCategoriesResource.getState().data;
+    if (current) setCategories(current.map((c) => (c.id === id ? { ...c, active: next } : c)));
 
     void updateCategory(id, { active: next })
       .then(() => {
@@ -373,20 +378,21 @@ function CategoriesTab() {
         );
       })
       .catch((err: unknown) => {
-        setRows((rs) =>
-          rs?.map((c) => (c.id === id ? { ...c, active: row.active } : c)) ?? rs,
-        );
+        const cur = useCategoriesResource.getState().data;
+        if (cur) setCategories(cur.map((c) => (c.id === id ? { ...c, active: row.active } : c)));
         reportFailure(err, "Could not change that category.");
       });
   };
 
   /** Merges a row the server has already saved. */
   const upsert = (c: Category) => {
-    setRows((rs) => {
-      if (!rs) return [c];
-      const exists = rs.some((x) => x.id === c.id);
-      return exists ? rs.map((x) => (x.id === c.id ? c : x)) : [...rs, c];
-    });
+    const current = useCategoriesResource.getState().data;
+    if (!current) {
+      setCategories([c]);
+      return;
+    }
+    const exists = current.some((x) => x.id === c.id);
+    setCategories(exists ? current.map((x) => (x.id === c.id ? c : x)) : [...current, c]);
   };
 
   const hidden = (rows ?? []).filter((c) => !c.active).length;
@@ -741,21 +747,20 @@ function CategoryDialog({
  * operator hold that relationship in their head.
  */
 function SubCategoriesTab() {
-  const [categories, setCategories] = React.useState<Category[] | null>(null);
-  const [subs, setSubs] = React.useState<SubCategory[] | null>(null);
-  const [error, setError] = React.useState<string | null>(null);
+  const { data: rawCategories, status: categoriesStatus, ensure: ensureCategories } =
+    useCategoriesResource();
+  const { data: subs, status: subsStatus, ensure: ensureSubs, set: setSubs } =
+    useSubCategoriesResource();
+  const categories = rawCategories
+    ? [...rawCategories].sort((a, b) => a.sortOrder - b.sortOrder)
+    : null;
+  const error =
+    categoriesStatus === "error" || subsStatus === "error" ? "Could not load." : null;
 
   const load = React.useCallback(() => {
-    setError(null);
-    Promise.all([getCategories(), getSubCategories()])
-      .then(([c, s]) => {
-        setCategories([...c].sort((a, b) => a.sortOrder - b.sortOrder));
-        setSubs(s);
-      })
-      .catch((e: unknown) =>
-        setError(e instanceof Error ? e.message : "Could not load."),
-      );
-  }, []);
+    void ensureCategories();
+    void ensureSubs();
+  }, [ensureCategories, ensureSubs]);
 
   React.useEffect(() => load(), [load]);
 
@@ -766,23 +771,25 @@ function SubCategoriesTab() {
 
     // Optimistic, then reverted on failure — a switch that waits for a round
     // trip before moving feels broken, and one that never reverts lies.
-    setSubs((ss) => ss?.map((s) => (s.id === id ? { ...s, active: next } : s)) ?? ss);
+    const current = useSubCategoriesResource.getState().data;
+    if (current) setSubs(current.map((s) => (s.id === id ? { ...s, active: next } : s)));
 
     void updateSubCategory(id, { active: next }).catch((err: unknown) => {
-      setSubs((ss) =>
-        ss?.map((s) => (s.id === id ? { ...s, active: row.active } : s)) ?? ss,
-      );
+      const cur = useSubCategoriesResource.getState().data;
+      if (cur) setSubs(cur.map((s) => (s.id === id ? { ...s, active: row.active } : s)));
       reportFailure(err, "Could not change that sub-category.");
     });
   };
 
   /** Merges a row the server has already saved. */
   const upsert = (s: SubCategory) => {
-    setSubs((ss) => {
-      if (!ss) return [s];
-      const exists = ss.some((x) => x.id === s.id);
-      return exists ? ss.map((x) => (x.id === s.id ? s : x)) : [...ss, s];
-    });
+    const current = useSubCategoriesResource.getState().data;
+    if (!current) {
+      setSubs([s]);
+      return;
+    }
+    const exists = current.some((x) => x.id === s.id);
+    setSubs(exists ? current.map((x) => (x.id === s.id ? s : x)) : [...current, s]);
   };
 
   if (error) {
@@ -1099,18 +1106,13 @@ function CatalogueSkeleton() {
  */
 
 function PricingSection() {
-  const [rows, setRows] = React.useState<PricingRule[] | null>(null);
+  const { data: rows, status, ensure, set: setRows } = usePricingRulesResource();
   const [search, setSearch] = React.useState("");
-  const [error, setError] = React.useState<string | null>(null);
+  const error = status === "error" ? "Could not load." : null;
 
   const load = React.useCallback(() => {
-    setError(null);
-    getPricingRules()
-      .then(setRows)
-      .catch((e: unknown) =>
-        setError(e instanceof Error ? e.message : "Could not load."),
-      );
-  }, []);
+    void ensure();
+  }, [ensure]);
 
   React.useEffect(() => load(), [load]);
 
@@ -1127,10 +1129,12 @@ function PricingSection() {
       cityOverride: rule.cityOverride ?? null,
     })
       .then((saved) => {
-        setRows(
-          (rs) =>
-            rs?.map((r) => (r.serviceId === saved.serviceId ? saved : r)) ?? rs,
-        );
+        const current = usePricingRulesResource.getState().data;
+        if (current) {
+          setRows(
+            current.map((r) => (r.serviceId === saved.serviceId ? saved : r)),
+          );
+        }
         toast.success(`${saved.serviceName} pricing updated`);
       })
       .catch((err: unknown) =>
@@ -1513,24 +1517,20 @@ const SCOPE_NOTE: Record<CommissionRule["scope"], string> = {
 };
 
 function CommissionSection() {
-  const [rows, setRows] = React.useState<CommissionRule[] | null>(null);
-  const [error, setError] = React.useState<string | null>(null);
+  const { data: rows, status, ensure, set: setRows } = useCommissionRulesResource();
+  const error = status === "error" ? "Could not load." : null;
 
   const load = React.useCallback(() => {
-    setError(null);
-    getCommissionRules()
-      .then(setRows)
-      .catch((e: unknown) =>
-        setError(e instanceof Error ? e.message : "Could not load."),
-      );
-  }, []);
+    void ensure();
+  }, [ensure]);
 
   React.useEffect(() => load(), [load]);
 
   const setRate = (id: string, bps: number) => {
-    setRows((rs) =>
-      rs?.map((r) => (r.id === id ? { ...r, commissionBps: bps } : r)) ?? rs,
-    );
+    const current = useCommissionRulesResource.getState().data;
+    if (current) {
+      setRows(current.map((r) => (r.id === id ? { ...r, commissionBps: bps } : r)));
+    }
   };
 
   if (error) {
@@ -1672,6 +1672,10 @@ function ServicesTab() {
 
     void updateService(id, { active: next })
       .then(() => {
+        // This search-filtered list isn't itself a cached resource, but the
+        // no-arg full-list cache other screens' dropdowns read from is —
+        // invalidate it so it doesn't keep serving the old active state.
+        useServicesResource.getState().invalidate();
         toast.success(
           next
             ? `${row.name} is bookable`
@@ -1838,6 +1842,7 @@ function ServicesTab() {
                 void deleteService(target.id)
                   .then(() => {
                     setRows((rs) => rs?.filter((x) => x.id !== target.id) ?? rs);
+                    useServicesResource.getState().invalidate();
                     setDeleting(null);
                     toast.success(`${target.name} deleted`);
                   })
@@ -1906,16 +1911,15 @@ function ServiceDialog({
    */
   const [subCategoryId, setSubCategoryId] = React.useState<string | null>(null);
   const [basePriceRupees, setBasePriceRupees] = React.useState(0);
-  const [subs, setSubs] = React.useState<SubCategory[]>([]);
+  const { data: subsData, ensure: ensureSubs } = useSubCategoriesResource();
+  const subs = subsData ?? [];
   const [imagePaths, setImagePaths] = React.useState<string[]>([]);
   const [addOns, setAddOns] = React.useState<ServiceAddOn[]>([]);
 
   React.useEffect(() => {
     if (!open) return;
-    getSubCategories()
-      .then(setSubs)
-      .catch(() => setSubs([]));
-  }, [open]);
+    void ensureSubs();
+  }, [open, ensureSubs]);
 
   React.useEffect(() => {
     if (!open) return;
@@ -2023,6 +2027,7 @@ function ServiceDialog({
         : await createService(payload);
 
       onSaved(saved);
+      useServicesResource.getState().invalidate();
       toast.success(isEdit ? `${saved.name} saved` : `${saved.name} added`);
       onOpenChange(false);
     } catch (err) {

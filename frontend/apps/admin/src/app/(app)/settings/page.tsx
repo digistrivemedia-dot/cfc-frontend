@@ -7,14 +7,13 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { IoKeyOutline, IoAddOutline, IoSaveOutline, IoShieldCheckmarkOutline, IoTrashOutline, IoWarningOutline, IoPersonOutline, IoPeopleOutline } from "react-icons/io5";
 import {
   createSubAdmin,
-  getPlatformSettings,
-  getSubAdmins,
   restoreSubAdmin,
   revokeSubAdmin,
   savePlatformCoverage,
   savePlatformFeeBps,
   updateSubAdmin,
 } from "@cfc/mocks";
+import { usePlatformSettingsResource } from "@/stores/platform-settings-store";
 import { ADMIN_SECTIONS, can, canCreateRole, type AdminSection, type SubAdmin } from "@cfc/types";
 import {
   AlertDialog,
@@ -68,6 +67,7 @@ import {
 import { ApiError } from "@cfc/types";
 import { PrintButton, PrintHeader } from "@/components/printable";
 import { useActor } from "@/lib/actor";
+import { useSubAdminsResource } from "@/stores/admin-users-store";
 
 /**
  * Admin 47–49 — Settings.
@@ -236,15 +236,21 @@ function PlatformTab() {
   const [feeBusy, setFeeBusy] = React.useState(false);
 
   const loadCoverage = React.useCallback(() => {
-    void getPlatformSettings()
-      .then((settings) => {
+    void usePlatformSettingsResource
+      .getState()
+      .ensure()
+      .then(() => {
+        const settings = usePlatformSettingsResource.getState().data;
+        if (!settings) {
+          toast.error("Could not load coverage settings.");
+          return;
+        }
         setServiceAreas(settings.serviceAreas ?? []);
         setServicePincodes(settings.servicePincodes ?? []);
         setCoverageDirty(false);
         setPlatformFeePct(String((settings.platformFeeBps ?? 1000) / 100));
         setFeeDirty(false);
-      })
-      .catch(() => toast.error("Could not load coverage settings."));
+      });
   }, []);
 
   React.useEffect(() => loadCoverage(), [loadCoverage]);
@@ -261,6 +267,7 @@ function PlatformTab() {
     setFeeBusy(true);
     savePlatformFeeBps(Math.round(feePctNumber * 100))
       .then((saved) => {
+        usePlatformSettingsResource.getState().set(saved);
         setPlatformFeePct(String((saved.platformFeeBps ?? 1000) / 100));
         setFeeDirty(false);
         toast.success("Platform fee saved.");
@@ -312,6 +319,7 @@ function PlatformTab() {
     setCoverageBusy(true);
     savePlatformCoverage({ serviceAreas, servicePincodes })
       .then((saved) => {
+        usePlatformSettingsResource.getState().set(saved);
         setServiceAreas(saved.serviceAreas ?? []);
         setServicePincodes(saved.servicePincodes ?? []);
         setCoverageDirty(false);
@@ -1185,15 +1193,10 @@ const SECTION_LABEL: Record<AdminSection, string> = {
  * real area.
  */
 function SubAdminsTab() {
-  const [rows, setRows] = React.useState<SubAdmin[] | null>(null);
-  const [error, setError] = React.useState<string | null>(null);
+  const { data: rows, status, ensure, set: setRows } = useSubAdminsResource();
+  const error = status === "error" ? "Could not load." : null;
 
-  const load = React.useCallback(() => {
-    setError(null);
-    getSubAdmins()
-      .then(setRows)
-      .catch((e: unknown) => setError(e instanceof Error ? e.message : "Could not load."));
-  }, []);
+  const load = React.useCallback(() => { void ensure(); }, [ensure]);
 
   React.useEffect(() => load(), [load]);
 
@@ -1212,7 +1215,7 @@ function SubAdminsTab() {
   }) => {
     createSubAdmin(draft)
       .then((created) => {
-        setRows((rs) => [...(rs ?? []), created]);
+        setRows([...(useSubAdminsResource.getState().data ?? []), created]);
         toast.success(`${draft.name} added as ${ROLE_LABEL[draft.role].toLowerCase()}`);
         setAddOpen(false);
       })
@@ -1224,7 +1227,8 @@ function SubAdminsTab() {
   const handleSavePermissions = (id: string, sections: AdminSection[], pincodes: string[]) => {
     updateSubAdmin(id, { sections, pincodes })
       .then((updated) => {
-        setRows((rs) => (rs ? rs.map((a) => (a.id === id ? updated : a)) : rs));
+        const current = useSubAdminsResource.getState().data;
+        if (current) setRows(current.map((a) => (a.id === id ? updated : a)));
         setEditing(null);
         toast.success("Permissions saved");
       })
@@ -1239,7 +1243,8 @@ function SubAdminsTab() {
   const handleRemove = (admin: SubAdmin) => {
     revokeSubAdmin(admin.id)
       .then((updated) => {
-        setRows((rs) => (rs ? rs.map((a) => (a.id === admin.id ? updated : a)) : rs));
+        const current = useSubAdminsResource.getState().data;
+        if (current) setRows(current.map((a) => (a.id === admin.id ? updated : a)));
         setRemoving(null);
         toast.success(`${admin.name} removed`);
       })
@@ -1253,7 +1258,8 @@ function SubAdminsTab() {
   const handleResetPassword = (id: string, password: string) => {
     updateSubAdmin(id, { password })
       .then((updated) => {
-        setRows((rs) => (rs ? rs.map((a) => (a.id === id ? updated : a)) : rs));
+        const current = useSubAdminsResource.getState().data;
+        if (current) setRows(current.map((a) => (a.id === id ? updated : a)));
         setResetting(null);
         toast.success(`Password reset for ${updated.name}`);
       })
@@ -1266,7 +1272,8 @@ function SubAdminsTab() {
     const call = admin.active ? revokeSubAdmin : restoreSubAdmin;
     call(admin.id)
       .then((updated) => {
-        setRows((rs) => (rs ? rs.map((a) => (a.id === admin.id ? updated : a)) : rs));
+        const current = useSubAdminsResource.getState().data;
+        if (current) setRows(current.map((a) => (a.id === admin.id ? updated : a)));
         toast.success(admin.active ? `${admin.name} suspended` : `${admin.name} restored`);
       })
       .catch((e: unknown) =>

@@ -13,19 +13,8 @@ import {
   IoWarningOutline,
   IoPersonOutline,
 } from "react-icons/io5";
-import {
-  getBookings,
-  getDashboardKpis,
-  getJobFeed,
-  getPros,
-  getQuotations,
-} from "@cfc/mocks";
-import type {
-  BookingListItem,
-  DashboardKpis,
-  JobFeedItem,
-  QuotationDetail,
-} from "@cfc/types";
+import { useDashboardResource } from "@/stores/dashboard-store";
+import type { BookingListItem, JobFeedItem, QuotationDetail } from "@cfc/types";
 import {
   Avatar,
   AvatarFallback,
@@ -70,53 +59,17 @@ import { PrintButton, PrintHeader } from "@/components/printable";
 const URGENT_LIMIT = 3;
 
 export default function MainDashboardPage() {
-  const [kpis, setKpis] = React.useState<DashboardKpis | null>(null);
-  const [feed, setFeed] = React.useState<JobFeedItem[] | null>(null);
-  const [queue, setQueue] = React.useState<QuotationDetail[] | null>(null);
-  const [stalled, setStalled] = React.useState<BookingListItem[] | null>(null);
-  const [pendingPros, setPendingPros] = React.useState<number | null>(null);
-  const [error, setError] = React.useState<string | null>(null);
+  const { data, status, ensure } = useDashboardResource();
+  const kpis = data?.kpis ?? null;
+  const feed = data?.feed ?? null;
+  const queue = data?.queue ?? null;
+  const stalled = data?.stalled ?? null;
+  const pendingPros = data?.pendingPros ?? null;
+  const error = status === "error" ? "Could not load." : null;
 
   const load = React.useCallback(() => {
-    setError(null);
-    Promise.all([
-      getDashboardKpis(),
-      getJobFeed(6),
-      getQuotations({ status: "pending", pageSize: 50 }),
-      getBookings({ page: 1, pageSize: 200 }),
-      getPros({ approvalStatus: "pending", pageSize: 1 }),
-    ])
-      .then(([k, f, q, b, p]) => {
-        setKpis(k);
-        setFeed(f);
-
-        // Most urgent first — the operator triages by clock, not by
-        // submission order.
-        setQueue(
-          [...q.items].sort(
-            (a, b2) => (a.minutesRemaining ?? 99) - (b2.minutesRemaining ?? 99),
-          ),
-        );
-
-        // A booking whose scheduled time has passed while still pending, or
-        // that has been in progress far longer than any job should take.
-        const now = Date.now();
-        setStalled(
-          b.items.filter((row) => {
-            const at = new Date(row.scheduledAt).getTime();
-            if (row.status === "pending" && at < now) return true;
-            if (row.status === "in_progress" && at < now - 3 * 3_600_000)
-              return true;
-            return false;
-          }),
-        );
-
-        setPendingPros(p.total);
-      })
-      .catch((e: unknown) =>
-        setError(e instanceof Error ? e.message : "Could not load."),
-      );
-  }, []);
+    void ensure();
+  }, [ensure]);
 
   React.useEffect(() => load(), [load]);
 

@@ -4,7 +4,8 @@ import * as React from "react";
 import { Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { IoNotificationsOutline, IoCheckmarkCircleOutline, IoFileTrayOutline, IoSendOutline, IoWarningOutline, IoPersonAddOutline } from "react-icons/io5";
-import { getSubAdmins, getTicket, getTickets } from "@cfc/mocks";
+import { getTicket, getTickets } from "@cfc/mocks";
+import { useSubAdminsResource } from "@/stores/admin-users-store";
 import {
   TICKET_PRIORITIES,
   TICKET_STATUSES,
@@ -167,7 +168,8 @@ function TicketsTab({ onOpenDetail }: { onOpenDetail: (id: string) => void }) {
   const [rows, setRows] = React.useState<TicketListItem[] | null>(null);
   const [error, setError] = React.useState<string | null>(null);
   const [selected, setSelected] = React.useState<string[]>([]);
-  const [agents, setAgents] = React.useState<SubAdmin[]>([]);
+  const { data: agentsData, ensure: ensureAgents } = useSubAdminsResource();
+  const agents = agentsData ?? [];
   const [assigning, setAssigning] = React.useState<TicketListItem | null>(null);
   const [sortBy, setSortBy] = React.useState<string | null>("updated");
   const [sortDir, setSortDir] = React.useState<SortDir>("desc");
@@ -183,8 +185,8 @@ function TicketsTab({ onOpenDetail }: { onOpenDetail: (id: string) => void }) {
 
   // The agent list is the real sub-admin roster, not invented names.
   React.useEffect(() => {
-    getSubAdmins().then(setAgents).catch(() => setAgents([]));
-  }, []);
+    void ensureAgents();
+  }, [ensureAgents]);
 
   const filtered = React.useMemo(() => {
     if (rows === null) return null;
@@ -576,7 +578,8 @@ function TicketDetailPanel({ id }: { id: string }) {
   const [error, setError] = React.useState<string | null>(null);
   const [isInternal, setIsInternal] = React.useState(false);
   const [replyText, setReplyText] = React.useState("");
-  const [agents, setAgents] = React.useState<SubAdmin[]>([]);
+  const { data: agentsData, ensure: ensureAgents } = useSubAdminsResource();
+  const agents = agentsData ?? [];
 
   React.useEffect(() => {
     setLoading(true);
@@ -588,8 +591,8 @@ function TicketDetailPanel({ id }: { id: string }) {
   }, [id]);
 
   React.useEffect(() => {
-    getSubAdmins().then(setAgents).catch(() => setAgents([]));
-  }, []);
+    void ensureAgents();
+  }, [ensureAgents]);
 
   if (loading) {
     return (

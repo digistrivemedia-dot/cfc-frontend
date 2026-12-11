@@ -12,13 +12,12 @@ import {
   IoPricetagOutline,
   IoWarningOutline,
 } from "react-icons/io5";
+import { useCategoriesResource, useServicesResource } from "@/stores/catalogue-store";
 import {
-  getBanners,
-  getCategories,
-  getCoupons,
-  getServiceAreas,
-  getServices,
-} from "@cfc/mocks";
+  useBannersResource,
+  useCouponsResource,
+  useServiceAreasResource,
+} from "@/stores/promotions-store";
 import type {
   Banner,
   Category,
@@ -127,49 +126,52 @@ function isExpired(c: Coupon): boolean {
 }
 
 function CouponsTab() {
-  const [rows, setRows] = React.useState<Coupon[] | null>(null);
+  const { data: rows, status, ensure, set: setRows } = useCouponsResource();
   const [search, setSearch] = React.useState("");
   const [state, setState] = React.useState<string | null>(null);
   // Geography. Named `geo` so it cannot be confused with `state` above, which
   // is the coupon's own live/paused/expired status - that filter is relabelled
   // "Status" below for the same reason.
   const { geo, setGeo, activeCount: geoCount, clear: clearGeo } = useGeoFilter();
-  const [error, setError] = React.useState<string | null>(null);
+  const error = status === "error" ? "Could not load." : null;
   // What a restriction can actually be set to. Used to be the fixtures
   // `AREA_OPTIONS` / `SERVICE_NAMES` - a coupon could be scoped to an area or
   // service the platform didn't serve, and there was no way to tell from this
   // screen.
-  const [areas, setAreas] = React.useState<string[]>([]);
-  const [services, setServices] = React.useState<ServiceDetail[]>([]);
+  const { data: areasData, ensure: ensureAreas } = useServiceAreasResource();
+  const areas = areasData ?? [];
+  const { data: servicesData, ensure: ensureServices } = useServicesResource();
+  const services = servicesData ?? [];
 
   const load = React.useCallback(() => {
-    setError(null);
-    getCoupons()
-      .then(setRows)
-      .catch((e: unknown) =>
-        setError(e instanceof Error ? e.message : "Could not load."),
-      );
-  }, []);
+    void ensure();
+  }, [ensure]);
 
   React.useEffect(() => load(), [load]);
   React.useEffect(() => {
-    void getServiceAreas().then(setAreas);
-    void getServices().then(setServices);
-  }, []);
+    void ensureAreas();
+    void ensureServices();
+  }, [ensureAreas, ensureServices]);
 
-  const toggle = (id: string) =>
+  const toggle = (id: string) => {
+    const current = useCouponsResource.getState().data;
+    if (current) {
+      setRows(current.map((c) => (c.id === id ? { ...c, active: !c.active } : c)));
+    }
+  };
+
+  const upsert = (c: Coupon) => {
+    const current = useCouponsResource.getState().data;
+    if (!current) {
+      setRows([c]);
+      return;
+    }
     setRows(
-      (rs) =>
-        rs?.map((c) => (c.id === id ? { ...c, active: !c.active } : c)) ?? rs,
+      current.some((x) => x.id === c.id)
+        ? current.map((x) => (x.id === c.id ? c : x))
+        : [c, ...current],
     );
-
-  const upsert = (c: Coupon) =>
-    setRows((rs) => {
-      if (!rs) return [c];
-      return rs.some((x) => x.id === c.id)
-        ? rs.map((x) => (x.id === c.id ? c : x))
-        : [c, ...rs];
-    });
+  };
 
   const visible = React.useMemo(() => {
     let items = rows ?? [];
@@ -834,25 +836,23 @@ function defaultExpiry(): string {
  * which of the two it is rather than leaving an operator to wonder.
  */
 function BannersTab() {
-  const [rows, setRows] = React.useState<Banner[] | null>(null);
-  const [categories, setCategories] = React.useState<Category[]>([]);
-  const [services, setServices] = React.useState<ServiceDetail[]>([]);
-  const [error, setError] = React.useState<string | null>(null);
+  const { data: rawRows, status, ensure, set: setRows } = useBannersResource();
+  const rows = rawRows ? [...rawRows].sort((a, b) => a.sortOrder - b.sortOrder) : null;
+  const { data: categoriesData, ensure: ensureCategories } = useCategoriesResource();
+  const { data: servicesData, ensure: ensureServices } = useServicesResource();
+  const categories = categoriesData ?? [];
+  const services = servicesData ?? [];
+  const error = status === "error" ? "Could not load." : null;
 
   const load = React.useCallback(() => {
-    setError(null);
-    Promise.all([getBanners(), getCategories(), getServices()])
-      .then(([b, c, s]) => {
-        setRows([...b].sort((x, y) => x.sortOrder - y.sortOrder));
-        setCategories(c);
-        setServices(s);
-      })
-      .catch((e: unknown) =>
-        setError(e instanceof Error ? e.message : "Could not load."),
-      );
-  }, []);
+    void ensure();
+  }, [ensure]);
 
   React.useEffect(() => load(), [load]);
+  React.useEffect(() => {
+    void ensureCategories();
+    void ensureServices();
+  }, [ensureCategories, ensureServices]);
 
   const renumber = React.useCallback(
     (next: Banner[]) => next.map((b, i) => ({ ...b, sortOrder: i + 1 })),
@@ -865,19 +865,25 @@ function BannersTab() {
     onCommit: () => toast.success("Banner order updated"),
   });
 
-  const toggle = (id: string) =>
-    setRows(
-      (rs) =>
-        rs?.map((b) => (b.id === id ? { ...b, active: !b.active } : b)) ?? rs,
-    );
+  const toggle = (id: string) => {
+    const current = useBannersResource.getState().data;
+    if (current) {
+      setRows(current.map((b) => (b.id === id ? { ...b, active: !b.active } : b)));
+    }
+  };
 
-  const upsert = (b: Banner) =>
-    setRows((rs) => {
-      if (!rs) return [b];
-      return rs.some((x) => x.id === b.id)
-        ? rs.map((x) => (x.id === b.id ? b : x))
-        : renumber([...rs, b]);
-    });
+  const upsert = (b: Banner) => {
+    const current = useBannersResource.getState().data;
+    if (!current) {
+      setRows([b]);
+      return;
+    }
+    setRows(
+      current.some((x) => x.id === b.id)
+        ? current.map((x) => (x.id === b.id ? b : x))
+        : renumber([...current, b]),
+    );
+  };
 
   const showing = (rows ?? []).filter((b) => b.active && isShowingNow(b));
   const scheduled = (rows ?? []).filter((b) => b.active && !isShowingNow(b));

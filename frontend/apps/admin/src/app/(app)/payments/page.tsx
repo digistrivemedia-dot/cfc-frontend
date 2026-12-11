@@ -14,24 +14,21 @@ import {
   IoArrowUndoOutline,
   IoCloseOutline,
 } from "react-icons/io5";
+import { getTransactions } from "@cfc/mocks";
+import { useRevenueSeriesResource } from "@/stores/reports-store";
 import {
-  getGstReport,
-  getRefunds,
-  getRevenueSeries,
-  getSettlements,
-  getTransactions,
-} from "@cfc/mocks";
+  useGstReportResource,
+  useRefundsResource,
+  useSettlementsResource,
+} from "@/stores/finance-store";
 import {
   REFUND_STATUSES,
   TRANSACTION_METHODS,
   TRANSACTION_METHOD_LABEL,
   TRANSACTION_STATUSES,
-  type GstReportRow,
   type RefundStatus,
   type TransactionMethod,
   type RefundRequest,
-  type RevenuePoint,
-  type Settlement,
   type TransactionListItem,
   type TransactionStatus,
 } from "@cfc/types";
@@ -184,18 +181,17 @@ function PaymentsAndFinanceInner() {
  * say which is which.
  */
 function RevenueTab() {
-  const [series, setSeries] = React.useState<RevenuePoint[] | null>(null);
+  // Shared with `reports/page.tsx`'s `RevenueReport` — the exact same no-arg
+  // `getRevenueSeries()`, a cross-file duplicate found while surveying this
+  // tab (see `ZUSTAND-MIGRATION-PLAN-ADMIN.md` Phase 5), so both screens
+  // read through the same cache rather than each keeping their own.
+  const { data: series, status, ensure } = useRevenueSeriesResource();
   const [range, setRange] = React.useState<"today" | "7d" | "30d" | "all">("30d");
-  const [error, setError] = React.useState<string | null>(null);
+  const error = status === "error" ? "Could not load." : null;
 
   const load = React.useCallback(() => {
-    setError(null);
-    getRevenueSeries()
-      .then(setSeries)
-      .catch((e: unknown) =>
-        setError(e instanceof Error ? e.message : "Could not load."),
-      );
-  }, []);
+    void ensure();
+  }, [ensure]);
 
   React.useEffect(() => load(), [load]);
 
@@ -632,19 +628,14 @@ function TransactionsTab() {
  * settlement the moment it changed.
  */
 function SettlementTab() {
-  const [rows, setRows] = React.useState<Settlement[] | null>(null);
+  const { data: rows, status, ensure } = useSettlementsResource();
   const [openId, setOpenId] = React.useState<string | null>(null);
   const [search, setSearch] = React.useState("");
-  const [error, setError] = React.useState<string | null>(null);
+  const error = status === "error" ? "Could not load." : null;
 
   const load = React.useCallback(() => {
-    setError(null);
-    getSettlements()
-      .then(setRows)
-      .catch((e: unknown) =>
-        setError(e instanceof Error ? e.message : "Could not load."),
-      );
-  }, []);
+    void ensure();
+  }, [ensure]);
 
   React.useEffect(() => load(), [load]);
 
@@ -876,25 +867,21 @@ const REJECT_REASONS = [
 ];
 
 function RefundsTab() {
-  const [rows, setRows] = React.useState<RefundRequest[] | null>(null);
+  const { data: rows, status: fetchStatus, ensure, set: setRows } = useRefundsResource();
   const [status, setStatus] = React.useState<RefundStatus | null>(null);
-  const [error, setError] = React.useState<string | null>(null);
+  const error = fetchStatus === "error" ? "Could not load." : null;
 
   const load = React.useCallback(() => {
-    setError(null);
-    getRefunds()
-      .then(setRows)
-      .catch((e: unknown) =>
-        setError(e instanceof Error ? e.message : "Could not load."),
-      );
-  }, []);
+    void ensure();
+  }, [ensure]);
 
   React.useEffect(() => load(), [load]);
 
   const decide = (r: RefundRequest, next: RefundStatus) => {
-    setRows(
-      (rs) => rs?.map((x) => (x.id === r.id ? { ...x, status: next } : x)) ?? rs,
-    );
+    const current = useRefundsResource.getState().data;
+    if (current) {
+      setRows(current.map((x) => (x.id === r.id ? { ...x, status: next } : x)));
+    }
     toast.success(
       next === "approved"
         ? `${formatCurrency(r.amountPaise)} refunded to ${r.customerName}`
@@ -1143,18 +1130,13 @@ function RejectRefundDialog({
  * without retyping it.
  */
 function GstTab() {
-  const [rows, setRows] = React.useState<GstReportRow[] | null>(null);
-  const [error, setError] = React.useState<string | null>(null);
+  const { data: rows, status, ensure } = useGstReportResource();
+  const error = status === "error" ? "Could not load." : null;
   const [exporting, setExporting] = React.useState(false);
 
   const load = React.useCallback(() => {
-    setError(null);
-    getGstReport()
-      .then(setRows)
-      .catch((e: unknown) =>
-        setError(e instanceof Error ? e.message : "Could not load."),
-      );
-  }, []);
+    void ensure();
+  }, [ensure]);
 
   React.useEffect(() => load(), [load]);
 

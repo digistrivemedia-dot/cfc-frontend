@@ -392,19 +392,21 @@ that document as an open question rather than into the code as a guess.
 
 ## 10. Data caching with Zustand
 
-`apps/consumer`, `apps/pro`, and `apps/merchant` each have `zustand` as
-their own dependency, added deliberately outside `packages/` (§2's rule)
-— none of the three share this code; each has its own copy of
-`create-resource.ts`, because apps never import each other (§1). Admin
-does not have it; if it needs the same pattern later, that is its own
-decision, not an automatic port.
+All four apps — `apps/consumer`, `apps/pro`, `apps/merchant`, and
+`apps/admin` — have `zustand` as their own dependency, added deliberately
+outside `packages/` (§2's rule); none of the four share this code, each
+has its own copy of `create-resource.ts`, because apps never import each
+other (§1).
 
 §10.1–§10.4 below are consumer's. §10.5 is pro's — a smaller migration
 with a different shape of problem (one new primitive, one real bug caught
 before it shipped). §10.6 is merchant's — smaller still, no new
 primitive needed, and one genuine pre-existing bug found and *deliberately
-left unfixed* because fixing it was outside this migration's scope. Each
-covered on its own rather than folded into consumer's numbers.
+left unfixed* because fixing it was outside this migration's scope. §10.7
+is admin's — the largest and most tangled of the four, with the highest
+concentration of near-duplicate-but-not-identical queries and pre-existing
+fake mutations found anywhere in this migration. Each covered on its own
+rather than folded into consumer's numbers.
 
 ### 10.1 Why
 
@@ -556,3 +558,97 @@ into. `resetAllCaches()` was still written, for parity with consumer's
 and pro's, but it currently has no caller — fixing the missing session
 layer is a real task, just not this one. Don't assume a future pass
 already covered it because the function exists.
+
+### 10.7 Admin
+
+Admin is a different shape of problem from all three siblings: 13 routes,
+several 1,300–3,400 lines with 5–7 Radix `Tabs` panels bundled into one
+file (`pros/page.tsx` alone is 3,432 lines), and `Tabs` unmounts inactive
+panels by default (`packages/ui/src/primitives/tabs.tsx`, no
+`forceMount`) — so switching tabs genuinely remounts and refetches every
+time. That made this mostly a **revisit-speed** migration (one place,
+revisited repeatedly), not a dedup one — the opposite emphasis from
+consumer's "N places fetch the same thing simultaneously." Surveyed and
+migrated in 6 phases (`ZUSTAND-MIGRATION-PLAN-ADMIN.md` has the full
+phase-by-phase record); only the highlights below.
+
+**The dominant trap here, absent from the other three apps: queries that
+look like duplicates by name but aren't.** `getPros` has 9 call sites
+across the app with at least 6 genuinely different `{approvalStatus,
+pageSize}`/filter combinations — merging any of them would silently
+change what each screen shows. Same story for `getBookings` (4+ distinct
+shapes), `getQuotations`, and `getTransactions`. Each kept its own
+resource, or stayed uncached entirely when the query was fully dynamic
+(live search, pagination, filters changing on every interaction — same
+reasoning as consumer's "don't cache what changes every keystroke").
+**The real dedup wins were narrower and easy to miss**: `getSubAdmins`
+(3 call sites, 2 different files), `getCategories`/`getSubCategories`/
+`getServices` (no-arg form), `getPayouts` — all byte-identical arguments
+across genuinely separate files. One cross-file duplicate wasn't caught
+until the phase after the one it belonged to: `payments/page.tsx`'s
+`RevenueTab` and `reports/page.tsx`'s `RevenueReport` both called the
+same no-arg `getRevenueSeries()` — found by reading the later file
+directly, not by re-running the earlier survey. Worth re-checking a
+"done" phase's queries against a later phase's screens before assuming
+the dedup pass was complete.
+
+**`getPro(id)` got the keyed-resource treatment** — same primitive as
+pro app's `getProJob` (§10.5), copied in rather than shared, for the same
+reason: an unbounded id, called from 4 structurally different places
+(`ApprovalsTab`/`DocumentsTab` bulk-fetch via `Promise.all(ids.map(...))`,
+`WalletDetailPanel`/`ProDetailPanel` single-fetch), and the same pro can
+legitimately be opened from more than one of those in a session.
+
+**A real, time-dependent caching correctness trap, caught before
+shipping.** `NeedsAttentionTab`'s "stuck booking" filter depends on
+`Date.now()`, not just the fetched page — caching the already-filtered
+result would have under-reported newly-stalled bookings for up to 5
+minutes after every fetch. Fixed by caching the raw page and recomputing
+the time-dependent filter in a `useMemo` on every render instead of
+inside the resource's fetcher. Worth checking for on any resource whose
+derived value depends on wall-clock time, not just on its own data.
+
+**Far more pre-existing fake mutations than any other app — a dozen+
+instances, confirmed by reading each handler directly rather than
+trusting a caller-list grep.** Block/unblock and wallet-balance
+adjustment on pros; commission-rate edits; coupon and banner
+create/edit/reorder; refund approve/reject; support-ticket status
+change/reply/assignment — all of these only update local component state
+and toast a success message, with zero matching mutation function ever
+called. None of them needed cache invalidation as a result (nothing
+persists for a refetch to disagree with), which is itself a tell: a
+resource with a "confirmed real" mutation in the plan's own survey still
+needs its actual handler read before wiring invalidation, because the
+survey's grep for the mutation *function's existence* doesn't prove it's
+*called*. The most consequential instance: the main dashboard's
+`ApprovalQueue` quick-decide buttons don't call `decideQuotation` at
+all — an operator using the screen's own time-saving shortcut could
+believe a quote was approved or rejected while its real 15-minute
+window keeps running on `/quotations`. Flagged, not fixed — out of scope
+for a caching migration, same discipline as every other finding here —
+but worth prioritizing as a real bug fix separately from this work.
+
+**One dashboard composite resource**, not five separate ones:
+`(app)/page.tsx`'s main dashboard combines `getDashboardKpis`,
+`getJobFeed(6)`, and three further fixed-shape queries (each its own
+distinct shape from the equivalent query on `/quotations`, `/bookings`,
+`/pros`) into a single resource returning the page's own already-derived
+`{kpis, feed, queue, stalled, pendingPros}` shape — deliberately not
+invalidated from any of those other screens' mutation handlers, since
+this is a summary snapshot with links to the real queues, not an action
+queue itself; up to 5 minutes of staleness here is the same tradeoff
+§10.1's reports accepted.
+
+**`resetAllCaches()` cleared almost nothing** — only the sub-admin
+roster and the keyed pro-detail cache, both real per-account data (names,
+roles, active status; KYC documents) with a narrower RBAC boundary than
+the UI itself gates on. Every other resource in this app — catalogue,
+payouts, pricing/commission rules, coupons/banners, platform settings,
+pros/bookings/merchants lists, the dashboard snapshot, the 10 analytics
+reports — is platform-wide reference or operational data, identical for
+every admin regardless of who's signed in, so sign-out leaves it cached.
+This is a different split from consumer/pro (where almost everything is
+"my own data" and gets cleared) and from merchant (which has no working
+sign-out at all) — admin's RBAC model, where most data is visible to
+every admin who can reach a section rather than scoped to one admin's
+identity, is what makes the split land here.

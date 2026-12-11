@@ -5,8 +5,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { IoLogOutOutline, IoMenuOutline, IoStorefrontOutline, IoCloseOutline } from "react-icons/io5";
 import { cn } from "@cfc/ui";
-import { getMerchantDashboard } from "@cfc/mocks";
 import { MERCHANT_NAV, type MerchantNavBadge } from "@/config/nav";
+import { useDashboardResource } from "@/stores/requests-store";
 
 /**
  * The frame around every signed-in screen.
@@ -15,33 +15,25 @@ import { MERCHANT_NAV, type MerchantNavBadge } from "@/config/nav";
  * fixed rail on a phone costs a third of the width for navigation that is used
  * once a session. From `lg` the rail is sticky and always visible.
  *
- * Counts in the nav come from the same call the dashboard makes, so a request
- * answered on one screen is reflected in the rail without a reload.
+ * Counts in the nav come from the same cached resource the dashboard
+ * reads (`useDashboardResource`), so a request answered on one screen is
+ * reflected in the rail without a reload — **not** by refetching on every
+ * route change, which is what this used to do (keyed on `[pathname]`).
+ * Dashboard counts only ever change via this app's own mutations (accept/
+ * propose/reject/ready/collected, all in `requests/[id]/page.tsx`), each
+ * of which calls `invalidateRequestsCaches()`, so there's nothing to miss
+ * by not refetching on routes where nothing relevant could have changed.
  */
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [isDrawerOpen, setDrawerOpen] = React.useState(false);
-  const [counts, setCounts] = React.useState<
-    Record<MerchantNavBadge, number> | null
-  >(null);
+  const { data: summary, ensure: ensureSummary } = useDashboardResource();
+  const counts: Record<MerchantNavBadge, number> | null = summary
+    ? { pending: summary.pending, ready: summary.ready }
+    : null;
 
-  React.useEffect(() => {
-    let active = true;
-    void getMerchantDashboard()
-      .then((summary) => {
-        if (active) {
-          setCounts({ pending: summary.pending, ready: summary.ready });
-        }
-      })
-      .catch(() => {
-        // A failed count is not worth blocking navigation over; the badge
-        // simply does not render.
-      });
-    return () => {
-      active = false;
-    };
-  }, [pathname]);
+  React.useEffect(() => { void ensureSummary(); }, [ensureSummary]);
 
   // A route change closes the drawer: tapping a link and finding the drawer
   // still covering the screen is the single most common mobile nav defect.

@@ -13,7 +13,7 @@ import {
   IoCarOutline,
   IoPersonOutline,
 } from "react-icons/io5";
-import type { MaterialRequestDetail, MerchantProfile } from "@cfc/types";
+import type { MaterialRequestDetail } from "@cfc/types";
 import {
   Button,
   Checkbox,
@@ -32,7 +32,6 @@ import {
 import {
   acceptMaterialRequest,
   getMaterialRequest,
-  getMerchantProfile,
   markMaterialRequestCollected,
   markMaterialRequestReady,
   proposeMaterialRequestPrice,
@@ -40,6 +39,8 @@ import {
 } from "@cfc/mocks";
 import { StatusBadge } from "@/components/request-list";
 import { buildInvoicePdf, downloadInvoicePdf } from "@/lib/invoice";
+import { useProfileResource } from "@/stores/profile-store";
+import { invalidateRequestsCaches } from "@/stores/requests-store";
 
 /**
  * Request detail (screen 7) — where the work happens.
@@ -81,7 +82,7 @@ export default function RequestDetailPage() {
   const [isRejecting, setRejecting] = React.useState(false);
   const [rejectReason, setRejectReason] = React.useState("");
   const [isBusy, setBusy] = React.useState(false);
-  const [profile, setProfile] = React.useState<MerchantProfile | null>(null);
+  const { data: profile, ensure: ensureProfile } = useProfileResource();
   const [isDownloading, setDownloading] = React.useState(false);
   const [previewUrl, setPreviewUrl] = React.useState<string | null>(null);
   const [previewError, setPreviewError] = React.useState(false);
@@ -104,9 +105,7 @@ export default function RequestDetailPage() {
   // Only the invoice needs the shop's own profile (logo, QR, address) — loaded
   // alongside rather than gated on status, since it is one cheap request and
   // the status can change (ready -> collected) without a full page reload.
-  React.useEffect(() => {
-    void getMerchantProfile().then(setProfile).catch(() => setProfile(null));
-  }, []);
+  React.useEffect(() => { void ensureProfile(); }, [ensureProfile]);
 
   /**
    * Built the moment both the request and the profile are in, for a
@@ -212,6 +211,7 @@ export default function RequestDetailPage() {
         ),
       );
       setRequest(result);
+      invalidateRequestsCaches();
       if (result.lostLineIds.length > 0) {
         toast.error(
           `${result.lostLineIds.length} ${result.lostLineIds.length === 1 ? "item was" : "items were"} just taken by another shop.`,
@@ -263,6 +263,7 @@ export default function RequestDetailPage() {
     try {
       const result = await proposeMaterialRequestPrice(id, lineId, pricePaise);
       setRequest(result);
+      invalidateRequestsCaches();
       setProposingIds((prev) => {
         const next = new Set(prev);
         next.delete(lineId);
@@ -281,6 +282,7 @@ export default function RequestDetailPage() {
     try {
       await rejectMaterialRequest(id, rejectReason.trim());
       setRejecting(false);
+      invalidateRequestsCaches();
       toast.success("Request declined.");
       load();
     } catch {
@@ -295,6 +297,7 @@ export default function RequestDetailPage() {
     try {
       const next = await markMaterialRequestReady(id);
       setRequest(next);
+      invalidateRequestsCaches();
       toast.success("Marked ready for pickup.");
     } catch {
       toast.error("Could not update this request.");
@@ -308,6 +311,7 @@ export default function RequestDetailPage() {
     try {
       const next = await markMaterialRequestCollected(id);
       setRequest(next);
+      invalidateRequestsCaches();
       toast.success("Marked collected.");
     } catch {
       toast.error("Could not update this request.");

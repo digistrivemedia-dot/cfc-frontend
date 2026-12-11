@@ -9,7 +9,7 @@ import {
   type MaterialRequestStatus,
 } from "@cfc/types";
 import { Badge, cn, DataTable, type Column } from "@cfc/ui";
-import { getMaterialRequests } from "@cfc/mocks";
+import { useAllRequestsResource } from "@/stores/requests-store";
 
 /**
  * The queue screens (4, 5, 6) are one list filtered three ways, so they share
@@ -62,23 +62,18 @@ export function RequestList({
   emptyMessage,
 }: RequestListProps) {
   const router = useRouter();
-  const [rows, setRows] = React.useState<MaterialRequestDetail[] | null>(null);
-  const [error, setError] = React.useState<string | null>(null);
+  const { data: page, status: fetchStatus, ensure } = useAllRequestsResource();
+  const error = fetchStatus === "error" ? "Could not load requests." : null;
 
-  const load = React.useCallback(() => {
-    setError(null);
-    setRows(null);
-    void getMaterialRequests({ pageSize: 100 })
-      .then((page) => {
-        setRows(page.items.filter((row) => statuses.includes(row.status)));
-      })
-      .catch(() => setError("Could not load requests."));
-    // `statuses` is a literal defined at each call site, so its identity is
-    // stable for the lifetime of the screen.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  React.useEffect(() => { void ensure(); }, [ensure]);
 
-  React.useEffect(load, [load]);
+  // Filtered from the one shared fetch rather than each screen's own —
+  // `statuses` is a literal defined at each call site, so this is cheap
+  // to recompute and never drifts from what's actually cached.
+  const rows = React.useMemo(
+    () => (page === null ? null : page.items.filter((row) => statuses.includes(row.status))),
+    [page, statuses],
+  );
 
   const isEmpty = rows !== null && !error && rows.length === 0;
 
@@ -135,7 +130,7 @@ export function RequestList({
         rowKey={(row) => row.id}
         loading={rows === null && !error}
         error={error}
-        onRetry={load}
+        onRetry={() => void ensure()}
         caption={title}
         empty={null}
         onRowClick={(row) => router.push(`/requests/${row.id}`)}

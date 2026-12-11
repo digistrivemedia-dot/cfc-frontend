@@ -10,13 +10,10 @@ import {
   IoCarOutline,
 } from "react-icons/io5";
 import type { IconType } from "react-icons";
-import type {
-  MaterialRequestDetail,
-  MerchantDashboardSummary,
-} from "@cfc/types";
+import type { MerchantDashboardSummary } from "@cfc/types";
 import { cn, Skeleton } from "@cfc/ui";
-import { getMaterialRequests, getMerchantDashboard } from "@cfc/mocks";
 import { StatusBadge } from "@/components/request-list";
+import { useDashboardResource, usePendingPreviewResource } from "@/stores/requests-store";
 
 /**
  * Dashboard (screen 3).
@@ -67,19 +64,14 @@ const TILES: Tile[] = [
 
 export default function DashboardPage() {
   const router = useRouter();
-  const [summary, setSummary] = React.useState<MerchantDashboardSummary | null>(
-    null,
-  );
-  const [pending, setPending] = React.useState<MaterialRequestDetail[] | null>(
-    null,
-  );
+  const { data: summary, ensure: ensureSummary } = useDashboardResource();
+  const { data: pendingPage, ensure: ensurePending } = usePendingPreviewResource();
+  const pending = pendingPage?.items ?? null;
 
   React.useEffect(() => {
-    void getMerchantDashboard().then(setSummary).catch(() => setSummary(null));
-    void getMaterialRequests({ status: "pending", pageSize: 10 })
-      .then((page) => setPending(page.items))
-      .catch(() => setPending([]));
-  }, []);
+    void ensureSummary();
+    void ensurePending();
+  }, [ensureSummary, ensurePending]);
 
   return (
     <div className="space-y-8">

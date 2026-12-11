@@ -392,17 +392,19 @@ that document as an open question rather than into the code as a guess.
 
 ## 10. Data caching with Zustand
 
-`apps/consumer` and `apps/pro` each have `zustand` as their own
-dependency, added deliberately outside `packages/` (§2's rule) — the two
-apps do not share this code; each has its own copy of
+`apps/consumer`, `apps/pro`, and `apps/merchant` each have `zustand` as
+their own dependency, added deliberately outside `packages/` (§2's rule)
+— none of the three share this code; each has its own copy of
 `create-resource.ts`, because apps never import each other (§1). Admin
 does not have it; if it needs the same pattern later, that is its own
 decision, not an automatic port.
 
 §10.1–§10.4 below are consumer's. §10.5 is pro's — a smaller migration
 with a different shape of problem (one new primitive, one real bug caught
-before it shipped), covered on its own rather than folded into consumer's
-numbers.
+before it shipped). §10.6 is merchant's — smaller still, no new
+primitive needed, and one genuine pre-existing bug found and *deliberately
+left unfixed* because fixing it was outside this migration's scope. Each
+covered on its own rather than folded into consumer's numbers.
 
 ### 10.1 Why
 
@@ -503,3 +505,54 @@ right after the action succeeded. Fixed by invalidating first, then
 setting. Worth remembering for any future store: when a mutation
 updates one resource directly and invalidates a broader sweep that
 includes it, order the sweep first.
+
+### 10.6 Merchant
+
+Merchant is the smallest of the three apps (9 routes) and needed no new
+primitive at all — every parameterised fetch in it is either a closed set
+(none, as it turns out) or doesn't need caching in the first place.
+
+**The real duplicate was a shared component, not N independent call
+sites.** `components/request-list.tsx` backs all 4 queue screens
+(requests/preparing/ready/completed) with the exact same query
+(`getMaterialRequests({pageSize: 100})`, filtered client-side per screen)
+— one line of code, four independent fetches every time a merchant
+switched tabs. `useAllRequestsResource` fixed that; the per-screen
+filtering became a `useMemo` over the shared cache instead of a copy
+made at fetch time.
+
+**A cache that's an improvement over the status quo, not a risk — the
+opposite lesson from pro's polls.** `components/app-shell.tsx`'s nav
+badge refetched `getMerchantDashboard()` on *every route change*
+(`useEffect(..., [pathname])`), on purpose, so that answering a request
+on one screen was reflected in the rail immediately. Unlike pro's
+`getApprovalState` or quote-status poll — where an *external* system
+changes the answer between checks, so caching would show stale truth —
+dashboard counts here only ever change via this app's own 5 mutations.
+Caching with invalidation wired at those 5 points is strictly better:
+instant on every route where nothing relevant could have changed, still
+correct the moment something that matters actually happens. Confirm
+which kind of "keeps refetching" problem is in front of you before
+copying either lesson.
+
+**No keyed resource for `getMaterialRequest(id)`, even though the id
+space is unbounded like pro's `getProJob`.** Pro needed one because a
+pro revisits the *same* job across 5 different routes in one flow.
+Merchant's request detail has no sub-routes — one page, fetched once per
+visit, no multi-site dedup and no revisit-the-same-id pattern worth
+caching. Left as a plain `useState` fetch; only the shared list and
+dashboard counts (above) needed the cache, and its 5 mutation handlers
+invalidate those without touching the detail page's own state at all —
+which also means there's no `set()`-then-`invalidate()` ordering trap to
+worry about here, unlike pro's §10.5: nothing in this file writes to a
+resource that a sweep could also clear.
+
+**A real, pre-existing bug found and deliberately left unfixed.** This
+app has no working sign-out. "Sign out" in `app-shell.tsx` is a plain
+`<Link href="/login">` — it never clears the session token
+`verifyMerchantOtp` stores. Grepped the whole app for
+`signOut`/`logout`/`removeItem`: nothing exists to wire a cache-reset
+into. `resetAllCaches()` was still written, for parity with consumer's
+and pro's, but it currently has no caller — fixing the missing session
+layer is a real task, just not this one. Don't assume a future pass
+already covered it because the function exists.

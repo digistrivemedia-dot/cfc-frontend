@@ -4,9 +4,8 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { IoArrowBackOutline, IoCheckmarkCircleOutline, IoStorefrontOutline } from "react-icons/io5";
-import type { MerchantCategory } from "@cfc/types";
 import { Button, Checkbox, Input, Textarea } from "@cfc/ui";
-import { getMerchantCategories } from "@cfc/mocks";
+import { useCategoriesResource } from "@/stores/profile-store";
 
 /**
  * Shop registration (screen 1).
@@ -22,7 +21,8 @@ import { getMerchantCategories } from "@cfc/mocks";
 
 export default function RegisterPage() {
   const router = useRouter();
-  const [categories, setCategories] = React.useState<MerchantCategory[]>([]);
+  const { data: categoriesData, ensure: ensureCategories } = useCategoriesResource();
+  const categories = categoriesData ?? [];
   const [selected, setSelected] = React.useState<Set<string>>(new Set());
   const [isSubmitted, setSubmitted] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
@@ -37,9 +37,7 @@ export default function RegisterPage() {
     pincode: "",
   });
 
-  React.useEffect(() => {
-    void getMerchantCategories().then(setCategories).catch(() => setCategories([]));
-  }, []);
+  React.useEffect(() => { void ensureCategories(); }, [ensureCategories]);
 
   const set = (key: keyof typeof form) => (value: string) => {
     setForm((prev) => ({ ...prev, [key]: value }));

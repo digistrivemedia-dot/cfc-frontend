@@ -2,16 +2,11 @@
 
 import * as React from "react";
 import { IoTimeOutline, IoLocationOutline, IoCallOutline, IoStorefrontOutline } from "react-icons/io5";
-import type { MerchantCategory, MerchantProfile } from "@cfc/types";
+import type { MerchantProfile } from "@cfc/types";
 import { MERCHANT_APPROVAL_STATUS_LABEL } from "@cfc/types";
 import { Badge, Button, Checkbox, FormField, Input, Skeleton, Switch, toast } from "@cfc/ui";
-import {
-  getMerchantCategories,
-  getMerchantProfile,
-  updateMerchantProfile,
-  uploadMerchantLogo,
-  uploadMerchantQrCode,
-} from "@cfc/mocks";
+import { updateMerchantProfile, uploadMerchantLogo, uploadMerchantQrCode } from "@cfc/mocks";
+import { useCategoriesResource, useProfileResource } from "@/stores/profile-store";
 
 /**
  * Shop profile (screen 1 of the pair; registration is the other).
@@ -64,8 +59,8 @@ function formFrom(profile: MerchantProfile): DetailsForm {
 }
 
 export default function ProfilePage() {
-  const [profile, setProfile] = React.useState<MerchantProfile | null>(null);
-  const [categories, setCategories] = React.useState<MerchantCategory[] | null>(null);
+  const { data: profile, ensure: ensureProfile, set: setProfile } = useProfileResource();
+  const { data: categories, ensure: ensureCategories } = useCategoriesResource();
   const [isBusy, setBusy] = React.useState(false);
 
   const [isEditing, setEditing] = React.useState(false);
@@ -75,9 +70,9 @@ export default function ProfilePage() {
   );
 
   React.useEffect(() => {
-    void getMerchantProfile().then(setProfile).catch(() => setProfile(null));
-    void getMerchantCategories().then(setCategories).catch(() => setCategories([]));
-  }, []);
+    void ensureProfile();
+    void ensureCategories();
+  }, [ensureProfile, ensureCategories]);
 
   const startEditing = () => {
     if (!profile) return;
@@ -136,7 +131,11 @@ export default function ProfilePage() {
     setBusy(true);
     try {
       const { logoUrl } = await uploadMerchantLogo(file);
-      setProfile((prev) => (prev ? { ...prev, logoUrl } : prev));
+      // Read the freshest cached value at merge time, not the `profile`
+      // closed over when this handler started — something else could
+      // have updated the cache during the `await`.
+      const current = useProfileResource.getState().data;
+      if (current) setProfile({ ...current, logoUrl });
       toast.success("Logo updated.");
     } catch {
       toast.error("Could not upload that image.");
@@ -149,7 +148,8 @@ export default function ProfilePage() {
     setBusy(true);
     try {
       const { qrCodeUrl } = await uploadMerchantQrCode(file);
-      setProfile((prev) => (prev ? { ...prev, qrCodeUrl } : prev));
+      const current = useProfileResource.getState().data;
+      if (current) setProfile({ ...current, qrCodeUrl });
       toast.success("Payment QR updated.");
     } catch {
       toast.error("Could not upload that image.");

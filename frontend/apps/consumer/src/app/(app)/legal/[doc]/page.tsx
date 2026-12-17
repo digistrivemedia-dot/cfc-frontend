@@ -15,23 +15,30 @@ import { ErrorState, InlineAlert } from "@cfc/ui";
  * than scanned, and a 1280px line length makes it unreadable.
  *
  * ────────────────────────────────────────────────────────────────────────────
- * `privacy` IS REAL COPY, WRITTEN FROM WHAT THE APPS ACTUALLY DO.
+ * `privacy` AND `terms` ARE REAL COPY, WRITTEN FROM WHAT THE APPS ACTUALLY DO.
  *
- * This is the Play Store listing's Privacy Policy URL for BOTH the consumer
- * and pro apps (the pro app has no legal route of its own), which is why it
- * speaks to both "customers" and "service professionals" throughout. It was
- * written against an audit of `cfc-backend`'s models and both mobile apps'
- * actual permissions/SDKs, not drafted in the abstract — Play's Data Safety
- * review cross-checks a policy against what the app really collects, and a
- * mismatch is a rejection reason in itself. If data practices change (a push
- * notification provider, an analytics SDK, background location), this page
- * has to change with them.
+ * `privacy` is the Play Store listing's Privacy Policy URL for BOTH the
+ * consumer and pro apps (the pro app has no legal route of its own), which is
+ * why it speaks to both "customers" and "service professionals" throughout.
+ * `terms` is also what the footer's "Safety" link points at — there is no
+ * separate safety document; the conduct-and-safety clause lives inside terms
+ * (see `site-footer.tsx`).
  *
- * `terms` and `refunds` are still placeholders — genuine legal documents
- * (warranty terms, liability, cancellation fees) that commit the business to
- * specific promises, which is the client's lawyer's call, not ours. Privacy
- * is different in kind: it is a factual disclosure of what already happens in
- * the code, not an invented obligation.
+ * Both were written against an audit of `cfc-backend`'s actual models, routes
+ * and business logic (cancellation rules, warranty fields, pricing, both
+ * mobile apps' permissions), not drafted in the abstract — Play's Data Safety
+ * review cross-checks a policy against what the app really does, and a
+ * mismatch is a rejection reason in itself. One fact genuinely isn't in the
+ * code: the registered city/state for the governing-law clause. That's left
+ * as a visible `[registered city, state]` placeholder rather than guessed
+ * from test fixtures — fill it in once you have it.
+ *
+ * If a practice these describe changes (cancellation fees, a push provider,
+ * the warranty default), these pages have to change with it.
+ *
+ * `refunds` is still a placeholder — it would restate and expand the same
+ * cancellation ground `terms` already covers, in more detail than Play Store
+ * needs, so it was left for whenever that level of detail is wanted.
  * ────────────────────────────────────────────────────────────────────────────
  */
 
@@ -51,17 +58,80 @@ interface LegalDoc {
 const DOCS: Record<string, LegalDoc> = {
   terms: {
     title: "Terms of service",
+    updated: "17 December 2026",
     sections: [
-      { heading: "Who we are and what this service does" },
-      { heading: "Your account" },
-      { heading: "Booking a service" },
-      { heading: "Prices, fees and taxes" },
-      { heading: "Quotations and extra work" },
-      { heading: "The 30-day warranty" },
-      { heading: "Cancellation and rescheduling" },
-      { heading: "Conduct and safety" },
-      { heading: "Liability" },
-      { heading: "Governing law and disputes" },
+      {
+        heading: "Who we are and what this service does",
+        paragraphs: [
+          "These terms govern your use of the CFC Consumer app and website, through which customers book verified home-service professionals, and the CFC Pro app, through which independent service professionals accept and complete those bookings — both operated by CityFamilyCare Services Pvt Ltd (“CFC”, “we”, “us”). Where something applies to only one of the two, it says so.",
+          "CFC is a platform that connects customers with independent service professionals. The professional, not CFC, performs the service you book.",
+        ],
+      },
+      {
+        heading: "Your account",
+        paragraphs: [
+          "You sign in with your mobile number and a one-time code sent to it — there is no password to set or lose. You are responsible for keeping your account secure and for activity that happens under it.",
+          "You agree to give accurate information, including the address and contact details needed to actually deliver a service.",
+          "We can suspend or close an account that breaches these terms, is used fraudulently, or abuses the platform or another person using it.",
+        ],
+      },
+      {
+        heading: "Booking a service",
+        paragraphs: [
+          "When you book, you choose a service, a time slot and an address, and see the price before you confirm. For cash or wallet, the booking is placed once you confirm; for UPI or card, it is placed once your payment is confirmed by our payment processor.",
+          "We match your booking with an available, verified professional. The time you booked is our best estimate of when a professional will arrive, not a fixed, guaranteed appointment.",
+        ],
+      },
+      {
+        heading: "Prices, fees and taxes",
+        paragraphs: [
+          "The price you see at booking is the full price you pay — there are no hidden fees or taxes added on top at checkout.",
+          "Prices can change between one visit and the next as our catalogue is updated; what you agreed to at the time of a booking is what applies to that booking.",
+        ],
+      },
+      {
+        heading: "Quotations and extra work",
+        paragraphs: [
+          "Some jobs are priced after a professional inspects the work on site. In that case you are shown a quotation and must accept it before the professional proceeds — you are free to decline it instead.",
+          "A professional may add a labelled extra charge during a job for work genuinely beyond what was booked. Every extra charge is itemised on your final bill, which you review before paying the amount due at completion.",
+        ],
+      },
+      {
+        heading: "The warranty",
+        paragraphs: [
+          "Most services carry a warranty period against defects in the work performed, shown on the service itself (typically 30 days unless stated otherwise). If something covered by the warranty needs attention, raise a ticket in the app and we will arrange a resolution.",
+          "The warranty covers the professional's workmanship. It does not cover a part or material you supplied, normal wear, or damage caused afterwards that is unrelated to the work done.",
+        ],
+      },
+      {
+        heading: "Cancellation and rescheduling",
+        paragraphs: [
+          "You can cancel a booking from the app at any point before it starts. We do not currently charge a cancellation fee, and anything already paid is refunded in full to your original payment method or your CFC wallet. This reflects our practice today and may change as the platform grows — any change would apply to bookings made after it takes effect, not retroactively.",
+          "Rescheduling moves your existing booking to a new time; it is not a new charge.",
+        ],
+      },
+      {
+        heading: "Conduct and safety",
+        paragraphs: [
+          "Every professional's identity is verified before they are allowed to accept a job.",
+          "We expect customers and professionals to treat each other respectfully, and conduct that is abusive, unsafe or fraudulent on either side can lead to an account being suspended. Do not ask a professional to do anything illegal, unsafe, or outside the scope of what you booked.",
+          "If something goes wrong on a job — on either side — raise a ticket in the app's support section and we will look into it.",
+        ],
+      },
+      {
+        heading: "Liability",
+        paragraphs: [
+          "CFC facilitates the booking and payment; the service itself is carried out by an independent professional, not a CFC employee. We vet every professional and stand behind the warranty described above, but to the extent permitted by law, CFC is not liable for indirect or consequential loss arising from a booking.",
+          "Nothing in these terms limits any liability that cannot be limited under Indian law.",
+        ],
+      },
+      {
+        heading: "Governing law and disputes",
+        paragraphs: [
+          "These terms are governed by the laws of India. Any dispute is subject to the exclusive jurisdiction of the courts of [registered city, state], India.",
+          "Before going to court, contact our support team in the app — most issues are resolved faster that way.",
+        ],
+      },
     ],
   },
   privacy: {

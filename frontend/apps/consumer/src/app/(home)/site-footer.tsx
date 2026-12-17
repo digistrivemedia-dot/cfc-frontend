@@ -78,9 +78,8 @@ export function SiteFooter({ tiles }: { tiles: CategoryTile[] }) {
           <div className="links">
             <Link href="/legal/privacy">Privacy</Link>
             <Link href="/legal/terms">Terms</Link>
-            {/* No safety document is drafted yet - the conduct and safety
-                clause lives inside the terms, so this points there rather than
-                at a route that would 404. */}
+            {/* The conduct-and-safety clause lives inside the terms
+                document itself, not a separate page, so this points there. */}
             <Link href="/legal/terms">Safety</Link>
           </div>
         </div>

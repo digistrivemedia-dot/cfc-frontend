@@ -110,12 +110,15 @@ export interface EarningsSummary {
   jobCount: number;
 }
 
-/** The three ranges Pro 22 offers. */
-export const EARNINGS_PERIODS = ["today", "week", "month"] as const;
+/** The four ranges Pro 22 offers. `all` has no lower bound — every job ever
+ * settled — which is why `cutoffFor` (`services/earnings.ts`) returns
+ * `undefined` rather than a `Date` for it. */
+export const EARNINGS_PERIODS = ["today", "week", "month", "all"] as const;
 export type EarningsPeriod = (typeof EARNINGS_PERIODS)[number];
 
 export const EARNINGS_PERIOD_LABEL: Record<EarningsPeriod, string> = {
   today: "Today",
   week: "This week",
   month: "This month",
+  all: "All time",
 };

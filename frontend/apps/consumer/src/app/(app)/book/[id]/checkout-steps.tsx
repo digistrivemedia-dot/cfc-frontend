@@ -845,13 +845,10 @@ export type PaymentMethod = (typeof METHODS)[number]["id"];
 /**
  * Customer 20 — how to pay.
  *
- * Razorpay is a backend integration and there are no keys here, so the online
- * methods hand off to a stand-in dialog rather than a real gateway. The screen
- * is honest about the boundary instead of miming a card form that goes
- * nowhere.
- *
- * Cash is a real path with no gateway at all, which is why it is offered as an
- * equal choice rather than a fallback.
+ * UPI and card go through Razorpay Checkout (`@/lib/razorpay`), opened by the
+ * parent page's `pay()` once it has an order from the backend. Cash and
+ * wallet settle in one request with no gateway involved, which is why they
+ * are offered as equal choices rather than a fallback.
  */
 export function PaymentStep({
   breakdown,

@@ -73,7 +73,7 @@ export default function HomePage() {
         <section className="mt-8">
           <SectionHeader title="Browse Categories" seeAllHref="/categories" seeAllCount={serviceCount} />
           {loading ? (
-            <div className="grid grid-cols-4 gap-2 sm:gap-3">
+            <div className="grid grid-cols-4 gap-2 cfc-md:grid-cols-6 sm:gap-3">
               {Array.from({ length: 8 }, (_, i) => (
                 <Skeleton key={i} className="aspect-tile rounded-card" />
               ))}

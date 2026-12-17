@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { IoArrowForwardOutline, IoInformationCircleOutline } from "react-icons/io5";
 import { sendProOtp } from "@cfc/mocks";
+import { ApiError } from "@cfc/types";
 import { Button, FormField, InlineAlert, Input, toast } from "@cfc/ui";
 import {
   OnboardingCard,
@@ -52,13 +53,17 @@ function ProLoginInner() {
   const valid = digits.length === 10;
 
   const submit = async () => {
-    if (!valid) return;
+    if (!valid || busy) return;
     setBusy(true);
     try {
       await sendProOtp(`+91${digits}`);
       router.push(`/otp?phone=${encodeURIComponent(digits)}&from=login`);
-    } catch {
-      toast.error("Could not send the code. Check your connection.");
+    } catch (e) {
+      toast.error(
+        e instanceof ApiError
+          ? e.message
+          : "Could not reach CFC. Check your connection and try again.",
+      );
     } finally {
       setBusy(false);
     }
@@ -119,9 +124,10 @@ function ProLoginInner() {
             size="pro"
             className="mt-4 w-full"
             disabled={!valid || busy}
+            loading={busy}
           >
-            {busy ? "Sending code…" : "Send code"}
-            {!busy && <IoArrowForwardOutline />}
+            Send code
+            <IoArrowForwardOutline />
           </Button>
         </form>
       </OnboardingCard>

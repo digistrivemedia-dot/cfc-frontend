@@ -275,6 +275,56 @@ export async function createBooking(draft: {
   );
 }
 
+export interface BookingPaymentOrder {
+  orderId: string;
+  razorpayOrderId: string;
+  amountPaise: number;
+  keyId: string;
+}
+
+/**
+ * Online booking creation, step 1 — prices the draft and opens a Razorpay
+ * order. No booking exists yet; `verifyBookingOrder` creates it once the
+ * payment is confirmed.
+ *
+ * **Live-only**, same as `payBooking` in `my-bookings.ts`: there is nothing
+ * for a real gateway order to fall back to in fixture mode.
+ */
+export function createBookingOrder(draft: {
+  serviceId: string;
+  variantId: string | null;
+  addOnIds?: string[];
+  quantity?: number;
+  startsAt: string;
+  addressId: string;
+  couponCode: string | null;
+  notes?: string | null;
+  idempotencyKey?: string;
+  expectedTotalPaise?: number;
+}): Promise<BookingPaymentOrder> {
+  return fetchJson<BookingPaymentOrder>("/consumer/bookings/order", {
+    body: {
+      ...draft,
+      idempotencyKey: draft.idempotencyKey ?? newIdempotencyKey(draft),
+    },
+  });
+}
+
+export type VerifyBookingOrderResult =
+  | { reference: string; startsAt: string }
+  | { reference: string; startsAt: string; alreadyBooked: true };
+
+/** Online booking creation, step 2 — verifies the payment and creates the booking. */
+export function verifyBookingOrder(
+  orderId: string,
+  paymentId: string,
+  signature: string,
+): Promise<VerifyBookingOrderResult> {
+  return fetchJson(`/consumer/bookings/order/${orderId}/verify`, {
+    body: { razorpay_payment_id: paymentId, razorpay_signature: signature },
+  });
+}
+
 /**
  * A fallback key, for callers that do not supply one.
  *

@@ -148,6 +148,29 @@ function subscribe(listener: () => void): () => void {
 }
 
 /**
+ * Corrects the local flag to match what the server actually has on record.
+ *
+ * `read()` above only ever consulted `sessionStorage`, defaulting to offline
+ * for a session that had never toggled it in *this* browser tab — so a pro
+ * who went online on mobile, then opened the web app fresh, saw "offline"
+ * here regardless of their real dispatch-pool status. This is the other half
+ * of the fix: called once per app load (`(app)/layout.tsx`) with whatever
+ * `getMyProProfile()`'s `online` field reports, it's a pure local
+ * correction — no `setProOnline` call, so it can never flip the *server's*
+ * state, only this tab's picture of it.
+ */
+export function syncOnlineFromServer(serverOnline: boolean): void {
+  if (read() === serverOnline) return;
+  online = serverOnline;
+  try {
+    sessionStorage.setItem(ONLINE_KEY, serverOnline ? "1" : "0");
+  } catch {
+    // In-memory value still holds for this page.
+  }
+  for (const l of listeners) l();
+}
+
+/**
  * Read and set the online state.
  *
  * `setOnline` is the manual control (the GO ONLINE button, screens 10 and 11).

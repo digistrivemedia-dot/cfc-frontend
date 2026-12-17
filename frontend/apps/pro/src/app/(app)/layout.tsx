@@ -1,3 +1,5 @@
+"use client";
+
 import * as React from "react";
 import { Toaster } from "@cfc/ui";
 import {
@@ -6,6 +8,8 @@ import {
   ProRail,
 } from "@/components/pro-shell";
 import { OfferListener } from "@/components/offer-listener";
+import { syncOnlineFromServer } from "@/lib/pro-session";
+import { useProfileResource } from "@/stores/profile-store";
 
 /**
  * The signed-in Pro app.
@@ -24,6 +28,15 @@ export default function ProAppLayout({
 }: {
   children: React.ReactNode;
 }) {
+  // Every page under here needs the online indicator to agree with reality,
+  // not just this tab's own history — see `syncOnlineFromServer`'s own
+  // comment for why `pro-session.ts` can't answer that on its own.
+  const { data: profile, ensure } = useProfileResource();
+  React.useEffect(() => void ensure(), [ensure]);
+  React.useEffect(() => {
+    if (profile) syncOnlineFromServer(profile.online);
+  }, [profile]);
+
   return (
     <div className="min-h-screen bg-canvas">
       <ProRail />

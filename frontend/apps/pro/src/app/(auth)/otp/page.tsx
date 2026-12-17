@@ -11,6 +11,7 @@ import {
   sendProOtp,
   verifyProOtp,
 } from "@cfc/mocks";
+import { ApiError } from "@cfc/types";
 import { Button, OtpInput, toast } from "@cfc/ui";
 import {
   OnboardingCard,
@@ -191,8 +192,12 @@ function OtpInner() {
       deadlineRef.current = Date.now() + OTP_RESEND_SECONDS * 1000;
       setSecondsLeft(OTP_RESEND_SECONDS);
       toast.success("Code sent again.");
-    } catch {
-      toast.error("Could not resend the code. Check your connection.");
+    } catch (e) {
+      toast.error(
+        e instanceof ApiError
+          ? e.message
+          : "Could not reach CFC. Check your connection and try again.",
+      );
     }
   };
 
@@ -239,10 +244,11 @@ function OtpInner() {
           size="pro"
           className="mt-4 w-full"
           disabled={code.length !== PRO_OTP_LENGTH || busy}
+          loading={busy}
           onClick={() => void verify(code)}
         >
-          {busy ? "Verifying…" : "Verify"}
-          {!busy && <IoArrowForwardOutline />}
+          Verify
+          <IoArrowForwardOutline />
         </Button>
 
         <div className="mt-4 text-center">

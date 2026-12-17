@@ -7,19 +7,23 @@ import { Briefcase, House } from "lucide-react";
 import { IoArrowBackOutline, IoCheckmarkOutline, IoLocationOutline, IoAddOutline } from "react-icons/io5";
 import {
   createBooking,
+  createBookingOrder,
   getAddresses,
   getService,
   getSlots,
   priceBooking,
   priceBookingLive,
+  verifyBookingOrder,
 } from "@cfc/mocks";
-import type {
-  Address,
-  Coupon,
-  PriceBreakdown,
-  ServiceDetail,
-  Slot,
+import {
+  ApiError,
+  type Address,
+  type Coupon,
+  type PriceBreakdown,
+  type ServiceDetail,
+  type Slot,
 } from "@cfc/types";
+import { openRazorpayCheckout, RazorpayCancelled } from "@/lib/razorpay";
 import {
   CouponSheet,
   OptionsStep,
@@ -354,7 +358,17 @@ function BookInner() {
     router.replace(`/book/${serviceId}?${q.toString()}`, { scroll: false });
   };
 
-  const pay = () => {
+  const bookedOk = (result: { reference: string }) => {
+    setReference(result.reference);
+    invalidateBookingsCaches();
+    // Booked, so it leaves the basket. Otherwise a customer who came from
+    // the cart returns to find the job they just paid for still sitting
+    // there, and books it twice.
+    removeFromCart(serviceId);
+    goStep("done");
+  };
+
+  const pay = async () => {
     // Belt and braces with the guard above. A button that does nothing is the
     // worst failure available, so if this is ever reached it says why.
     if (slotAt === null || addressId === null) {
@@ -366,31 +380,78 @@ function BookInner() {
       return;
     }
     setPaying(true);
-    createBooking({
+
+    const draftInput = {
       serviceId,
       variantId: variant?.id ?? null,
       addOnIds,
       quantity,
       startsAt: slotAt,
       addressId,
-      paymentMethod: method,
       couponCode: coupon?.code ?? null,
+      expectedTotalPaise: breakdown.totalPaise,
       // One key per visit to this screen, so a double-tap on a slow connection
       // is one booking while a deliberate second booking of the same slot is
       // genuinely two. The mock layer's fallback buckets by the minute and
       // would silently collapse the latter into the former.
       idempotencyKey: attemptKey,
-    })
-      .then((result) => {
-        setReference(result.reference);
-        invalidateBookingsCaches();
-        // Booked, so it leaves the basket. Otherwise a customer who came from
-        // the cart returns to find the job they just paid for still sitting
-        // there, and books it twice.
-        removeFromCart(serviceId);
-        goStep("done");
-      })
-      .catch(() => toast.error("We could not place that booking. Try again."))
+    };
+
+    // UPI and card settle through Razorpay before a booking can exist — the
+    // two-step order/verify flow, same as `cfc-consumer-mobile`'s
+    // `app/booking/payment.tsx`. Cash and wallet settle in one request below.
+    if (method === "upi" || method === "card") {
+      let order;
+      try {
+        order = await createBookingOrder(draftInput);
+      } catch (err) {
+        toast.error(
+          err instanceof ApiError ? err.message : "Could not start this payment.",
+        );
+        setPaying(false);
+        return;
+      }
+
+      let paidWith;
+      try {
+        paidWith = await openRazorpayCheckout(order, {
+          description: service?.name ?? "CFC booking",
+          contact: profile?.phone,
+        });
+      } catch (err) {
+        if (!(err instanceof RazorpayCancelled)) {
+          toast.error("That payment did not go through. Try again.");
+        }
+        setPaying(false);
+        return;
+      }
+
+      try {
+        const result = await verifyBookingOrder(
+          order.orderId,
+          paidWith.paymentId,
+          paidWith.signature,
+        );
+        bookedOk(result);
+      } catch (err) {
+        // The payment may already be captured by Razorpay even if this
+        // specific call failed (a dropped response, a retried request) — the
+        // real `ApiError` message matters here, unlike the step above.
+        toast.error(
+          err instanceof ApiError ? err.message : "Could not confirm this payment.",
+        );
+        setPaying(false);
+      }
+      return;
+    }
+
+    createBooking({ ...draftInput, paymentMethod: method })
+      .then(bookedOk)
+      .catch((err) =>
+        toast.error(
+          err instanceof ApiError ? err.message : "We could not place that booking. Try again.",
+        ),
+      )
       .finally(() => setPaying(false));
   };
 

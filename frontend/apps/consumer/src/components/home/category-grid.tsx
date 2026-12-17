@@ -38,7 +38,7 @@ export function CategoryGrid({
     <div
       className={cn(
         "grid gap-2 sm:gap-3",
-        variant === "services" ? "grid-cols-3" : "grid-cols-4",
+        variant === "services" ? "grid-cols-3" : "grid-cols-4 cfc-md:grid-cols-6",
       )}
     >
       {tiles.map((t, i) => {

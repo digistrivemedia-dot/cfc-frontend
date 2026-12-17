@@ -230,8 +230,12 @@ export {
   applyCoupon,
   getAvailableCoupons,
   createBooking,
+  createBookingOrder,
+  verifyBookingOrder,
   type CouponResult,
   type CouponFailure,
+  type BookingPaymentOrder,
+  type VerifyBookingOrderResult,
 } from "./api/booking-draft";
 export {
   getProEarnings,

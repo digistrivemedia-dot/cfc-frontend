@@ -24,6 +24,7 @@ import {
   SERVICE_NAMES,
   getPayoutQueue,
   approvePayouts,
+  rejectPayout,
   getProWarnings,
   getPros,
   getWalletEntries,
@@ -2489,6 +2490,33 @@ function PayoutsTab({ onOpenDetail }: { onOpenDetail: (id: string) => void }) {
       .finally(() => setSendingId(null));
   };
 
+  /**
+   * Admin 18 — reject a payout **before it's been sent**.
+   *
+   * Only offered on `pending` rows, not `approved` ones: once a transfer has
+   * been sent, `approved` can mean "accepted, awaiting RazorpayX's
+   * confirmation" rather than "not sent yet" — this screen doesn't currently
+   * distinguish the two, and rejecting (which credits the wallet back)
+   * against a transfer that may still land would double the pro's money.
+   * Send-then-fail is already handled server-side without this button.
+   */
+  const reject = (id: string) => {
+    const reason = window.prompt("Why is this payout being rejected?")?.trim();
+    if (!reason) return;
+
+    void rejectPayout(id, reason)
+      .then(() => {
+        toast.success("Payout rejected and returned to the pro's wallet.");
+        usePayoutsResource.getState().invalidate();
+        load();
+      })
+      .catch((err: unknown) => {
+        toast.error(
+          err instanceof ApiError ? err.message : "Could not reject that payout.",
+        );
+      });
+  };
+
   const selectedTotal = (rows ?? [])
     .filter((r) => selected.includes(r.id))
     .reduce((s, r) => s + r.amountPaise, 0);
@@ -2556,17 +2584,30 @@ function PayoutsTab({ onOpenDetail }: { onOpenDetail: (id: string) => void }) {
       align: "right",
       cell: (p) =>
         p.status === "pending" ? (
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={(e) => {
-              e.stopPropagation();
-              approve([p.id]);
-            }}
-          >
-            <IoCheckmarkOutline />
-            Approve
-          </Button>
+          <div className="flex justify-end gap-2">
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={(e) => {
+                e.stopPropagation();
+                reject(p.id);
+              }}
+            >
+              <IoCloseOutline className="text-critical" />
+              Reject
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={(e) => {
+                e.stopPropagation();
+                approve([p.id]);
+              }}
+            >
+              <IoCheckmarkOutline />
+              Approve
+            </Button>
+          </div>
         ) : p.status === "approved" ? (
           // The irreversible step, so it is its own button rather than a
           // consequence of approving.

@@ -1,5 +1,7 @@
 "use client";
 
+import { ACTION } from "@cfc/tokens";
+
 /**
  * Razorpay Checkout for the web — the online leg of booking creation
  * (`book/[id]/page.tsx`). Mirrors `cfc-consumer-mobile`'s `openCheckout`
@@ -95,7 +97,7 @@ export async function openRazorpayCheckout(
       name: "City Family Care",
       description: options.description,
       ...(options.contact ? { prefill: { contact: options.contact } } : {}),
-      theme: { color: "#0F766E" },
+      theme: { color: ACTION },
       handler: (response) =>
         resolve({
           paymentId: response.razorpay_payment_id,
